@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LPD kawnil Reg2 v5 — Multi-Toko, Smart OCR &amp; Rekon Otomatis</title>
+  <title>LPD Smart Rekon v6 — Hybrid Engine Realisasi + Master LPD + Auto-OCR</title>
 
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -60,12 +60,12 @@
           </div>
           <div>
             <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">LPD Smart Rekon <span class="text-indigo-400">v5</span></h1>
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">LPD Smart Rekon <span class="text-emerald-400">v6</span></h1>
               <span id="top-store-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/10 text-indigo-100 border border-white/15">
                 DEMO - TOKO CONTOH
               </span>
               <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                Multi-Toko &bull; Auto-OCR
+                Hybrid Rekon RAB + Master LPD &bull; Auto-OCR
               </span>
             </div>
             <p class="text-[11px] text-slate-400">RAB + Memo &rarr; Oracle DFF Anti-Double &amp; Kamus Pintar &rarr; Master LPD &rarr; Rekon PDF &amp; Excel</p>
@@ -98,6 +98,9 @@
           <select id="project-switcher" onchange="switchProject(this.value)" class="px-2.5 py-1 rounded-lg bg-slate-800/90 border border-white/15 text-xs font-semibold text-white outline-none focus:ring-2 focus:ring-indigo-400 max-w-[230px]"></select>
           <button type="button" onclick="createNewProject()" class="px-2.5 py-1 rounded-lg bg-indigo-500/25 hover:bg-indigo-500/40 border border-indigo-400/30 text-indigo-200 font-semibold transition cursor-pointer">
             + Toko Baru
+          </button>
+          <button type="button" onclick="openAllStoresModal()" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/30 text-emerald-200 font-semibold transition cursor-pointer">
+            Rekap Semua Toko (<span id="project-count-badge">1</span>)
           </button>
           <button type="button" onclick="openConfirmModal('deleteProject')" id="btn-delete-project" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/25 text-rose-200 font-semibold transition cursor-pointer" title="Hapus proyek toko ini">
             Hapus
@@ -483,8 +486,12 @@
                   <option value="|">Pipe ( | )</option>
                 </select>
               </div>
-              <div class="text-[11px] text-amber-950 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 leading-relaxed">
-                <strong>Sistem Anti-Double (Tanpa SUMIF Otomatis):</strong> Saat upload DFF baru, hanya <strong>1 baris pertama per PLU/item</strong> yang otomatis dicentang aktif. Baris duplikat ditandai <strong>Potensi Double (Off)</strong> untuk dicek manual di <strong>Tab 3</strong>.
+              <div class="space-y-1.5 text-[11px] bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 text-emerald-950">
+                <label class="flex items-center gap-2 cursor-pointer font-semibold">
+                  <input type="checkbox" id="rule-auto-filter-lpd" checked onchange="updateSetting('autoFilterLpd', this.checked)" class="w-3.5 h-3.5 text-emerald-600 rounded" />
+                  <span>Auto-Filter 5 Kelompok LPD &amp; Pairing PPN Aktual Oracle (buang MCM, TKA, Autodebet)</span>
+                </label>
+                <div class="text-emerald-800 leading-snug">Otomatis memisahkan baris PPN (`INV - ...`) lalu memasangkannya ke DPP, dan menyaring hanya transaksi LPD (`NO_RAB`, `BTB`, `BAPJ`, `SJ-SJN`, `TO-ASSET`, `TEKTOK`, `CLAIM/AKTA`, `EVENT NEW STORE`).</div>
               </div>
             </div>
 
@@ -595,12 +602,22 @@
           </button>
         </div>
 
-        <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-          <label class="inline-flex items-start sm:items-center gap-2 cursor-pointer font-semibold text-indigo-950">
-            <input type="checkbox" id="rule-allow-desc-fallback" checked onchange="toggleAllowDescFallback(this.checked)" class="mt-0.5 sm:mt-0 w-4 h-4 text-indigo-600 rounded border-slate-300" />
-            <span>Izinkan cocokkan via Deskripsi &amp; PLU (tanpa 0 depan) walau No. RAB / PLU di DFF beda atau kosong</span>
+        <div class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 grid grid-cols-1 lg:grid-cols-3 gap-2.5 text-xs">
+          <label class="inline-flex items-start gap-2 cursor-pointer font-semibold text-indigo-950">
+            <input type="checkbox" id="rule-allow-desc-fallback" checked onchange="toggleAllowDescFallback(this.checked)" class="mt-0.5 w-4 h-4 text-indigo-600 rounded border-slate-300 shrink-0" />
+            <span>Cocokkan PLU 5+5, Kamus Beda PLU &amp; Deskripsi (walau No. RAB/PLU beda)</span>
           </label>
-          <span class="text-[11px] text-indigo-700 font-medium shrink-0">Jenis pekerjaan dipisah ketat (Sipil &ne; Listrik &ne; Signage)</span>
+          <label class="inline-flex items-start gap-2 cursor-pointer font-semibold text-emerald-950">
+            <input type="checkbox" id="rule-use-actual-ppn" checked onchange="updateSetting('useActualOraclePpn', this.checked)" class="mt-0.5 w-4 h-4 text-emerald-600 rounded border-slate-300 shrink-0" />
+            <span>Gunakan PPN Aktual dari Baris Oracle (fallback PPN% Master jika kosong)</span>
+          </label>
+          <div class="flex items-center justify-between lg:justify-end gap-2">
+            <span class="font-bold text-slate-700 text-[11px]">Multi-Baris/PLU:</span>
+            <select id="rule-multirow-mode" onchange="onMultiRowModeChange(this.value)" class="px-2.5 py-1 rounded-lg border border-indigo-300 bg-white text-xs font-semibold text-indigo-900 outline-none">
+              <option value="SUM_ALL">Gabung Semua Transaksi Sah (Rekon RAB)</option>
+              <option value="FIRST_ONLY">Anti-Double Ketat (1 Baris/PLU)</option>
+            </select>
+          </div>
         </div>
 
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -966,21 +983,63 @@
     </div>
   </div>
 
+  <!-- Modal: Dashboard Rekap Lintas Toko -->
+  <div id="modal-all-stores" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/65 p-4" onclick="if(event.target===this) closeModal('modal-all-stores')">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-6xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="p-4 sm:p-5 bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base font-extrabold tracking-tight">Dashboard Rekap Lintas Toko</h3>
+          <p class="text-xs text-slate-300 mt-0.5">Ringkasan seluruh proyek toko tersimpan di browser ini — klik "Buka" untuk berpindah proyek atau export rekap ke Excel.</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="exportAllStoresExcel()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition cursor-pointer">
+            <span>Download Rekap Excel (.xlsx)</span>
+          </button>
+          <button type="button" onclick="closeModal('modal-all-stores')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold cursor-pointer">Tutup</button>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
+        <div id="all-stores-kpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse min-w-[960px] text-xs">
+            <thead>
+              <tr class="bg-slate-100 border-b border-slate-200 text-[10px] font-bold text-slate-600 uppercase tracking-wider">
+                <th class="py-2.5 px-3 w-10 text-center">No</th>
+                <th class="py-2.5 px-3 w-20">Kode</th>
+                <th class="py-2.5 px-3">Nama Toko &amp; Cabang</th>
+                <th class="py-2.5 px-3 text-right">Total RAB</th>
+                <th class="py-2.5 px-3 text-right">Investasi</th>
+                <th class="py-2.5 px-3 text-right">Realisasi</th>
+                <th class="py-2.5 px-3 text-center w-20">% Real</th>
+                <th class="py-2.5 px-3 text-right">Sisa LPD</th>
+                <th class="py-2.5 px-3 text-center w-24">Belum Real</th>
+                <th class="py-2.5 px-3 text-center w-24">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="all-stores-tbody" class="divide-y divide-slate-100"></tbody>
+            <tfoot id="all-stores-tfoot" class="bg-slate-900 text-white font-bold"></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Pilih Target Master (Lightweight Searchable Picker) -->
-  <div id="modal-map-master" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4" onclick="if(event.target===this) closeModal('modal-map-master')">
+  <div id="modal-map-master" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4" onclick="if(event.target===this) closeModal('modal-map-master', 'modal-all-stores')">
     <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full p-5 space-y-3">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
         <div>
           <h3 class="text-sm font-bold text-slate-900">Pilih Target Master RAB</h3>
           <p id="map-master-dff-label" class="text-[11px] text-slate-500 truncate max-w-md">-</p>
         </div>
-        <button type="button" onclick="closeModal('modal-map-master')" class="text-slate-400 hover:text-slate-700 font-bold text-lg leading-none cursor-pointer">&times;</button>
+        <button type="button" onclick="closeModal('modal-map-master', 'modal-all-stores')" class="text-slate-400 hover:text-slate-700 font-bold text-lg leading-none cursor-pointer">&times;</button>
       </div>
       <input type="text" id="map-master-search" oninput="renderMapMasterList()" placeholder="Ketik PLU atau uraian Master..." class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none" />
       <div id="map-master-list" class="max-h-72 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-xl text-xs"></div>
       <div class="flex justify-between items-center pt-1">
         <button type="button" onclick="pickManualMaster('')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Reset ke Otomatis</button>
-        <button type="button" onclick="closeModal('modal-map-master')" class="px-4 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer">Tutup</button>
+        <button type="button" onclick="closeModal('modal-map-master', 'modal-all-stores')" class="px-4 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold cursor-pointer">Tutup</button>
       </div>
     </div>
   </div>
@@ -1076,8 +1135,8 @@
     }
     let activeMapOracleId = null;
 
-    const STORAGE_KEY = 'lpd_smart_rekon_v5_store';
-    const DICT_STORAGE_KEY = 'lpd_smart_rekon_v5_dict';
+    const STORAGE_KEY = 'lpd_smart_rekon_v6_store';
+    const DICT_STORAGE_KEY = 'lpd_smart_rekon_v6_dict';
     let projectStore = { activeId: '', projects: [] };
     let customMappings = {};
     let pendingOcrJob = null;
@@ -1086,14 +1145,37 @@
     const MASTER_GROUPS = [
       'UTAMA / PEKERJAAN',
       'RAK TOKO (RAK DISPLAY)',
+      'RAK TOKO (WING RAK)',
+      'RAK TOKO (PERALATAN ACRYLIC)',
       'RAK TOKO (PERALATAN POS)',
       'FURNITURE TOKO',
       'ASESORIS RAK',
       'ASESORIS TOKO',
+      'GENERATOR',
       'SET CCTV TOKO',
+      'ALARM TOKO',
       'SARANA ELEKTRONIK TOKO',
       'PERALATAN RADIO TOKO',
+      'PRODUK SARANA KHUSUS',
       'LAINNYA'
+    ];
+
+    // Kamus bawaan Beda PLU & Pos Jasa dari Engine Rekon RAB
+    const DEFAULT_BEDA_PLU_KAMUS = [
+      { plu: '0200522651', kw: 'GENSET TOKO', targetPlu: '0320020008', targetKw: 'GENERATOR', note: 'Beda PLU: Genset -> Generator' },
+      { plu: '0187817826', kw: 'KOMPUTER', targetPlu: '018782440', targetKw: 'KOMPUTER', note: 'Beda PLU: Komputer -> Komputer Core i5' },
+      { plu: '0007900132', kw: 'KESET LUAR 3M 7150', targetPlu: '024837781', targetKw: 'KESET LUAR', note: 'Beda PLU: Keset Luar 3M 7150' },
+      { plu: '1041334898', kw: 'THERMOMETER DIGITAL', targetPlu: '019612746', targetKw: 'THERMOMETER', note: 'Beda PLU: Thermometer Digital' },
+      { plu: '3093159781', kw: 'CERMIN', targetPlu: '0318010005', targetKw: 'CERMIN', note: 'Beda PLU: Cermin' },
+      { plu: '018912494', kw: 'KAMERA CCTV', targetPlu: '0105010007', targetKw: 'CAMERA WITH INFRARED', note: 'Beda PLU: Kamera CCTV -> Camera IR' },
+      { plu: '0521716153', kw: 'HARD DISK CCTV', targetPlu: '0105010050', targetKw: 'HDD SATA', note: 'Beda PLU: Hard Disk CCTV -> HDD SATA' },
+      { plu: '', kw: 'WARALABA FRC', targetPlu: '0215200001', targetKw: 'FRANCHISE FEE', note: 'Waralaba -> Franchise Fee' },
+      { plu: '', kw: 'EVENT NEW STORE', targetPlu: '0215200002', targetKw: 'BIAYA PROMOSI PEMBUKAAN TOKO', note: 'Event New Store -> Promosi Pembukaan' },
+      { plu: '', kw: 'PEKERJAAN SIGNAGE', targetPlu: '0211040090', targetKw: 'PEKERJAAN SIGNAGE', note: 'BAPJ Pekerjaan Signage' },
+      { plu: '', kw: 'PEKERJAAN LISTRIK', targetPlu: '0216030015', targetKw: 'PEKERJAAN LISTRIK', note: 'BAPJ Pekerjaan Listrik' },
+      { plu: '', kw: 'PEKERJAAN INTERIOR DAN EKSTERIOR', targetPlu: 'PJ00089', targetKw: 'PEKERJAAN INTERIOR DAN EKSTERIOR', note: 'BAPJ Interior & Eksterior' },
+      { plu: '', kw: 'INTERIOR POINT COFFEE', targetPlu: 'PJ00087', targetKw: 'RENOVASI POINT COFFEE', note: 'BAPJ Interior -> Renovasi Point Coffee' },
+      { plu: '', kw: 'LISTRIK POINT COFFEE', targetPlu: 'PJ00117', targetKw: 'LISTRIK POINT COFFEE', note: 'BAPJ Listrik Point Coffee' }
     ];
 
     const SKIP_SUB_SECTIONS = [
@@ -1183,6 +1265,10 @@
           memoPageScope: 'PAGE1',
           oracleOnlyRab: true,
           allowDescFallback: true,
+          autoFilterLpd: true,
+          useActualOraclePpn: true,
+          multiRowMode: 'SUM_ALL',
+          showDiluarRab: true,
           roundPpn: true,
           includeFseeInBelum: false
         },
@@ -1290,6 +1376,10 @@
           memoPageScope: 'PAGE1',
           oracleOnlyRab: true,
           allowDescFallback: true,
+          autoFilterLpd: true,
+          useActualOraclePpn: true,
+          multiRowMode: 'SUM_ALL',
+          showDiluarRab: true,
           roundPpn: true,
           includeFseeInBelum: false
         },
@@ -1353,6 +1443,8 @@
       ).join('');
       const delBtn = document.getElementById('btn-delete-project');
       if (delBtn) delBtn.style.display = projectStore.projects.length > 1 ? '' : 'none';
+      const cntBadge = document.getElementById('project-count-badge');
+      if (cntBadge) cntBadge.textContent = projectStore.projects.length;
     }
 
     function loadState() {
@@ -1731,7 +1823,8 @@
       const selectedIds = new Set();
       ordered.forEach(ev => {
         if (!ev.masterId || !ev.eligibleForMaster) return;
-        if (!seenMasters.has(ev.masterId)) {
+        const isPdaMulti = ev.masterPlu === '5134189984' || norm(ev.masterUraian).includes('PERSONAL DIGITAL ASSISTANT') || norm(ev.deskripsi).includes('PDA');
+        if (isPdaMulti || !seenMasters.has(ev.masterId)) {
           seenMasters.add(ev.masterId);
           selectedIds.add(ev.id);
         }
@@ -1828,7 +1921,7 @@
 
     window.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') {
-        ['modal-add-master', 'modal-add-oracle', 'modal-paste-memo', 'modal-paste-pdf-lpd', 'modal-confirm', 'modal-custom-dict', 'modal-ocr-review', 'modal-map-master'].forEach(closeModal);
+        ['modal-add-master', 'modal-add-oracle', 'modal-paste-memo', 'modal-paste-pdf-lpd', 'modal-confirm', 'modal-custom-dict', 'modal-ocr-review', 'modal-map-master', 'modal-all-stores'].forEach(closeModal);
       }
     });
 
@@ -1848,11 +1941,48 @@
       return c.replace(/^0+/, '') || '0';
     }
 
+    // Normalisasi PLU 5+5 dari Engine Rekon RAB (menyamakan SJ-SJN 10-digit vs RAB 8-9 digit, mis. 020363019 <-> 0203603019)
+    function normPlu55(code) {
+      const c = cleanCodeStr(code);
+      if (/^\d{7,10}$/.test(c)) return c.slice(0, 5) + c.slice(5).padStart(5, '0');
+      return c.toUpperCase();
+    }
+
+    function bigramSimilarity(a, b) {
+      if (!a || !b) return 0;
+      if (a === b) return 1;
+      const bgMap = (str) => {
+        const map = new Map();
+        for (let i = 0; i < str.length - 1; i++) {
+          const bg = str.slice(i, i + 2);
+          map.set(bg, (map.get(bg) || 0) + 1);
+        }
+        return map;
+      };
+      const ba = bgMap(a), bb = bgMap(b);
+      const tA = Math.max(0, a.length - 1), tB = Math.max(0, b.length - 1);
+      if (!tA || !tB) return 0;
+      let inter = 0;
+      ba.forEach((cnt, bg) => { if (bb.has(bg)) inter += Math.min(cnt, bb.get(bg)); });
+      return (2 * inter) / (tA + tB);
+    }
+
+    function cleanDffItemDesc(desc) {
+      return norm(desc)
+        .replace(/^SJ-\d+-[A-Z0-9]+-[A-Z0-9]+-\d+\s+/, '')
+        .replace(/^PP-[A-Z0-9\/]+\s+/, '')
+        .replace(/-IDF\s+.*$/, '')
+        .replace(/-BRIGHT\s+.*$/, '')
+        .replace(/[^A-Z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
     function extractWorkCategory(text) {
       const u = norm(text).replace(/[^A-Z0-9\s+]/g, ' ').replace(/\s+/g, ' ').trim();
       if (!u) return null;
       if (u.includes('LISTRIK POINT COFFEE') || (u.includes('POINT COFFEE') && u.includes('LISTRIK'))) return 'LISTRIK_PC';
-      if (u.includes('RENOVASI POINT COFFEE') || u.includes('POINT COFFEE')) return 'RENOVASI_PC';
+      if (u.includes('RENOVASI POINT COFFEE') || u.includes('INTERIOR POINT COFFEE')) return 'RENOVASI_PC';
       if (u.includes('YUMMY FRIED CHICKEN') || u.includes('LISTRIK YFC') || u.includes('YUMMY')) return 'LISTRIK_YFC';
       if (u.includes('TAMBAH DAYA')) return 'TAMBAH_DAYA';
       if (u.includes('SIGNAGE') || u.includes('POLE SIGN') || u.includes('SHOP SIGN') || u.includes('NEON BOX')) return 'SIGNAGE';
@@ -1971,31 +2101,37 @@
     function buildMasterIndex() {
       const byId = new Map();
       const byExactPlu = new Map();
+      const byPlu55 = new Map();
       const byNormPlu = new Map();
       const byNormUraian = new Map();
       const prepared = state.masterItems.map(it => {
         const plu = cleanCodeStr(it.plu);
+        const p55 = (plu && plu !== '00000') ? normPlu55(plu) : '';
         const normPlu = (plu && plu !== '00000') ? stripLeadingZeros(plu) : '';
         const workCat = extractWorkCategory(it.uraian);
         const normDesc = normalizeForDescTokens(it.uraian);
+        const cleanUraian = norm(it.uraian).replace(/[^A-Z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
         const tokens = extractMeaningfulTokens(it.uraian);
         const entry = {
           item: it,
           plu: plu,
+          plu55: p55,
           normPlu: normPlu,
           workCat: workCat,
           isWork: !!workCat || norm(it.uraian).startsWith('PEKERJAAN'),
           normDesc: normDesc,
+          cleanUraian: cleanUraian,
           tokens: tokens,
           phrase: tokens.join(' ')
         };
         byId.set(it.id, entry);
         if (plu && plu !== '00000' && !byExactPlu.has(plu)) byExactPlu.set(plu, entry);
+        if (p55 && !byPlu55.has(p55)) byPlu55.set(p55, entry);
         if (normPlu.length >= 5 && !byNormPlu.has(normPlu)) byNormPlu.set(normPlu, entry);
         byNormUraian.set(norm(it.uraian), entry);
         return entry;
       });
-      return { byId, byExactPlu, byNormPlu, byNormUraian, prepared };
+      return { byId, byExactPlu, byPlu55, byNormPlu, byNormUraian, prepared };
     }
 
     function scorePreparedMaster(mEntry, dInfo) {
@@ -2085,6 +2221,15 @@
           const dScore = computeDescriptionScore(exactE.item.uraian, oRow.deskripsi, oGrp);
           return { master: exactE.item, pluMatch: true, pluNormalized: false, descMatch: dScore >= 0.55, descScore: dScore, matchVia: 'PLU_EXACT' };
         }
+        // 2.5. O(1) Normalisasi PLU 5+5 (SJ-SJN 10-digit vs RAB 8-9 digit)
+        const oPlu55 = normPlu55(oPlu);
+        if (oPlu55) {
+          const p55E = mIdx.byPlu55.get(oPlu55);
+          if (p55E) {
+            const dScore = computeDescriptionScore(p55E.item.uraian, oRow.deskripsi, oGrp);
+            return { master: p55E.item, pluMatch: true, pluNormalized: true, descMatch: true, descScore: Math.max(0.92, dScore), matchVia: 'PLU_55', matchNote: 'PLU 5+5: ' + oPlu + ' -> ' + p55E.plu };
+          }
+        }
         // 3. O(1) Normalized PLU match (stripped leading zeros)
         const oPluNorm = stripLeadingZeros(oPlu);
         if (oPluNorm.length >= 5) {
@@ -2113,12 +2258,41 @@
         }
       }
 
-      // 4. Fast Pre-Tokenized Best-Score Description & Work-Category Match
-      const dWorkCat = extractWorkCategory(oRow.deskripsi) || extractWorkCategory(oGrp);
+      // 3.6. Default Kamus Beda PLU & Pos Jasa (from Engine Rekon RAB)
+      if (!oDesc.includes('PEKERJAAN TAMBAHAN')) {
+        const oPlu55k = oPlu ? normPlu55(oPlu) : '';
+        for (let ki = 0; ki < DEFAULT_BEDA_PLU_KAMUS.length; ki++) {
+          const k = DEFAULT_BEDA_PLU_KAMUS[ki];
+          const pHit = k.plu && (oPlu === k.plu.toUpperCase() || oPlu55k === normPlu55(k.plu));
+          const kwHit = k.kw && oDesc.includes(k.kw);
+          if ((k.plu && pHit) || (!k.plu && kwHit)) {
+            const tgtEntry = (k.targetPlu && (mIdx.byExactPlu.get(k.targetPlu) || mIdx.byPlu55.get(normPlu55(k.targetPlu))))
+              || mIdx.prepared.find(e => k.targetKw && norm(e.item.uraian).includes(k.targetKw));
+            if (tgtEntry) {
+              return {
+                master: tgtEntry.item,
+                pluMatch: false,
+                pluNormalized: false,
+                descMatch: true,
+                descScore: 0.95,
+                matchVia: 'KAMUS_BEDA_PLU',
+                matchNote: k.note
+              };
+            }
+          }
+        }
+      }
+
+      // 4. Fast Pre-Tokenized Best-Score Description & Work-Category Match + Bigram Fuzzy (>=80%)
+      if (oDesc.includes('PEKERJAAN TAMBAHAN') || oDesc.includes('ONGKOS KIRIM') || oDesc.includes('AUTODEBET') || oDesc.includes('MCM INHOUSE') || oDesc.includes('BEBAN PENGGANTI TENAGA')) {
+        return { master: null, pluMatch: false, pluNormalized: false, descMatch: false, descScore: 0, matchVia: 'NONE' };
+      }
+      const isGoodsPluRow = /^\d{6,}$/.test(oPlu) && (norm(oRow.invoice).startsWith('SJ-SJN') || /-BTB-/i.test(oRow.invoice || ''));
+      const dWorkCat = isGoodsPluRow ? null : (extractWorkCategory(oRow.deskripsi) || extractWorkCategory(oGrp));
       const dTokens = extractMeaningfulTokens(oRow.deskripsi);
       const dInfo = {
         workCat: dWorkCat,
-        isWork: !!dWorkCat || oDesc.startsWith('PEKERJAAN'),
+        isWork: !isGoodsPluRow && (!!dWorkCat || oDesc.startsWith('PEKERJAAN')),
         normDesc: normDesc,
         tokens: dTokens,
         tokenSet: new Set(dTokens),
@@ -2140,6 +2314,28 @@
       if (bestMaster && bestScore >= 0.55) {
         return { master: bestMaster, pluMatch: false, pluNormalized: false, descMatch: true, descScore: bestScore, matchVia: 'DESC' };
       }
+
+      // 4.5. Bigram Fuzzy Similarity (>= 80%) for beda PLU barang
+      const cDesc = cleanDffItemDesc(oRow.deskripsi);
+      if (cDesc.length >= 6 && !dInfo.isWork) {
+        let bestSim = 0, bestFuzzy = null;
+        for (let i = 0; i < list.length; i++) {
+          if (list[i].isWork) continue;
+          const sim = bigramSimilarity(cDesc, list[i].cleanUraian);
+          if (sim > bestSim) { bestSim = sim; bestFuzzy = list[i].item; }
+        }
+        if (bestFuzzy && bestSim >= 0.80) {
+          return {
+            master: bestFuzzy,
+            pluMatch: false,
+            pluNormalized: false,
+            descMatch: true,
+            descScore: Math.round(bestSim * 100) / 100,
+            matchVia: 'FUZZY_80',
+            matchNote: 'Mirip Nama ' + Math.round(bestSim * 100) + '%'
+          };
+        }
+      }
       return { master: null, pluMatch: false, pluNormalized: false, descMatch: false, descScore: 0, matchVia: 'NONE' };
     }
 
@@ -2149,7 +2345,7 @@
       document.getElementById('map-master-dff-label').textContent = row ? ('DFF: ' + row.deskripsi + (row.plu ? ' [' + row.plu + ']' : '')) : '-';
       document.getElementById('map-master-search').value = '';
       renderMapMasterList();
-      document.getElementById('modal-map-master').classList.remove('hidden');
+      document.getElementById('modal-map-master', 'modal-all-stores').classList.remove('hidden');
     }
 
     function renderMapMasterList() {
@@ -2171,7 +2367,7 @@
     function pickManualMaster(masterId) {
       if (activeMapOracleId) setOracleManualMaster(activeMapOracleId, masterId);
       activeMapOracleId = null;
-      closeModal('modal-map-master');
+      closeModal('modal-map-master', 'modal-all-stores');
     }
 
     function setOracleManualMaster(oracleId, masterId) {
@@ -2246,12 +2442,40 @@
     function toggleAllowDescFallback(checked) {
       state.settings.allowDescFallback = !!checked;
       saveState();
-      applyFirstMatchAntiDouble();
+      applyMultiRowSelection();
+    }
+
+    function onMultiRowModeChange(mode) {
+      state.settings.multiRowMode = mode || 'SUM_ALL';
+      saveState();
+      applyMultiRowSelection();
+    }
+
+    function applyMultiRowSelection() {
+      if ((state.settings.multiRowMode || 'SUM_ALL') === 'FIRST_ONLY') {
+        applyFirstMatchAntiDouble();
+        return;
+      }
+      const m = computeModel();
+      let cnt = 0;
+      state.oracleRows.forEach(o => {
+        const ev = m.dffEvaluated.find(d => d.id === o.id);
+        if (ev && ev.masterId && ev.eligibleForMaster) {
+          o.selected = true;
+          cnt++;
+        } else {
+          o.selected = false;
+        }
+      });
+      saveState();
+      renderAll();
+      showToast('Mode Gabung Transaksi Sah: ' + cnt + ' baris LPD aktif masuk Master.');
     }
 
     function computeModel() {
       const roundPpn = state.settings.roundPpn !== false;
       const allowDescFallback = state.settings.allowDescFallback !== false;
+      const useActualOraclePpn = state.settings.useActualOraclePpn !== false;
       const activeNoRab = norm(state.meta.noRab);
 
       const mIdx = buildMasterIndex();
@@ -2311,12 +2535,20 @@
         const linkedSelected = linkedSelMap.get(item.id) || [];
         const linkedAll = linkedAllMap.get(item.id) || [];
         let realDpp = 0;
+        let actualPpnSum = 0;
+        let hasAnyActualPpn = false;
         const invList = [];
         linkedSelected.forEach(d => {
           realDpp += (Number(d.amount) || 0);
+          if (d.hasActualPpn === true) {
+            hasAnyActualPpn = true;
+            actualPpnSum += (Number(d.ppnActual) || 0);
+          }
           if (d.invoice && !invList.includes(d.invoice)) invList.push(d.invoice);
         });
-        const realPpn = calcPpn(realDpp, item.ppnRate, roundPpn);
+        let realPpn = (useActualOraclePpn && hasAnyActualPpn)
+          ? (roundPpn ? Math.round(actualPpnSum) : Math.round(actualPpnSum * 100) / 100)
+          : calcPpn(realDpp, item.ppnRate, roundPpn);
         const realTotal = roundPpn ? Math.round(realDpp + realPpn) : Math.round((realDpp + realPpn) * 100) / 100;
         const invoiceStr = item.pihak === 'BY FSEE' ? 'BY FSEE' : invList.join(', ');
 
@@ -2326,6 +2558,7 @@
           realDpp: realDpp,
           realPpn: realPpn,
           realTotal: realTotal,
+          usedActualPpn: useActualOraclePpn && hasAnyActualPpn,
           invoiceStr: invoiceStr,
           selectedCount: linkedSelected.length,
           totalDffCandidates: linkedAll.length,
@@ -2333,15 +2566,35 @@
         };
       });
 
+      // Transaksi LPD sah yang tidak masuk ke pos Master RAB (REALISASI DI LUAR RAB)
+      const diluarRabRows = dffEvaluated.filter(d => !d.masterId && d.isLpdTxn !== false && (Number(d.amount) || 0) !== 0).map(d => {
+        const dpp = Number(d.amount) || 0;
+        const ppn = d.hasActualPpn ? (roundPpn ? Math.round(Number(d.ppnActual) || 0) : Math.round((Number(d.ppnActual) || 0) * 100) / 100) : 0;
+        const tot = roundPpn ? Math.round(dpp + ppn) : Math.round((dpp + ppn) * 100) / 100;
+        const descU = norm(d.deskripsi);
+        let note = 'Di Luar RAB';
+        if (d.plu === '00000' || descU.includes('ONGKOS KIRIM') || descU.includes('ONGKIR')) note = 'Ongkos Kirim';
+        else if (descU.includes('PEKERJAAN TAMBAHAN')) note = 'Pekerjaan Tambahan';
+        else if (norm(d.invoice).startsWith('SJ-SJN')) note = 'SJ-SJN di luar RAB';
+        return { ...d, dpp, ppn, total: tot, note };
+      });
+      const diluarDpp = diluarRabRows.reduce((s, x) => s + x.dpp, 0);
+      const diluarPpn = diluarRabRows.reduce((s, x) => s + x.ppn, 0);
+      const diluarTotal = roundPpn ? Math.round(diluarDpp + diluarPpn) : Math.round((diluarDpp + diluarPpn) * 100) / 100;
+
       const totalRab = masterComputed.reduce((s, r) => s + (Number(r.estimasi) || 0), 0);
       const totalByIdm = masterComputed.filter(r => r.pihak !== 'BY FSEE').reduce((s, r) => s + (Number(r.estimasi) || 0), 0);
       const totalByFsee = masterComputed.filter(r => r.pihak === 'BY FSEE').reduce((s, r) => s + (Number(r.estimasi) || 0), 0);
       const totalInvestasi = Number(state.meta.investasi) || 0;
 
-      const totalRealDpp = masterComputed.reduce((s, r) => s + r.realDpp, 0);
-      let totalRealPpn = masterComputed.reduce((s, r) => s + r.realPpn, 0);
-      if (!roundPpn) totalRealPpn = Math.round(totalRealPpn * 100) / 100;
-      const totalReal = roundPpn ? Math.round(totalRealDpp + totalRealPpn) : Math.round((totalRealDpp + totalRealPpn) * 100) / 100;
+      const masterRealDpp = masterComputed.reduce((s, r) => s + r.realDpp, 0);
+      let masterRealPpn = masterComputed.reduce((s, r) => s + r.realPpn, 0);
+      if (!roundPpn) masterRealPpn = Math.round(masterRealPpn * 100) / 100;
+      const masterRealTotal = roundPpn ? Math.round(masterRealDpp + masterRealPpn) : Math.round((masterRealDpp + masterRealPpn) * 100) / 100;
+
+      const totalRealDpp = Math.round(masterRealDpp * 100) / 100;
+      const totalRealPpn = masterRealPpn;
+      const totalReal = masterRealTotal;
       const sisaLpd = roundPpn ? Math.round(totalInvestasi - totalReal) : Math.round((totalInvestasi - totalReal) * 100) / 100;
 
       const includeFsee = state.settings.includeFseeInBelum === true;
@@ -2359,7 +2612,7 @@
       const duplicateRows = dffEvaluated.filter(d => d.isMultiRow);
 
       return {
-        roundPpn, allowDescFallback, dffEvaluated, duplicateRows, masterComputed,
+        roundPpn, allowDescFallback, useActualOraclePpn, dffEvaluated, duplicateRows, masterComputed, diluarRabRows, diluarDpp, diluarPpn, diluarTotal,
         totalRab, totalByIdm, totalByFsee, totalInvestasi,
         totalRealDpp, totalRealPpn, totalReal, sisaLpd,
         belumItems, belumText, diffTotal
@@ -2529,6 +2782,7 @@
       if (!m) m = computeModel();
       document.getElementById('csv-delimiter-select').value = state.csvDelimiter || 'AUTO';
       document.getElementById('oracle-only-rab').checked = state.settings.oracleOnlyRab === true;
+      const cbLpd = document.getElementById('rule-auto-filter-lpd'); if (cbLpd) cbLpd.checked = state.settings.autoFilterLpd !== false;
       document.getElementById('oracle-raw-count').textContent = state.oracleRows.length;
 
       const q = norm(document.getElementById('oracle-search') ? document.getElementById('oracle-search').value : '');
@@ -2590,6 +2844,8 @@
       if (!m) m = computeModel();
       const cbFallback = document.getElementById('rule-allow-desc-fallback');
       if (cbFallback) cbFallback.checked = m.allowDescFallback;
+      const cbPpn = document.getElementById('rule-use-actual-ppn'); if (cbPpn) cbPpn.checked = m.useActualOraclePpn;
+      const selMulti = document.getElementById('rule-multirow-mode'); if (selMulti) selMulti.value = state.settings.multiRowMode || 'SUM_ALL';
       document.getElementById('stat-key-rab').textContent = m.dffEvaluated.filter(d => d.rabMatchesStore).length;
       document.getElementById('stat-key-plu').textContent = m.dffEvaluated.filter(d => d.pluMatch).length;
       document.getElementById('stat-key-desc').textContent = m.dffEvaluated.filter(d => d.descMatch).length;
@@ -2716,7 +2972,7 @@
         return;
       }
 
-      const mf = state.masterFilter || 'ALL';
+      const mf = (state.masterFilter && state.masterFilter !== 'DILUAR') ? state.masterFilter : 'ALL';
       const mq = norm(document.getElementById('master-lpd-search') ? document.getElementById('master-lpd-search').value : '');
       document.querySelectorAll('.master-filter-pill').forEach(btn => {
         const val = btn.getAttribute('data-mfilter');
@@ -3116,7 +3372,12 @@
     function normalizeRabGroupName(rawName) {
       const u = norm(rawName);
       if (u.includes('RAK TOKO') && u.includes('DISPLAY')) return 'RAK TOKO (RAK DISPLAY)';
+      if (u.includes('WING RAK')) return 'RAK TOKO (WING RAK)';
+      if (u.includes('ACRYLIC')) return 'RAK TOKO (PERALATAN ACRYLIC)';
       if (u.includes('RAK TOKO') && (u.includes('POS') || u.includes('PERALATAN'))) return 'RAK TOKO (PERALATAN POS)';
+      if (u.includes('GENERATOR') || u.includes('GENSET')) return 'GENERATOR';
+      if (u.includes('ALARM')) return 'ALARM TOKO';
+      if (u.includes('SARANA KHUSUS')) return 'PRODUK SARANA KHUSUS';
       if (u.includes('FURNITURE')) return 'FURNITURE TOKO';
       if ((u.includes('ASESORIS') || u.includes('AKSESORIS')) && u.includes('RAK')) return 'ASESORIS RAK';
       if ((u.includes('ASESORIS') || u.includes('AKSESORIS')) && u.includes('TOKO')) return 'ASESORIS TOKO';
@@ -3476,6 +3737,8 @@
     function canonicalMemoCategory(name) {
       const u = norm(name).replace(/[^A-Z0-9\s+]/g, ' ').replace(/\s+/g, ' ').trim();
       if (u.includes('FRANCHISE FEE')) return { key: 'FRANCHISE FEE', uraian: 'FRANCHISE FEE', ppnRate: 11, isRecap: false };
+      if (u.includes('PROMOSI PEMBUKAAN') || u.includes('BIAYA PROMOSI')) return { key: 'BIAYA PROMOSI PEMBUKAAN TOKO', uraian: 'BIAYA PROMOSI PEMBUKAAN TOKO', ppnRate: 11, isRecap: false };
+      if (u.includes('REKRUITMENT') || u.includes('REKRUTMEN')) return { key: 'BIAYA REKRUITMENT KARYAWAN', uraian: 'BIAYA REKRUITMENT KARYAWAN', ppnRate: 11, isRecap: false };
       if (u.includes('PPH') && (u.includes('SEWA') || u.includes('23') || u.includes('FINAL'))) return { key: 'PPH FINAL PSL 23', uraian: 'PPH FINAL PSL 23', ppnRate: 0, isRecap: false };
       if (u.includes('PERJANJIAN SEWA') || u.includes('AKTA') || u.includes('NOTARIS SEWA')) return { key: 'PERJANJIAN SEWA', uraian: 'PERJANJIAN SEWA', ppnRate: 0, isRecap: false };
       if ((u.includes('SEWA KE LANDLORD') || u.includes('BIAYA SEWA')) && !u.includes('PPH') && !u.includes('TOTAL NILAI SEWA') && !u.includes('NOTARIS')) return { key: 'BIAYA SEWA', uraian: 'BIAYA SEWA', ppnRate: 0, isRecap: false };
@@ -3483,25 +3746,27 @@
       if (u.includes('TRALIS') || u.includes('TERALIS')) return { key: 'PEKERJAAN TRALIS', uraian: 'PEKERJAAN TRALIS', ppnRate: 0, isRecap: false };
       if (u.includes('PEKERJAAN SIPIL')) return { key: 'PEKERJAAN SIPIL', uraian: 'PEKERJAAN SIPIL', ppnRate: 0, isRecap: false };
       if (u.includes('KANOPI') || u.includes('CANOPY')) return { key: 'PEKERJAAN KANOPI', uraian: 'PEKERJAAN KANOPI', ppnRate: 0, isRecap: false };
-      if (u.includes('LISTRIK POINT COFFEE')) return { key: 'LISTRIK POINT COFFEE', uraian: 'LISTRIK POINT COFFEE', ppnRate: 0, isRecap: false };
-      if (u.includes('RENOVASI POINT COFFEE')) return { key: 'RENOVASI POINT COFFEE', uraian: 'RENOVASI POINT COFFEE', ppnRate: 0, isRecap: false };
-      if (u.includes('YUMMY FRIED CHICKEN') || u.includes('LISTRIK YFC')) return { key: 'LISTRIK YUMMY FRIED CHICKEN', uraian: 'LISTRIK YUMMY FRIED CHICKEN', ppnRate: 0, isRecap: false };
-      if (u.includes('PEKERJAAN LISTRIK')) return { key: 'PEKERJAAN LISTRIK', uraian: 'PEKERJAAN LISTRIK', ppnRate: 0, isRecap: false };
-      if (u.includes('SIGNAGE')) return { key: 'PEKERJAAN SIGNAGE', uraian: 'PEKERJAAN SIGNAGE', ppnRate: 0, isRecap: false };
+      if (u.includes('LISTRIK POINT COFFEE')) return { key: 'LISTRIK POINT COFFEE', uraian: 'LISTRIK POINT COFFEE', ppnRate: 11, isRecap: false };
+      if (u.includes('RENOVASI POINT COFFEE')) return { key: 'RENOVASI POINT COFFEE', uraian: 'RENOVASI POINT COFFEE', ppnRate: 11, isRecap: false };
+      if (u.includes('YUMMY FRIED CHICKEN') || u.includes('LISTRIK YFC')) return { key: 'LISTRIK YUMMY FRIED CHICKEN', uraian: 'LISTRIK YUMMY FRIED CHICKEN', ppnRate: 11, isRecap: false };
+      if (u.includes('PEKERJAAN LISTRIK')) return { key: 'PEKERJAAN LISTRIK', uraian: 'PEKERJAAN LISTRIK', ppnRate: 11, isRecap: false };
+      if (u.includes('SIGNAGE')) return { key: 'PEKERJAAN SIGNAGE', uraian: 'PEKERJAAN SIGNAGE', ppnRate: 11, isRecap: false };
       if (u.includes('ALUMUNIUM') || u.includes('ALUMINIUM')) return { key: 'PEKERJAAN ALUMUNIUM + KACA', uraian: 'PEKERJAAN ALUMUNIUM + KACA', ppnRate: 0, isRecap: false };
       if (u.includes('INSTALASI AC') || u.includes('INSTALASI UTK AC')) return { key: 'PEKERJAAN INSTALASI AC', uraian: 'PEKERJAAN INSTALASI AC', ppnRate: 0, isRecap: false };
-      if (u.includes('INTERIOR DAN EKSTERIOR')) return { key: 'PEKERJAAN INTERIOR DAN EKSTERIOR', uraian: 'PEKERJAAN INTERIOR DAN EKSTERIOR', ppnRate: 0, isRecap: false };
+      if (u.includes('INTERIOR DAN EKSTERIOR')) return { key: 'PEKERJAAN INTERIOR DAN EKSTERIOR', uraian: 'PEKERJAAN INTERIOR DAN EKSTERIOR', ppnRate: 11, isRecap: false };
       if (u.includes('TAMBAH DAYA')) return { key: 'TAMBAH DAYA LISTRIK', uraian: 'TAMBAH DAYA LISTRIK', ppnRate: 0, isRecap: false };
-      if (u.includes('PERALATAN TOKO NON ELEKTRONIK')) return { key: 'RECAP_NON_ELEK', uraian: 'PERALATAN TOKO NON ELEKTRONIK', ppnRate: 11, isRecap: true, recapGroups: MEMO_NON_ELEK_GROUPS };
-      if (u.includes('PERALATAN TOKO ELEKTRONIK')) return { key: 'RECAP_ELEK', uraian: 'PERALATAN TOKO ELEKTRONIK', ppnRate: 11, isRecap: true, recapGroups: MEMO_ELEK_GROUPS };
+      if (u.includes('PERALATAN TOKO NON ELEKTRONIK')) return { key: 'RECAP_NON_ELEK', uraian: 'PERALATAN TOKO NON ELEKTRONIK', ppnRate: 11, isRecap: true, recapGroups: ['RAK TOKO (RAK DISPLAY)', 'RAK TOKO (WING RAK)', 'RAK TOKO (PERALATAN ACRYLIC)', 'RAK TOKO (PERALATAN POS)', 'FURNITURE TOKO', 'ASESORIS RAK', 'ASESORIS TOKO', 'GENERATOR'] };
+      if (u.includes('PERALATAN TOKO ELEKTRONIK')) return { key: 'RECAP_ELEK', uraian: 'PERALATAN TOKO ELEKTRONIK', ppnRate: 11, isRecap: true, recapGroups: ['SET CCTV TOKO', 'ALARM TOKO', 'SARANA ELEKTRONIK TOKO', 'PERALATAN RADIO TOKO'] };
+      if (u.includes('GENERATOR') || u.includes('GENSET')) return { key: 'RECAP_GENERATOR', uraian: 'GENERATOR SET / DIESEL', ppnRate: 11, isRecap: true, recapGroups: ['GENERATOR'] };
       if (u.includes('FURNITURE TOKO')) return { key: 'RECAP_FURNITURE', uraian: 'FURNITURE TOKO (SET)', ppnRate: 11, isRecap: true, recapGroups: ['FURNITURE TOKO'] };
-      if (u.includes('RAK TOKO')) return { key: 'RECAP_RAK', uraian: 'RAK TOKO (SPEC TERLAMPIR)', ppnRate: 11, isRecap: true, recapGroups: ['RAK TOKO (RAK DISPLAY)', 'RAK TOKO (PERALATAN POS)'] };
+      if (u.includes('RAK TOKO')) return { key: 'RECAP_RAK', uraian: 'RAK TOKO (SPEC TERLAMPIR)', ppnRate: 11, isRecap: true, recapGroups: ['RAK TOKO (RAK DISPLAY)', 'RAK TOKO (WING RAK)', 'RAK TOKO (PERALATAN ACRYLIC)', 'RAK TOKO (PERALATAN POS)'] };
       if (u.includes('AKSESORIS TOKO') || u.includes('ASESORIS TOKO')) return { key: 'RECAP_AKSESORIS_TOKO', uraian: 'AKSESORIS TOKO', ppnRate: 11, isRecap: true, recapGroups: ['ASESORIS TOKO'] };
       if (u.includes('AKSESORIS RAK') || u.includes('ASESORIS RAK')) return { key: 'RECAP_AKSESORIS_RAK', uraian: 'AKSESORIS RAK', ppnRate: 11, isRecap: true, recapGroups: ['ASESORIS RAK'] };
       if (u.includes('SET CCTV')) return { key: 'RECAP_CCTV', uraian: 'SET CCTV TOKO', ppnRate: 11, isRecap: true, recapGroups: ['SET CCTV TOKO'] };
+      if (u.includes('SET ALARM')) return { key: 'RECAP_ALARM', uraian: 'SET ALARM TOKO', ppnRate: 11, isRecap: true, recapGroups: ['ALARM TOKO'] };
       if (u.includes('SARANA ELEKTRONIK')) return { key: 'RECAP_SARANA_ELEK', uraian: 'SARANA ELEKTRONIK TOKO', ppnRate: 11, isRecap: true, recapGroups: ['SARANA ELEKTRONIK TOKO'] };
       if (u.includes('RADIO TOKO')) return { key: 'RECAP_RADIO', uraian: 'PERALATAN RADIO TOKO', ppnRate: 11, isRecap: true, recapGroups: ['PERALATAN RADIO TOKO'] };
-      if (u.includes('SET BUAH') || u.includes('SARANA KHUSUS')) return { key: 'PRODUK SARANA KHUSUS', uraian: 'SET BUAH, TELUR, DONUT', ppnRate: 11, isRecap: false };
+      if (u.includes('SET BUAH') || u.includes('SET SOSIS') || u.includes('SARANA KHUSUS')) return { key: 'RECAP_SARANA_KHUSUS', uraian: u.includes('SET SOSIS') ? 'SET SOSIS, SUKI, SIOMAY, PADANG' : 'SET BUAH, TELUR, DONUT', ppnRate: 11, isRecap: true, recapGroups: ['PRODUK SARANA KHUSUS'] };
       return null;
     }
 
@@ -3601,7 +3866,7 @@
         const cat = canonicalMemoCategory(line);
         if (!cat) return;
 
-        const bigNums = (line.match(/\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?/g) || []).map(parseIdNumber).filter(v => v > 0);
+        const bigNums = (line.match(/\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,4})?|\b\d{5,}(?:\.\d+)?\b/g) || []).map(parseIdNumber).filter(v => v > 0);
 
         if (!bigNums.length) {
           if (MEMO_FISIK_KEYS.has(cat.key) && /\b0\b/.test(line)) {
@@ -3676,6 +3941,103 @@
       };
     }
 
+    function parseMemoFromExcelMatrix(rows, fileName) {
+      const normRows = rows.map(r => (Array.isArray(r) ? r : []).map(c => String(c ?? '').replace(/\r?\n/g, ' ').replace(/\s+/g, ' ').trim()));
+      const detectedMeta = extractRabMetadataFromRows(normRows);
+
+      let headerIdx = -1;
+      let colKode = 1, colUraian = 2, colDpp = 6, colPpn = 7, colTotal = 8;
+      for (let i = 0; i < Math.min(normRows.length, 25); i++) {
+        const up = normRows[i].map(c => norm(c));
+        if (up.some(c => c.includes('URAIAN')) && up.some(c => c.includes('DPP'))) {
+          headerIdx = i;
+          const iK = up.findIndex(c => c.includes('KODE'));
+          const iU = up.findIndex(c => c.includes('URAIAN'));
+          const iT = up.findIndex(c => c.includes('DPP') && c.includes('PPN'));
+          const iD = up.findIndex((c, idx) => idx !== iT && c.includes('DPP'));
+          const iP = up.findIndex((c, idx) => idx !== iT && (c === 'PPN' || c.startsWith('PPN')));
+          if (iK >= 0) colKode = iK;
+          if (iU >= 0) colUraian = iU;
+          if (iD >= 0) colDpp = iD;
+          if (iP >= 0) colPpn = iP;
+          if (iT >= 0) colTotal = iT;
+          break;
+        }
+      }
+
+      // If this Excel doesn't have structured RAB columns, fallback to text parser
+      if (headerIdx < 0) {
+        const combined = normRows.map(r => r.filter(Boolean).join(' ')).join('\n');
+        return parseMemoFromText(combined, fileName, 'Excel Memo');
+      }
+
+      const itemsMap = new Map();
+      let grandTotal = 0;
+
+      for (let i = headerIdx + 1; i < normRows.length; i++) {
+        const row = normRows[i];
+        const joined = norm(row.join(' '));
+        if (!joined) continue;
+        if (joined.includes('GRAND TOTAL')) {
+          const vT = parseIdNumber(row[colTotal]);
+          if (vT > 0) grandTotal = Math.round(vT);
+          continue;
+        }
+        if (joined.includes('SUB TOTAL') || joined.includes('SUBTOTAL') || joined.startsWith('DISETUJUI') || joined.startsWith('DIBUAT')) continue;
+
+        const kode = cleanCodeStr(row[colKode]);
+        const uraian = String(row[colUraian] || '').trim();
+        const dpp = parseIdNumber(row[colDpp]);
+        const ppn = parseIdNumber(row[colPpn]);
+        let est = parseIdNumber(row[colTotal]);
+        if (est <= 0 && dpp > 0) est = dpp + ppn;
+        if (!uraian || est <= 0) continue;
+
+        const cat = canonicalMemoCategory(uraian);
+        const key = cat ? cat.key : norm(uraian);
+        const finalUraian = cat ? cat.uraian : uraian;
+        const isRecap = cat ? !!cat.isRecap : false;
+        const recapGroups = cat ? (cat.recapGroups || []) : [];
+        const ppnRate = ppn > 0 ? 11 : (cat ? cat.ppnRate : 0);
+        const pihak = (cat && cat.key === 'BIAYA SEWA') || /BY\s*FSEE/i.test(joined) ? 'BY FSEE' : 'IDM';
+
+        if (itemsMap.has(key)) {
+          // Accumulate multi-line recap items in the same category (e.g., SET BUAH + SET SOSIS -> PRODUK SARANA KHUSUS)
+          const ex = itemsMap.get(key);
+          ex.estimasi = Math.round(ex.estimasi + est);
+          if (ex.uraian !== finalUraian && !ex.uraian.includes(finalUraian)) {
+            ex.uraian = ex.key === 'RECAP_SARANA_KHUSUS' ? 'PRODUK SARANA KHUSUS' : ex.uraian;
+          }
+        } else {
+          itemsMap.set(key, {
+            key: key,
+            uraian: finalUraian,
+            kode: kode,
+            pihak: pihak,
+            ppnRate: ppnRate,
+            estimasi: Math.round(est),
+            isRecap: isRecap,
+            recapGroups: recapGroups,
+            isZeroFsee: false
+          });
+        }
+      }
+
+      const items = Array.from(itemsMap.values());
+      const sumItems = items.reduce((acc, x) => acc + x.estimasi, 0);
+      return {
+        fileName: fileName,
+        sourceMode: 'Excel Rekap RAB (Terstruktur)',
+        noMemo: detectedMeta.noRab || '-',
+        tglMemo: '-',
+        grandTotal: grandTotal > 0 ? grandTotal : sumItems,
+        danaCadangan: 0,
+        transferTermin2: 0,
+        investasi: 0,
+        items: items
+      };
+    }
+
     async function handleUploadMemoFile(event) {
       const inputEl = event.target;
       const file = inputEl && inputEl.files && inputEl.files[0];
@@ -3699,12 +4061,12 @@
           if (typeof XLSX === 'undefined') await ensureXLSX();
           const buf = await file.arrayBuffer();
           const wb = XLSX.read(new Uint8Array(buf), { type: 'array', raw: false });
-          let combined = '';
+          const allRows = [];
           wb.SheetNames.forEach(sn => {
             const rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: false, defval: '' });
-            combined += rows.map(r => r.map(c => String(c ?? '').trim()).filter(Boolean).join(' ')).join('\n') + '\n';
+            rows.forEach(r => allRows.push(r));
           });
-          parsed = parseMemoFromText(combined, file.name, 'Excel Memo');
+          parsed = parseMemoFromExcelMatrix(allRows, file.name);
         }
 
         if (!parsed || !parsed.items.length) {
@@ -4000,7 +4362,7 @@
     function parseOracleDffMatrix(rows) {
       if (!rows || !rows.length) return [];
       let headerIdx = -1;
-      let colInv = -1, colSjf = -1, colLine = -1, colToko = -1, colRab = -1, colGrp = -1, colPlu = -1, colDesc = -1, colAmt = -1;
+      let colInv = -1, colSjf = -1, colLine = -1, colToko = -1, colRab = -1, colGrp = -1, colPlu = -1, colDesc = -1, colAmt = -1, colPpn = -1;
 
       for (let i = 0; i < Math.min(rows.length, 20); i++) {
         const up = rows[i].map(c => norm(c));
@@ -4018,7 +4380,9 @@
           colGrp = up.findIndex(c => c.includes('NO_GROUP') || c === 'GROUP' || c.includes('KATEGORI'));
           colPlu = up.findIndex(c => c === 'PLU' || c.includes('KODE_PLU') || c.includes('ITEM_CODE') || c.includes('PRDCD'));
           colDesc = up.findIndex(c => c.includes('DESKRIPSI') || c.includes('DESCRIPTION') || c.includes('URAIAN') || c.includes('ITEM_DESC'));
-          colAmt = up.findIndex(c => c === 'AMOUNT' || c.includes('AMOUNT') || c.includes('DPP') || c.includes('TOTAL'));
+          colAmt = up.findIndex(c => c === 'AMOUNT' || c.includes('AMOUNT') || c.includes('DPP'));
+          if (colAmt < 0) colAmt = up.findIndex(c => c.includes('TOTAL'));
+          colPpn = up.findIndex(c => c === 'PPN' || c.includes('PPN'));
           break;
         }
       }
@@ -4042,6 +4406,7 @@
         if (norm(invoice).includes('TOTAL') || norm(deskripsi).includes('GRAND TOTAL')) continue;
         if (amount === 0 && !plu && !noRab) continue;
 
+        const rawPpnCol = colPpn >= 0 ? parseIdNumber(r[colPpn]) : null;
         parsed.push({
           id: uid('o'),
           invoice: invoice || '-',
@@ -4052,11 +4417,142 @@
           noGroup: colGrp >= 0 ? cleanCodeStr(r[colGrp]) : '',
           plu: plu,
           deskripsi: deskripsi || plu || invoice,
-          amount: Math.round(amount),
+          amount: Math.round(amount * 100) / 100,
+          ppnActual: rawPpnCol !== null ? Math.round(rawPpnCol * 100) / 100 : 0,
+          hasActualPpn: colPpn >= 0,
+          isLpdTxn: true,
           selected: false
         });
       }
-      return parsed;
+
+      // If uploaded sheet already has a dedicated PPN column (e.g. sheet REALISASI LPD), use it directly!
+      if (colPpn >= 0) return parsed;
+
+      // If Auto-Filter LPD & Pairing PPN Aktual Oracle is active (ported from Rekon_RAB_LPD.html)
+      if (state.settings.autoFilterLpd === false) return parsed;
+
+      const targetNoRab = norm(state.meta.noRab);
+      const groups = new Map();
+      parsed.forEach(x => {
+        const key = x.invoice + '||' + x.noSjf;
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(x);
+      });
+
+      const r2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+      const lpdFiltered = [];
+      let pairedPpnCount = 0;
+
+      groups.forEach(rowsGrp => {
+        if (rowsGrp.every(x => x.amount === 0 && !x.plu)) return;
+        const ppnLines = [], dppLines = [];
+        rowsGrp.forEach(x => {
+          const isPpnDesc = x.invoice && x.deskripsi.startsWith(x.invoice + ' - ');
+          const hasValidRab = targetNoRab ? (norm(x.noRab) === targetNoRab) : x.noRab.includes('/');
+          if (isPpnDesc && !x.plu && !hasValidRab && rowsGrp.length > 1) ppnLines.push(x);
+          else dppLines.push(x);
+        });
+        const finalDpp = dppLines.length ? dppLines : ppnLines;
+        const finalPpn = dppLines.length ? ppnLines : [];
+        const alloc = new Array(finalDpp.length).fill(0);
+
+        const allocIsValidPpn = new Array(finalDpp.length).fill(false);
+        if (finalPpn.length) {
+          const totalPosDpp = finalDpp.reduce((acc, d) => acc + (d.amount > 0 ? d.amount : 0), 0);
+          const totalCandPpn = finalPpn.reduce((acc, p) => acc + p.amount, 0);
+          const groupRatio = totalPosDpp > 0 ? (totalCandPpn / totalPosDpp) : 0;
+
+          if (finalDpp.length === 1) {
+            // Only accept as PPN if realistic (between 8% and 13% of DPP) — rejects tiny admin fees like 11,895 on 51,000,000!
+            if (groupRatio >= 0.08 && groupRatio <= 0.13) {
+              alloc[0] = totalCandPpn;
+              allocIsValidPpn[0] = true;
+              pairedPpnCount++;
+            }
+          } else {
+            const used = new Set(), remPpn = [];
+            finalPpn.forEach(p => {
+              let mIdx = -1;
+              for (let i = 0; i < finalDpp.length; i++) {
+                if (!used.has(i) && finalDpp[i].amount > 0 && Math.abs(p.amount - r2(finalDpp[i].amount * 0.11)) <= 2.0) {
+                  mIdx = i; break;
+                }
+              }
+              if (mIdx >= 0) {
+                alloc[mIdx] += p.amount;
+                allocIsValidPpn[mIdx] = true;
+                used.add(mIdx);
+                pairedPpnCount++;
+              } else {
+                remPpn.push(p);
+              }
+            });
+            const remSum = remPpn.reduce((acc, p) => acc + p.amount, 0);
+            if (remSum > 0) {
+              let idxs = finalDpp.map((_, i) => i).filter(i => !used.has(i) && finalDpp[i].amount > 0);
+              if (!idxs.length) idxs = finalDpp.map((_, i) => i).filter(i => finalDpp[i].amount > 0);
+              const dSum = idxs.reduce((acc, i) => acc + finalDpp[i].amount, 0);
+              const remRatio = dSum > 0 ? (remSum / dSum) : 0;
+              if (remRatio >= 0.08 && remRatio <= 0.13) {
+                let done = 0;
+                idxs.forEach((idx, k) => {
+                  const sh = (k === idxs.length - 1) ? r2(remSum - done) : r2(remSum * (finalDpp[idx].amount / dSum));
+                  done += sh;
+                  alloc[idx] += sh;
+                  allocIsValidPpn[idx] = true;
+                });
+                pairedPpnCount++;
+              }
+            }
+          }
+        }
+
+        const mIdxQuick = state.masterItems.length ? buildMasterIndex() : null;
+        finalDpp.forEach((d, i) => {
+          const invU = norm(d.invoice), descU = norm(d.deskripsi);
+          const isDailyOps = invU.startsWith('MCM_ATS') || invU.startsWith('MCM ') || /^TKA\d*-/.test(invU) || invU.startsWith('AUTODEBET') || /-POS-/.test(invU) || /^[A-Z0-9]{4}-\d{4}-\d{6}/.test(invU) || descU.includes('HUTANG KPD FSOR') || descU.includes('MCM INHOUSE');
+          const isPphWithholding = d.amount < 0 && !d.noRab && (/^SP\s*:/i.test(d.deskripsi) || descU.includes('PPH'));
+          if (isDailyOps || isPphWithholding) return;
+
+          const hasRab = targetNoRab ? (norm(d.noRab) === targetNoRab) : (d.noRab.includes('/'));
+          const isBtb = /^\d{4}-BTB-/.test(invU) && !invU.endsWith('_1');
+          const isBapj = /^\d{4}-BAPJ-/.test(invU);
+          const isSjn = invU.startsWith('SJ-SJN');
+          const isToAsset = invU.startsWith('TO-ASSET') || descU.includes('TAKE OVER ASSET');
+          const isTektok = invU.includes('-TEKTOK-');
+          const isClaimOrFranchise = invU.includes('CLAIM') || descU.includes('PEMBUATAN AKTA') || descU.includes('WARALABA');
+          const isEvent = descU.includes('EVENT NEW STORE');
+          const matchesMaster = mIdxQuick ? !!findMasterForOracleRow(d, mIdxQuick).master : false;
+
+          if (hasRab || isBtb || isBapj || isSjn || isToAsset || isTektok || isClaimOrFranchise || isEvent || matchesMaster) {
+            let finalRowPpn = allocIsValidPpn[i] ? r2(alloc[i]) : 0;
+            let rowHasActualPpn = allocIsValidPpn[i];
+            // For BTB / SJ-SJN / TO-ASSET / Waralaba without an explicit valid PPN line in raw DFF, default PPN = 11%
+            if (!rowHasActualPpn && d.amount > 0 && (isBtb || isSjn || isToAsset || descU.includes('WARALABA') || descU.includes('FRANCHISE'))) {
+              const isOngkirFurn = (descU.includes('ONGKOS KIRIM') || descU.includes('ONGKIR')) && descU.includes('FURNITURE');
+              if (!isOngkirFurn) {
+                finalRowPpn = r2(d.amount * 0.11);
+                rowHasActualPpn = true;
+              }
+            }
+            // For BAPJ without a valid PPN line (e.g., non-PKP vendor like Renovasi Point Coffee), actual PPN is explicitly 0
+            if (!rowHasActualPpn && isBapj) {
+              finalRowPpn = 0;
+              rowHasActualPpn = true;
+            }
+            lpdFiltered.push({
+              ...d,
+              amount: r2(d.amount),
+              ppnActual: finalRowPpn,
+              hasActualPpn: rowHasActualPpn,
+              isLpdTxn: true
+            });
+          }
+        });
+      });
+
+      // Fallback: if 5-group filter returns 0 (e.g., custom test CSV), keep all parsed rows
+      return lpdFiltered.length > 0 ? lpdFiltered : parsed;
     }
 
     function applyImportedOracleRows(rows, label) {
@@ -4072,10 +4568,13 @@
         const scoreB = (b.rabMatchesStore ? 10 : 0) + (b.matchVia === 'PLU_EXACT' ? 5 : (b.matchVia === 'PLU_NORM' ? 3 : 1)) + (b.descScore || 0);
         return scoreB - scoreA;
       });
+      const multiMode = state.settings.multiRowMode || 'SUM_ALL';
       const seenMasters = new Set();
       const selectedIds = new Set();
       ordered.forEach(ev => {
-        if (ev.masterId && ev.eligibleForMaster && !seenMasters.has(ev.masterId)) {
+        if (!ev.masterId || !ev.eligibleForMaster) return;
+        const isPdaMulti = ev.masterPlu === '5134189984' || norm(ev.masterUraian).includes('PERSONAL DIGITAL ASSISTANT') || norm(ev.deskripsi).includes('PDA');
+        if (multiMode === 'SUM_ALL' || isPdaMulti || !seenMasters.has(ev.masterId)) {
           seenMasters.add(ev.masterId);
           selectedIds.add(ev.id);
         }
@@ -4123,10 +4622,11 @@
           const wb = XLSX.read(new Uint8Array(buf), { type: 'array', raw: false });
           if (!wb.SheetNames || !wb.SheetNames.length) throw new Error('File Excel kosong.');
           const kodeTokoUp = norm(state.meta.kodeToko);
-          const targetSheet = wb.SheetNames.find(n => {
-            const up = norm(n);
-            return up.includes('INVOICE') || up.includes('DFF') || (kodeTokoUp && up.includes(kodeTokoUp));
-          }) || wb.SheetNames[0];
+          const targetSheet = wb.SheetNames.find(n => norm(n).includes('REALISASI LPD'))
+            || wb.SheetNames.find(n => {
+              const up = norm(n);
+              return up.includes('INVOICE') || up.includes('DFF') || (kodeTokoUp && up.includes(kodeTokoUp));
+            }) || wb.SheetNames[0];
           const matrix = XLSX.utils.sheet_to_json(wb.Sheets[targetSheet], { header: 1, raw: false, defval: '' });
           applyImportedOracleRows(parseOracleDffMatrix(matrix), file.name + ' [' + targetSheet + ']');
         }
@@ -4510,9 +5010,13 @@
             row.getCell(6).numFmt = '#,##0';
 
             const rate = (Number(r.ppnRate) || 0) / 100;
-            row.getCell(7).value = rate > 0
-              ? { formula: m.roundPpn ? ('ROUND(F' + curRow + '*' + rate + ',0)') : ('ROUND(F' + curRow + '*' + rate + ',2)'), result: r.realPpn }
-              : 0;
+            if (r.usedActualPpn) {
+              row.getCell(7).value = Number(r.realPpn) || 0;
+            } else {
+              row.getCell(7).value = rate > 0
+                ? { formula: m.roundPpn ? ('ROUND(F' + curRow + '*' + rate + ',0)') : ('ROUND(F' + curRow + '*' + rate + ',2)'), result: r.realPpn }
+                : 0;
+            }
             row.getCell(7).numFmt = numFmtRp;
 
             row.getCell(8).value = { formula: 'F' + curRow + '+G' + curRow, result: r.realTotal };
@@ -4596,7 +5100,9 @@
           { header: 'NO_GROUP', key: 'noGroup', width: 14 },
           { header: 'PLU', key: 'plu', width: 16 },
           { header: 'DESKRIPSI', key: 'deskripsi', width: 44 },
-          { header: 'AMOUNT', key: 'amount', width: 18 }
+          { header: 'AMOUNT', key: 'amount', width: 18 },
+          { header: 'PPN', key: 'ppn', width: 15 },
+          { header: 'NOMINAL', key: 'nominal', width: 18 }
         ];
         ws2.getRow(1).eachCell(c => {
           c.font = { bold: true, color: { argb: 'FFFFFFFF' } };
@@ -4612,10 +5118,12 @@
             noGroup: String(o.noGroup || ''),
             plu: String(o.plu || ''),
             deskripsi: String(o.deskripsi || ''),
-            amount: Number(o.amount) || 0
+            amount: Number(o.amount) || 0,
+            ppn: Number(o.ppnActual) || 0,
+            nominal: (Number(o.amount) || 0) + (Number(o.ppnActual) || 0)
           });
           ['invoice', 'noSjf', 'noRab', 'noGroup', 'plu'].forEach(k => { r.getCell(k).numFmt = '@'; });
-          r.getCell('amount').numFmt = '#,##0';
+          ['amount', 'ppn', 'nominal'].forEach(k => { r.getCell(k).numFmt = numFmtRp; });
         });
 
         // ---------------------------------------------------------------------
@@ -4687,12 +5195,247 @@
           ['mDpp', 'mTot', 'pDpp', 'pTot', 'diff'].forEach(k => { r.getCell(k).numFmt = numFmtRp; });
         });
 
+        // ---------------------------------------------------------------------
+        // SHEET 5: Di Luar RAB (Transaksi LPD sah di luar Master RAB — terpisah dari Sheet 1)
+        // ---------------------------------------------------------------------
+        const ws5 = wb.addWorksheet('Di Luar RAB', { views: [{ state: 'frozen', ySplit: 1 }] });
+        ws5.columns = [
+          { header: 'NO', key: 'no', width: 6 },
+          { header: 'INVOICE_NUM', key: 'invoice', width: 28 },
+          { header: 'NO_RAB', key: 'noRab', width: 24 },
+          { header: 'PLU', key: 'plu', width: 16 },
+          { header: 'DESKRIPSI', key: 'deskripsi', width: 46 },
+          { header: 'DPP', key: 'dpp', width: 17 },
+          { header: 'PPN', key: 'ppn', width: 15 },
+          { header: 'TOTAL', key: 'total', width: 17 },
+          { header: 'KETERANGAN', key: 'note', width: 24 }
+        ];
+        ws5.getRow(1).eachCell(c => {
+          c.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF92400E' } };
+          c.alignment = { vertical: 'middle', horizontal: 'center' };
+          c.border = borderThin;
+        });
+        const dlSorted = [...(m.diluarRabRows || [])].sort((a, b) => (b.total || 0) - (a.total || 0));
+        dlSorted.forEach((d, idxDl) => {
+          const rn = idxDl + 2;
+          const r = ws5.addRow({
+            no: idxDl + 1,
+            invoice: String(d.invoice || ''),
+            noRab: String(d.noRab || ''),
+            plu: String(d.plu || ''),
+            deskripsi: String(d.deskripsi || ''),
+            dpp: Number(d.dpp) || 0,
+            ppn: Number(d.ppn) || 0,
+            total: { formula: 'F' + rn + '+G' + rn, result: Number(d.total) || 0 },
+            note: String(d.note || 'Di Luar RAB')
+          });
+          r.getCell('no').alignment = { horizontal: 'center' };
+          ['invoice', 'noRab', 'plu'].forEach(k => { r.getCell(k).numFmt = '@'; });
+          ['dpp', 'ppn', 'total'].forEach(k => { r.getCell(k).numFmt = numFmtRp; });
+          for (let c = 1; c <= 9; c++) r.getCell(c).border = borderThin;
+        });
+        if (dlSorted.length > 0) {
+          const endDl = dlSorted.length + 1;
+          const totDlRow = endDl + 1;
+          ws5.mergeCells(totDlRow, 1, totDlRow, 5);
+          ws5.getCell(totDlRow, 1).value = 'TOTAL REALISASI DI LUAR RAB (' + dlSorted.length + ' Transaksi)';
+          ws5.getCell(totDlRow, 1).alignment = { horizontal: 'right' };
+          ws5.getCell(totDlRow, 6).value = { formula: 'SUM(F2:F' + endDl + ')', result: m.diluarDpp || 0 };
+          ws5.getCell(totDlRow, 7).value = { formula: 'SUM(G2:G' + endDl + ')', result: m.diluarPpn || 0 };
+          ws5.getCell(totDlRow, 8).value = { formula: 'SUM(H2:H' + endDl + ')', result: m.diluarTotal || 0 };
+          ws5.getCell(totDlRow, 9).value = 'Terpisah dari Master RAB';
+          for (let c = 1; c <= 9; c++) {
+            const cell = ws5.getCell(totDlRow, c);
+            cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+            cell.border = borderThin;
+            if (c >= 6 && c <= 8) cell.numFmt = numFmtRp;
+          }
+        } else {
+          ws5.addRow({ no: '-', deskripsi: 'Tidak ada transaksi LPD di luar Master RAB.' });
+        }
+
         const buf = await wb.xlsx.writeBuffer();
         triggerBlobDownload(buf, fileName, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        showToast('Berhasil download ' + fileName + ' (4 sheet lengkap)!', 'success');
+        showToast('Berhasil download ' + fileName + ' (5 sheet lengkap termasuk Di Luar RAB terpisah)!', 'success');
       } catch (err) {
         console.error('Export Excel Error:', err);
         showToast('Gagal export Excel: ' + (err && err.message ? err.message : String(err)), 'error');
+      }
+    }
+
+    // =========================================================================
+    // 11B. DASHBOARD REKAP LINTAS TOKO + EXPORT EXCEL GABUNGAN
+    // =========================================================================
+    function computeAllProjectsSummary() {
+      // Ensure active project is synced in store first
+      const activeIdx = projectStore.projects.findIndex(p => p.id === projectStore.activeId);
+      if (activeIdx >= 0) projectStore.projects[activeIdx].data = state;
+
+      const savedState = state;
+      const rows = [];
+      try {
+        projectStore.projects.forEach(proj => {
+          state = proj.data;
+          const m = computeModel();
+          const pct = m.totalByIdm > 0 ? Math.round((m.totalReal / m.totalByIdm) * 100) : 0;
+          rows.push({
+            id: proj.id,
+            isActive: proj.id === projectStore.activeId,
+            kodeToko: (proj.data.meta && proj.data.meta.kodeToko) || '-',
+            namaToko: (proj.data.meta && proj.data.meta.namaToko) || 'Tanpa Nama',
+            cabang: (proj.data.meta && proj.data.meta.cabang) || '-',
+            noRab: (proj.data.meta && proj.data.meta.noRab) || '-',
+            totalRab: m.totalRab,
+            totalByIdm: m.totalByIdm,
+            totalByFsee: m.totalByFsee,
+            investasi: m.totalInvestasi,
+            realDpp: m.totalRealDpp,
+            realPpn: m.totalRealPpn,
+            realTotal: m.totalReal,
+            diluarTotal: m.diluarTotal || 0,
+            diluarCount: (m.diluarRabRows || []).length,
+            pctReal: pct,
+            sisaLpd: m.sisaLpd,
+            belumCount: m.belumItems.length,
+            belumText: m.belumText
+          });
+        });
+      } finally {
+        state = savedState;
+      }
+      return rows;
+    }
+
+    function openAllStoresModal() {
+      const rows = computeAllProjectsSummary();
+      const totRab = rows.reduce((a, r) => a + r.totalRab, 0);
+      const totInv = rows.reduce((a, r) => a + r.investasi, 0);
+      const totReal = rows.reduce((a, r) => a + r.realTotal, 0);
+      const totSisa = rows.reduce((a, r) => a + r.sisaLpd, 0);
+
+      document.getElementById('all-stores-kpis').innerHTML =
+        '<div class="bg-slate-50 border border-slate-200 rounded-xl p-3"><div class="text-[10px] font-bold uppercase text-slate-500">Total Proyek Toko</div><div class="text-lg font-extrabold text-slate-900 mt-0.5">' + rows.length + ' Toko</div></div>' +
+        '<div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3"><div class="text-[10px] font-bold uppercase text-indigo-700">Total Investasi Disetor</div><div class="text-base font-extrabold text-indigo-900 tabular-nums mt-0.5">' + fmtRp(totInv) + '</div></div>' +
+        '<div class="bg-blue-50 border border-blue-200 rounded-xl p-3"><div class="text-[10px] font-bold uppercase text-blue-700">Total Realisasi Master</div><div class="text-base font-extrabold text-blue-900 tabular-nums mt-0.5">' + fmtRp(totReal) + '</div></div>' +
+        '<div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3"><div class="text-[10px] font-bold uppercase text-emerald-700">Total Sisa LPD</div><div class="text-base font-extrabold tabular-nums mt-0.5 ' + (totSisa >= 0 ? 'text-emerald-800' : 'text-rose-700') + '">' + fmtRp(totSisa) + '</div></div>';
+
+      document.getElementById('all-stores-tbody').innerHTML = rows.map((r, idx) =>
+        '<tr class="' + (r.isActive ? 'bg-indigo-50/40' : 'bg-white') + ' hover:bg-slate-50 transition">' +
+          '<td class="py-2.5 px-3 text-center text-slate-400">' + (idx + 1) + '</td>' +
+          '<td class="py-2.5 px-3 font-mono font-bold text-indigo-700">' + esc(r.kodeToko) + (r.isActive ? ' <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[9px]">AKTIF</span>' : '') + '</td>' +
+          '<td class="py-2.5 px-3"><div class="font-semibold text-slate-900">' + esc(r.namaToko) + '</div><div class="text-[10px] text-slate-500">' + esc(r.cabang) + ' • ' + esc(r.noRab) + '</div></td>' +
+          '<td class="py-2.5 px-3 text-right tabular-nums text-slate-700">' + fmtNum(r.totalRab) + '</td>' +
+          '<td class="py-2.5 px-3 text-right tabular-nums text-indigo-800 font-semibold">' + fmtNum(r.investasi) + '</td>' +
+          '<td class="py-2.5 px-3 text-right tabular-nums font-bold text-slate-900">' + fmtNum(r.realTotal) + '</td>' +
+          '<td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ' + (r.pctReal >= 90 ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800') + '">' + r.pctReal + '%</span></td>' +
+          '<td class="py-2.5 px-3 text-right tabular-nums font-bold ' + (r.sisaLpd >= 0 ? 'text-emerald-700' : 'text-rose-600') + '">' + fmtNum(r.sisaLpd) + '</td>' +
+          '<td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ' + (r.belumCount === 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900') + '">' + r.belumCount + ' Item</span></td>' +
+          '<td class="py-2.5 px-3 text-center">' + (r.isActive ? '<span class="text-[11px] font-semibold text-slate-400">Terbuka</span>' : '<button type="button" onclick="openStoreFromModal(\'' + r.id + '\')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold cursor-pointer">Buka</button>') + '</td>' +
+        '</tr>'
+      ).join('');
+
+      document.getElementById('all-stores-tfoot').innerHTML =
+        '<tr><td colspan="3" class="py-2.5 px-3 text-right uppercase text-[11px]">TOTAL GABUNGAN (' + rows.length + ' TOKO)</td>' +
+        '<td class="py-2.5 px-3 text-right tabular-nums">' + fmtNum(totRab) + '</td>' +
+        '<td class="py-2.5 px-3 text-right tabular-nums text-indigo-200">' + fmtNum(totInv) + '</td>' +
+        '<td class="py-2.5 px-3 text-right tabular-nums text-emerald-300">' + fmtNum(totReal) + '</td>' +
+        '<td></td>' +
+        '<td class="py-2.5 px-3 text-right tabular-nums">' + fmtNum(totSisa) + '</td>' +
+        '<td colspan="2"></td></tr>';
+
+      document.getElementById('modal-all-stores').classList.remove('hidden');
+    }
+
+    function openStoreFromModal(pid) {
+      closeModal('modal-all-stores');
+      switchProject(pid);
+    }
+
+    async function exportAllStoresExcel() {
+      const rows = computeAllProjectsSummary();
+      if (!rows.length) return;
+      try {
+        if (typeof ExcelJS === 'undefined') {
+          showToast('Memuat generator Excel...', 'info');
+          await ensureExcelJS();
+        }
+        const wb = new ExcelJS.Workbook();
+        const ws = wb.addWorksheet('Rekap Semua Toko', { views: [{ state: 'frozen', ySplit: 2 }] });
+        const borderThin = {
+          top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+        };
+        ws.columns = [
+          { width: 6 }, { width: 12 }, { width: 30 }, { width: 18 }, { width: 22 },
+          { width: 17 }, { width: 17 }, { width: 16 }, { width: 15 }, { width: 17 },
+          { width: 17 }, { width: 12 }, { width: 48 }
+        ];
+        ws.mergeCells('A1:M1');
+        ws.getCell('A1').value = 'REKAPITULASI LPD LINTAS TOKO — ' + new Date().toLocaleDateString('id-ID');
+        ws.getCell('A1').font = { bold: true, size: 13, color: { argb: 'FF0F172A' } };
+
+        const headers = ['NO', 'KODE TOKO', 'NAMA TOKO', 'CABANG', 'NO. RAB', 'TOTAL RAB', 'INVESTASI', 'REALISASI DPP', 'REALISASI PPN', 'TOTAL REALISASI', 'SISA LPD', 'BELUM (ITEM)', 'KETERANGAN BELUM REALISASI (/)'];
+        const hRow = ws.getRow(2);
+        headers.forEach((h, i) => {
+          const c = hRow.getCell(i + 1);
+          c.value = h;
+          c.font = { bold: true, size: 10, color: { argb: 'FFFFFFFF' } };
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+          c.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+          c.border = borderThin;
+        });
+
+        rows.forEach((r, idx) => {
+          const rn = idx + 3;
+          const row = ws.getRow(rn);
+          row.getCell(1).value = idx + 1; row.getCell(1).alignment = { horizontal: 'center' };
+          row.getCell(2).value = r.kodeToko; row.getCell(2).numFmt = '@';
+          row.getCell(3).value = r.namaToko;
+          row.getCell(4).value = r.cabang;
+          row.getCell(5).value = r.noRab; row.getCell(5).numFmt = '@';
+          row.getCell(6).value = r.totalRab;
+          row.getCell(7).value = r.investasi;
+          row.getCell(8).value = r.realDpp;
+          row.getCell(9).value = r.realPpn;
+          row.getCell(10).value = { formula: 'H' + rn + '+I' + rn, result: r.realTotal };
+          row.getCell(11).value = { formula: 'G' + rn + '-J' + rn, result: r.sisaLpd };
+          row.getCell(12).value = r.belumCount; row.getCell(12).alignment = { horizontal: 'center' };
+          row.getCell(13).value = r.belumText; row.getCell(13).alignment = { wrapText: true };
+          for (let c = 1; c <= 13; c++) {
+            row.getCell(c).border = borderThin;
+            if (c >= 6 && c <= 11) row.getCell(c).numFmt = '#,##0';
+          }
+        });
+
+        const endR = rows.length + 2;
+        const totR = endR + 1;
+        ws.mergeCells(totR, 1, totR, 5);
+        ws.getCell(totR, 1).value = 'TOTAL GABUNGAN (' + rows.length + ' TOKO)';
+        ws.getCell(totR, 1).alignment = { horizontal: 'right' };
+        [6, 7, 8, 9, 10, 11].forEach(c => {
+          const col = String.fromCharCode(64 + c);
+          ws.getCell(totR, c).value = { formula: 'SUM(' + col + '3:' + col + endR + ')' };
+          ws.getCell(totR, c).numFmt = '#,##0';
+        });
+        ws.getCell(totR, 12).value = { formula: 'SUM(L3:L' + endR + ')' };
+        ws.getCell(totR, 12).alignment = { horizontal: 'center' };
+        for (let c = 1; c <= 13; c++) {
+          const cell = ws.getCell(totR, c);
+          cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1E1B4B' } };
+          cell.border = borderThin;
+        }
+
+        const fname = 'Rekap_LPD_Semua_Toko_' + new Date().toISOString().slice(0, 10) + '.xlsx';
+        const buf = await wb.xlsx.writeBuffer();
+        triggerBlobDownload(buf, fname, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        showToast('Berhasil download ' + fname + '!', 'success');
+      } catch (err) {
+        showToast('Gagal export rekap semua toko: ' + (err && err.message ? err.message : String(err)), 'error');
       }
     }
 
