@@ -441,6 +441,7 @@
                 <th class="py-3 px-3 w-48">Kelompok / Group</th>
                 <th class="py-3 px-3 w-32">Kode / PLU</th>
                 <th class="py-3 px-3">Uraian</th>
+                <th class="py-3 px-2 w-16 text-center">Qty</th>
                 <th class="py-3 px-2 w-28">Pihak</th>
                 <th class="py-3 px-2 w-28">Mode PPN</th>
                 <th class="py-3 px-3 w-40 text-right">Estimasi (Rp)</th>
@@ -562,6 +563,12 @@
             <button type="button" onclick="applyFirstMatchAntiDouble()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer">
               <span>Terapkan Anti-Double (1 Baris/PLU)</span>
             </button>
+            <button type="button" onclick="exportOracleDffUpdateCsv('UPDATE')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition cursor-pointer" title="Template CSV untuk IDM AP LPD Update DFF RAB (SJ/BTK/Tektok tanpa No. RAB)">
+              <span>Template Update DFF (.csv)</span>
+            </button>
+            <button type="button" onclick="exportOracleDffUpdateCsv('CLEAR')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 text-xs font-bold transition cursor-pointer" title="Template Kosongkan DFF untuk item bukan LPD / Pot Surkas">
+              <span>Template Hapus DFF (.csv)</span>
+            </button>
             <button type="button" onclick="exportFilteredDffExcel()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
               <span>Export DFF Terfilter (.xlsx)</span>
             </button>
@@ -626,7 +633,7 @@
             <button type="button" onclick="setDffRekonFilter('SELECTED')" data-dfffilter="SELECTED" class="dff-filter-pill px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer">Terpilih Masuk Master</button>
             <button type="button" onclick="setDffRekonFilter('DESC_FALLBACK')" data-dfffilter="DESC_FALLBACK" class="dff-filter-pill px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer">Cocok via Deskripsi / RAB Beda</button>
             <button type="button" onclick="setDffRekonFilter('DUPLICATE')" data-dfffilter="DUPLICATE" class="dff-filter-pill px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer">Potensi Double</button>
-            <button type="button" onclick="setDffRekonFilter('UNMATCHED_PLU')" data-dfffilter="UNMATCHED_PLU" class="dff-filter-pill px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer">RAB Terisi Belum Match PLU</button>
+            <button type="button" onclick="setDffRekonFilter('UNMATCHED_PLU')" data-dfffilter="UNMATCHED_PLU" class="dff-filter-pill px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer">Di Luar RAB (<span id="stat-diluar-count">0</span>)</button>
           </div>
           <input type="text" id="dff-rekon-search" oninput="debouncedRender('s3', renderStep3, 150)" placeholder="Cari PLU, Invoice, Deskripsi..." class="w-full lg:w-64 px-3 py-1.5 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none" />
         </div>
@@ -686,16 +693,19 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="text-base font-bold text-slate-900">Master LPD — Format Sheet <code class="text-indigo-700 font-mono text-sm">RAB vs Realisasi</code></h2>
-              <p class="text-xs text-slate-500">Realisasi dihitung dari baris Oracle DFF yang dicentang aktif di Tab 3.</p>
+              <p class="text-xs text-slate-500">Realisasi dihitung dari baris Oracle DFF yang dicentang aktif di Tab 3. Item Di Luar RAB otomatis dipisahkan ke Sheet 5.</p>
             </div>
-            <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 self-start sm:self-auto">
-            <div class="text-xs">
-              <span class="text-[10px] font-bold text-slate-500 uppercase block">Pembulatan PPN</span>
-              <span id="ppn-mode-text" class="font-semibold text-indigo-700">Bulatkan Rupiah (sesuai LPD)</span>
-            </div>
-            <button type="button" onclick="togglePpnMode()" id="ppn-mode-btn" class="relative inline-flex h-6 w-11 items-center rounded-full bg-indigo-600 transition-colors cursor-pointer">
-              <span id="ppn-mode-dot" class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-6"></span>
-            </button>
+            <div class="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+              <div id="step4-diluar-pill" class="hidden px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-bold">Di Luar RAB (Sheet 5): 0</div>
+              <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                <div class="text-xs">
+                  <span class="text-[10px] font-bold text-slate-500 uppercase block">Pembulatan PPN</span>
+                  <span id="ppn-mode-text" class="font-semibold text-indigo-700">Bulatkan Rupiah (sesuai LPD)</span>
+                </div>
+                <button type="button" onclick="togglePpnMode()" id="ppn-mode-btn" class="relative inline-flex h-6 w-11 items-center rounded-full bg-indigo-600 transition-colors cursor-pointer">
+                  <span id="ppn-mode-dot" class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-6"></span>
+                </button>
+              </div>
             </div>
           </div>
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pt-1">
@@ -710,15 +720,17 @@
         </div>
 
         <div class="overflow-x-auto table-scroll">
-          <table class="w-full text-left border-collapse min-w-[1140px] text-xs">
+          <table class="w-full text-left border-collapse min-w-[1280px] text-xs">
             <thead>
               <tr class="bg-slate-900 text-white uppercase tracking-wider text-[11px]">
                 <th rowspan="2" class="py-2.5 px-2.5 w-10 text-center border-r border-slate-700">NO</th>
                 <th rowspan="2" class="py-2.5 px-2.5 w-24 border-r border-slate-700">KODE TOKO</th>
                 <th rowspan="2" class="py-2.5 px-2.5 w-32 border-r border-slate-700">NAMA TOKO / PLU</th>
                 <th rowspan="2" class="py-2.5 px-3 border-r border-slate-700">URAIAN</th>
+                <th rowspan="2" class="py-2.5 px-2 w-14 text-center border-r border-slate-700">QTY</th>
                 <th rowspan="2" class="py-2.5 px-3 w-32 text-right border-r border-slate-700">ESTIMASI</th>
                 <th colspan="3" class="py-2 px-3 text-center border-b border-r border-slate-700 bg-indigo-900">REALISASI</th>
+                <th rowspan="2" class="py-2.5 px-3 w-32 text-right border-r border-slate-700 bg-slate-800">SELISIH</th>
                 <th rowspan="2" class="py-2.5 px-3 w-44 border-r border-slate-700">INVOICE</th>
                 <th rowspan="2" class="py-2.5 px-3 w-44">KETERANGAN REG1</th>
               </tr>
@@ -1160,7 +1172,61 @@
       'LAINNYA'
     ];
 
-    // Kamus bawaan Beda PLU & Pos Jasa dari Engine Rekon RAB
+    // Peta Kode PLU & Group Resmi Juklak LPD (030001 s/d 039998)
+    const OFFICIAL_WORK_PLU_MAP = [
+      { kw: ['PEKERJAAN SIGNAGE'], plu: '0211040090', noGroup: '030006' },
+      { kw: ['URUGAN', 'PEMADATAN'], plu: '0216030009', noGroup: '030006' },
+      { kw: ['PEKERJAAN HALAMAN'], plu: '0216030010', noGroup: '030006' },
+      { kw: ['ALUMUNIUM', 'ALUMINIUM'], plu: '0216030011', noGroup: '030006' },
+      { kw: ['FOLDING GATE'], plu: '0216030012', noGroup: '030006' },
+      { kw: ['TERALIS', 'TRALIS'], plu: '0216030014', noGroup: '030006' },
+      { kw: ['INSTALASI', 'AC'], plu: '0216030016', noGroup: '030006', requireAll: true },
+      { kw: ['LISTRIK POINT COFFEE'], plu: 'PJ00117', noGroup: '030006' },
+      { kw: ['RENOVASI POINT COFFEE'], plu: 'PJ00087', noGroup: '030006' },
+      { kw: ['POINT COFFEE', 'POINT COFEE'], plu: 'PJ00041', noGroup: '030006' },
+      { kw: ['YUMMY FRIED CHICKEN', 'LISTRIK YFC', 'DAPUR YFC'], plu: 'PJ00962', noGroup: '030006' },
+      { kw: ['PEKERJAAN SIPIL'], plu: '0216030008', noGroup: '030006' },
+      { kw: ['PEKERJAAN LISTRIK'], plu: '0216030015', noGroup: '030006' },
+      { kw: ['INTERIOR DAN EKSTERIOR', 'PEKERJAAN INTERIOR'], plu: 'PJ00089', noGroup: '030006' },
+      { kw: ['KANOPI', 'CANOPY'], plu: 'PJ00448', noGroup: '030006' },
+      { kw: ['PASANG DAYA', 'SAY BREAD'], plu: '0216030019', noGroup: '030007', requireAll: true },
+      { kw: ['PASANG DAYA', 'PASANG LISTRIK BARU'], plu: '0216030018', noGroup: '030007' },
+      { kw: ['TAMBAH DAYA'], plu: '0216030020', noGroup: '030007' },
+      { kw: ['AC SPLIT'], plu: '0216030625', noGroup: '030007' },
+      { kw: ['SARANA UTILITAS'], plu: '0216030627', noGroup: '030007' }
+    ];
+
+    function inferOfficialWorkCode(uraian) {
+      const u = norm(uraian);
+      for (let i = 0; i < OFFICIAL_WORK_PLU_MAP.length; i++) {
+        const e = OFFICIAL_WORK_PLU_MAP[i];
+        const hit = e.requireAll ? e.kw.every(k => u.includes(k)) : e.kw.some(k => u.includes(k));
+        if (hit) return e;
+      }
+      return null;
+    }
+
+    function inferOracleNoGroup(masterItem, dffRow) {
+      const existingGrp = cleanCodeStr(dffRow && dffRow.noGroup);
+      if (/^03\d{4}$/.test(existingGrp)) return existingGrp;
+      if (!masterItem) return '';
+      const u = norm(masterItem.uraian);
+      const g = norm(masterItem.group);
+      const p = cleanCodeStr(masterItem.plu);
+      if (u.includes('FRANCHISE') || u.includes('WARALABA') || p === '0215200001') return '030001';
+      if (u.includes('PROMOSI') || u.includes('EVENT NEW STORE') || p === '0215200002') return '030002';
+      if (u.includes('REKRUITMENT') || u.includes('REKRUTMEN') || u.includes('REKRUT') || p === '0215200003') return '030003';
+      if (u.includes('BIAYA SEWA') || (u.includes('PPH') && (u.includes('SEWA') || u.includes('23') || u.includes('FINAL')))) return '030004';
+      if (u.includes('PAJAK REKLAME') || u.includes('JASA PIHAK KE 3') || u.includes('PERJANJIAN SEWA') || u.includes('AKTA') || u.includes('NOTARIIL')) return '030005';
+      if (u.includes('PASANG DAYA') || u.includes('PASANG LISTRIK') || u.includes('TAMBAH DAYA') || u.includes('SARANA UTILITAS') || u.includes('AC SPLIT')) return '030007';
+      if (g === 'UTAMA / PEKERJAAN' || u.startsWith('PEKERJAAN') || /^PJ/i.test(p) || ['0211040090','0216030008','0216030009','0216030010','0216030011','0216030012','0216030014','0216030015','0216030016'].includes(p)) return '030006';
+      if (g === 'PRODUK SARANA KHUSUS') return '030147';
+      if (['SET CCTV TOKO', 'ALARM TOKO', 'SARANA ELEKTRONIK TOKO', 'PERALATAN RADIO TOKO'].includes(g)) return '030009';
+      if (['RAK TOKO (RAK DISPLAY)', 'RAK TOKO (WING RAK)', 'RAK TOKO (PERALATAN ACRYLIC)', 'RAK TOKO (PERALATAN POS)', 'FURNITURE TOKO', 'ASESORIS RAK', 'ASESORIS TOKO', 'GENERATOR'].includes(g)) return '030008';
+      return '030008';
+    }
+
+    // Kamus bawaan Beda PLU & Pos Jasa dari Engine Rekon RAB + Juklak LPD
     const DEFAULT_BEDA_PLU_KAMUS = [
       { plu: '0200522651', kw: 'GENSET TOKO', targetPlu: '0320020008', targetKw: 'GENERATOR', note: 'Beda PLU: Genset -> Generator' },
       { plu: '0187817826', kw: 'KOMPUTER', targetPlu: '018782440', targetKw: 'KOMPUTER', note: 'Beda PLU: Komputer -> Komputer Core i5' },
@@ -1169,13 +1235,54 @@
       { plu: '3093159781', kw: 'CERMIN', targetPlu: '0318010005', targetKw: 'CERMIN', note: 'Beda PLU: Cermin' },
       { plu: '018912494', kw: 'KAMERA CCTV', targetPlu: '0105010007', targetKw: 'CAMERA WITH INFRARED', note: 'Beda PLU: Kamera CCTV -> Camera IR' },
       { plu: '0521716153', kw: 'HARD DISK CCTV', targetPlu: '0105010050', targetKw: 'HDD SATA', note: 'Beda PLU: Hard Disk CCTV -> HDD SATA' },
+      { plu: '0216030015', kw: 'LAMPU LED SET', targetPlu: '0216030015', targetKw: 'PEKERJAAN LISTRIK', note: 'SJ Lampu LED Set (0216030015) -> Pekerjaan Listrik' },
+      { plu: '', kw: 'LAMPU LED SET', targetPlu: '0216030015', targetKw: 'PEKERJAAN LISTRIK', note: 'Lampu LED Set + Armatur -> Pekerjaan Listrik' },
+      { plu: '0506940591', kw: 'GEMBOK 40 MM', targetPlu: '022243305', targetKw: 'GEMBOK', note: 'Beda PLU: Gembok 40 MM -> Gembok' },
+      { plu: '3119860361', kw: 'BEL GUDANG', targetPlu: '0216030388', targetKw: 'BEL TOKO', note: 'Beda PLU: Bel Gudang -> Bel Toko' },
+      { plu: '0000635378', kw: 'TIANG EDC', targetPlu: '0000610', targetKw: 'TIANG EDC', note: 'Beda PLU: Tiang EDC' },
       { plu: '', kw: 'WARALABA FRC', targetPlu: '0215200001', targetKw: 'FRANCHISE FEE', note: 'Waralaba -> Franchise Fee' },
+      { plu: '', kw: 'FRANCHISE FEE', targetPlu: '0215200001', targetKw: 'FRANCHISE FEE', note: 'Franchise Fee' },
       { plu: '', kw: 'EVENT NEW STORE', targetPlu: '0215200002', targetKw: 'BIAYA PROMOSI PEMBUKAAN TOKO', note: 'Event New Store -> Promosi Pembukaan' },
+      { plu: '', kw: 'HADIAH TUNAI', targetPlu: '0215200002', targetKw: 'BIAYA PROMOSI PEMBUKAAN TOKO', note: 'BKU Hadiah Tunai GO -> Promosi Pembukaan' },
+      { plu: '', kw: 'SARANA GO TOKO BARU', targetPlu: '0215200002', targetKw: 'BIAYA PROMOSI PEMBUKAAN TOKO', note: 'BKU Sarana GO -> Promosi Pembukaan' },
+      { plu: '', kw: 'SARANA TOKO BARU', targetPlu: '0215200002', targetKw: 'BIAYA PROMOSI PEMBUKAAN TOKO', note: 'BKU Sarana Toko Baru -> Promosi Pembukaan' },
+      { plu: '', kw: 'JASA REKRUT', targetPlu: '0215200003', targetKw: 'REKRUITMENT', note: 'Jasa Rekrut -> Biaya Rekruitment Karyawan' },
+      { plu: '', kw: 'REKRUTMEN', targetPlu: '0215200003', targetKw: 'REKRUITMENT', note: 'Rekrutmen -> Biaya Rekruitment Karyawan' },
+      { plu: '', kw: 'PEMBUATAN AKTA', targetPlu: '', targetKw: 'PERJANJIAN SEWA', note: 'Akta -> Perjanjian Sewa' },
+      { plu: '', kw: 'SURAT KONTRAK', targetPlu: '', targetKw: 'PERJANJIAN SEWA', note: 'Surat Kontrak -> Perjanjian Sewa' },
+      { plu: '', kw: 'NOTARIIL', targetPlu: '', targetKw: 'PERJANJIAN SEWA', note: 'Notariil -> Perjanjian Sewa' },
+      { plu: '', kw: 'PAJAK REKLAME', targetPlu: '', targetKw: 'PAJAK REKLAME', note: 'Pajak Reklame' },
+      { plu: '', kw: 'PPH FINAL', targetPlu: '', targetKw: 'PPH FINAL', note: 'PPh Final Ps.23' },
       { plu: '', kw: 'PEKERJAAN SIGNAGE', targetPlu: '0211040090', targetKw: 'PEKERJAAN SIGNAGE', note: 'BAPJ Pekerjaan Signage' },
+      { plu: '', kw: 'PEKERJAAN SIPIL', targetPlu: '0216030008', targetKw: 'PEKERJAAN SIPIL', note: 'BAPJ Pekerjaan Sipil' },
+      { plu: '', kw: 'URUGAN', targetPlu: '0216030009', targetKw: 'URUGAN', note: 'BAPJ Urugan & Pemadatan' },
+      { plu: '', kw: 'PEKERJAAN HALAMAN', targetPlu: '0216030010', targetKw: 'PEKERJAAN HALAMAN', note: 'BAPJ Pekerjaan Halaman' },
+      { plu: '', kw: 'ALUMUNIUM', targetPlu: '0216030011', targetKw: 'ALUMUNIUM', note: 'BAPJ Alumunium + Kaca' },
+      { plu: '', kw: 'FOLDING GATE', targetPlu: '0216030012', targetKw: 'FOLDING GATE', note: 'BAPJ Folding Gate' },
+      { plu: '', kw: 'TERALIS', targetPlu: '0216030014', targetKw: 'TRALIS', note: 'BAPJ Teralis / Tralis' },
+      { plu: '', kw: 'TRALIS', targetPlu: '0216030014', targetKw: 'TERALIS', note: 'BAPJ Tralis / Teralis' },
       { plu: '', kw: 'PEKERJAAN LISTRIK', targetPlu: '0216030015', targetKw: 'PEKERJAAN LISTRIK', note: 'BAPJ Pekerjaan Listrik' },
+      { plu: '', kw: 'INSTALASI UTK AC', targetPlu: '0216030016', targetKw: 'INSTALASI', note: 'BAPJ Instalasi AC' },
+      { plu: '', kw: 'PEKERJAAN KANOPI', targetPlu: 'PJ00448', targetKw: 'KANOPI', note: 'BAPJ Pekerjaan Kanopi' },
       { plu: '', kw: 'PEKERJAAN INTERIOR DAN EKSTERIOR', targetPlu: 'PJ00089', targetKw: 'PEKERJAAN INTERIOR DAN EKSTERIOR', note: 'BAPJ Interior & Eksterior' },
       { plu: '', kw: 'INTERIOR POINT COFFEE', targetPlu: 'PJ00087', targetKw: 'RENOVASI POINT COFFEE', note: 'BAPJ Interior -> Renovasi Point Coffee' },
-      { plu: '', kw: 'LISTRIK POINT COFFEE', targetPlu: 'PJ00117', targetKw: 'LISTRIK POINT COFFEE', note: 'BAPJ Listrik Point Coffee' }
+      { plu: '', kw: 'LISTRIK POINT COFFEE', targetPlu: 'PJ00117', targetKw: 'LISTRIK POINT COFFEE', note: 'BAPJ Listrik Point Coffee' },
+      { plu: '', kw: 'YUMMY FRIED CHICKEN', targetPlu: 'PJ00962', targetKw: 'YUMMY', note: 'BAPJ Yummy Fried Chicken' }
+    ];
+
+    // Pengelompokan item peralatan resmi (Excel Referensi Kolom M-S) untuk fallback Rekap-only RAB
+    const EQUIPMENT_CATEGORY_KEYWORDS = [
+      { recaps: ['AKSESORIS TOKO', 'ASESORIS TOKO'], kws: ['APAR', 'PEMADAM', 'BEL TOKO', 'BEL GUDANG', 'BRANKAS', 'BRANGKAS', 'BRONJONG', 'DOLLY', 'EMBER PLASTIK', 'GEMBOK', 'HAND SOAP', 'JERIGEN', 'KERANJANG BELANJA', 'KESET', 'KURSI PLASTIK', 'LAMPU EMERGENCY', 'PANEL PROMOSI', 'RAK GALON', 'RAK LPG', 'SABUK BRANGKAS', 'TANGGA ALUMINIUM', 'TEMPAT SAMPAH', 'THERMOMETER', 'TIMBANGAN TABUNG', 'TROLY HAND', 'TROLLEY HAND'] },
+      { recaps: ['RAK TOKO', 'PERALATAN ACRYLIC', 'PERALATAN POS'], kws: ['ACRYLIC', 'AKRILIK', 'DOUBLE RAM', 'GRIPPER', 'HEADER PROMO', 'LOCKER', 'POP STAND', 'POP VIRTUAL', 'PVC RAIL', 'RAK ALAT KEBERSIHAN', 'RAK GUDANG', 'RAK KOSMETIK', 'RAK MIE', 'RAK PROMOSI', 'SARANA DISPLAY', 'SHELF STRIP', 'SHELVING', 'SINGLE RAM', 'SUCTION CUP', 'WING RAK'] },
+      { recaps: ['FURNITURE TOKO'], kws: ['BOX ACRYLIC PBI', 'CABINET', 'CERMIN', 'DANCING UP', 'KURSI KONSUMEN', 'MEJA CUS', 'MEJA CUSTOMER', 'MEJA DISPLAY', 'MEJA POS KASIR', 'MEJA KASIR', 'BAKI SUSUN', 'BAKI UNDAKAN', 'PAPAN INFO', 'TIANG EDC', 'TIANG SARANA', 'WRAPPING TABLE'] },
+      { recaps: ['AKSESORIS RAK', 'ASESORIS RAK'], kws: ['CLIP STRIP', 'EXTENSION BAR', 'HANG BAR', 'HEADER RAK ROTI', 'HOOK PLAT', 'PENGAIT POP'] },
+      { recaps: ['GENERATOR'], kws: ['GENSET', 'GENERATOR', 'DIESEL'] },
+      { recaps: ['SET CCTV'], kws: ['ADAPTOR', 'BRACKET LCD', 'BRACKET BULLET', 'DVR', 'HARD DISK CCTV', 'HDD SATA', 'KAMERA CCTV', 'CAMERA WITH INF', 'CAMERA CCTV', 'MONITOR LED', 'STABILIZER', 'UPS 600'] },
+      { recaps: ['SET ALARM', 'ALARM TOKO'], kws: ['ALARM', 'SIRINE', 'DOOR CONTACT', 'PIR PET', 'BACKUP BATTERY', 'FIX WIRELESS'] },
+      { recaps: ['PERALATAN RADIO'], kws: ['RADIO TOKO', 'ADAPTOR RADIO', 'BOX WIRING', 'VSAT', 'POE ADAPTOR', 'ROUTERBOARD', 'SWITCH D LINK', 'SWITCH 8 PORT', 'WIRELESS ROUTER'] },
+      { recaps: ['SARANA ELEKTRONIK', 'PERALATAN TOKO ELEKTRONIK'], kws: ['COOLER', 'CUSTOMER DISPLAY', 'DCP', 'DISPLAY SIGNAGE', 'KOMPUTER', 'CPU', 'LCD MONITOR', 'LED MONITOR', 'KULKAS', 'MESIN ABSEN', 'FINGER', 'OPEN CHILLER', 'PRINTER', 'ROUTER TP', 'SCANNER', 'SCANER', 'SHOWCASE WARMER', 'UPRIGHT FREEZER', 'UPS 1200', 'PDA', 'PERSONAL DIGITAL ASSISTANT'] },
+      { recaps: ['SET BUAH', 'SET SOSIS', 'SARANA KHUSUS'], kws: ['TIMBANGAN DIGITAL', 'SAY BREAD', 'CHEST FREEZER', 'SOSIS', 'SUKI', 'SIOMAY', 'SOMAY', 'HOTDOG', 'STEAMER BAKPAO', 'HOT POT'] },
+      { recaps: ['SET YUMMY'], kws: ['MJ SERVIS', 'MEJA SERVIS', 'KABINET SEDOTAN', 'FREEZER SOLID', 'MESIN KOPI', 'DAPUR YFC', 'RICE COOKER'] }
     ];
 
     const SKIP_SUB_SECTIONS = [
@@ -1196,9 +1303,10 @@
     const MEMO_NON_ELEK_GROUPS = ['RAK TOKO (RAK DISPLAY)', 'RAK TOKO (PERALATAN POS)', 'FURNITURE TOKO', 'ASESORIS RAK', 'ASESORIS TOKO'];
     const MEMO_ELEK_GROUPS = ['SET CCTV TOKO', 'SARANA ELEKTRONIK TOKO', 'PERALATAN RADIO TOKO'];
     const MEMO_FISIK_KEYS = new Set([
-      'PEKERJAAN SIGNAGE', 'PEKERJAAN SIPIL', 'PEKERJAAN FOLDING GATE', 'PEKERJAAN TRALIS',
-      'PEKERJAAN LISTRIK', 'PEKERJAAN KANOPI', 'PEKERJAAN ALUMUNIUM + KACA',
-      'PEKERJAAN INSTALASI AC', 'PEKERJAAN INTERIOR DAN EKSTERIOR'
+      'PEKERJAAN SIGNAGE', 'PEKERJAAN SIPIL', 'PEKERJAAN URUGAN DAN PEMADATAN', 'PEKERJAAN HALAMAN',
+      'PEKERJAAN FOLDING GATE', 'PEKERJAAN TRALIS', 'PEKERJAAN LISTRIK', 'PEKERJAAN KANOPI',
+      'PEKERJAAN ALUMUNIUM + KACA', 'PEKERJAAN INSTALASI AC', 'PEKERJAAN INTERIOR DAN EKSTERIOR',
+      'PEKERJAAN YUMMY FRIED CHICKEN', 'PEKERJAAN DAPUR YFC'
     ]);
 
     let lastRawCsvText = '';
@@ -1983,21 +2091,34 @@
       if (!u) return null;
       if (u.includes('LISTRIK POINT COFFEE') || (u.includes('POINT COFFEE') && u.includes('LISTRIK'))) return 'LISTRIK_PC';
       if (u.includes('RENOVASI POINT COFFEE') || u.includes('INTERIOR POINT COFFEE')) return 'RENOVASI_PC';
-      if (u.includes('YUMMY FRIED CHICKEN') || u.includes('LISTRIK YFC') || u.includes('YUMMY')) return 'LISTRIK_YFC';
+      if (u.includes('LISTRIK YFC') || (u.includes('YUMMY') && u.includes('LISTRIK'))) return 'LISTRIK_YFC';
+      if (u.includes('DAPUR YFC')) return 'DAPUR_YFC';
+      if (u.includes('YUMMY FRIED CHICKEN')) return 'YUMMY_FC';
+      if (u.includes('PASANG DAYA') || u.includes('PASANG LISTRIK BARU')) {
+        return u.includes('SAY BREAD') ? 'PASANG_LISTRIK_SAYBREAD' : 'PASANG_LISTRIK';
+      }
       if (u.includes('TAMBAH DAYA')) return 'TAMBAH_DAYA';
+      if (u.includes('SARANA UTILITAS')) return 'SARANA_UTILITAS';
       if (u.includes('SIGNAGE') || u.includes('POLE SIGN') || u.includes('SHOP SIGN') || u.includes('NEON BOX')) return 'SIGNAGE';
+      if (u.includes('URUGAN') || u.includes('PEMADATAN')) return 'URUGAN_PEMADATAN';
+      if (u.includes('PEKERJAAN HALAMAN')) return 'HALAMAN';
       if (u.includes('FOLDING GATE') || u.includes('ROLLING DOOR')) return 'FOLDING_GATE';
       if (u.includes('TRALIS') || u.includes('TERALIS')) return 'TRALIS';
-      if (u.includes('KANOPI') || u.includes('CANOPY')) return 'KANOPI';
+      if (u.includes('KANOPI') || u.includes('CANOPY') || u.includes('AUNING')) return 'KANOPI';
       if (u.includes('ALUMUNIUM') || u.includes('ALUMINIUM') || u.includes('PINTU KACA') || (u.includes('PEKERJAAN') && u.includes('KACA'))) return 'ALUMUNIUM';
       if (u.includes('INSTALASI AC') || u.includes('INSTALASI UTK AC') || u.includes('PEKERJAAN AC')) return 'INSTALASI_AC';
+      if (u.includes('AC SPLIT') && !u.includes('INSTALASI')) return 'AC_SPLIT';
       if (u.includes('INTERIOR') || u.includes('EKSTERIOR')) return 'INTERIOR_EKSTERIOR';
       if (u.includes('SIPIL') || u.includes('KERAMIK') || u.includes('PLAFOND') || u.includes('PARTISI') || u.includes('PEKERJAAN CAT')) return 'SIPIL';
-      if (u.includes('LISTRIK') || u.includes('ELEKTRIKAL') || u.includes('PANEL LISTRIK')) return 'LISTRIK';
+      if (u.includes('LISTRIK') || u.includes('ELEKTRIKAL') || u.includes('PANEL LISTRIK') || u.includes('LAMPU LED SET')) return 'LISTRIK';
       if (u.includes('FRANCHISE') || u.includes('WARALABA')) return 'FRANCHISE';
-      if (u.includes('PERJANJIAN SEWA') || u.includes('PEMBUATAN AKTA') || u.includes('AKTA SEWA') || u.includes('NOTARIS') || u === 'AKTA') return 'PERJANJIAN_SEWA';
+      if (u.includes('PROMOSI PEMBUKAAN') || u.includes('BIAYA PROMOSI') || u.includes('EVENT NEW STORE') || u.includes('HADIAH TUNAI')) return 'BIAYA_PROMOSI';
+      if (u.includes('REKRUITMENT') || u.includes('REKRUTMEN') || u.includes('JASA REKRUT')) return 'REKRUITMENT';
+      if (u.includes('PAJAK REKLAME')) return 'PAJAK_REKLAME';
+      if (u.includes('JASA PIHAK KE 3') || u.includes('BIAYA PERIJINAN')) return 'BIAYA_PERIJINAN';
+      if (u.includes('PERJANJIAN SEWA') || u.includes('PEMBUATAN AKTA') || u.includes('AKTA SEWA') || u.includes('SURAT KONTRAK') || u.includes('NOTARIS') || u.includes('NOTARIIL') || u === 'AKTA') return 'PERJANJIAN_SEWA';
       if (u.includes('PPH') && (u.includes('SEWA') || u.includes('23') || u.includes('FINAL'))) return 'PPH_SEWA';
-      if ((u.includes('BIAYA SEWA') || u.includes('SEWA KE LANDLORD') || u.includes('SEWA TOKO')) && !u.includes('PPH') && !u.includes('PERJANJIAN')) return 'BIAYA_SEWA';
+      if ((u.includes('BIAYA SEWA') || u.includes('SEWA KE LANDLORD') || u.includes('SEWA TOKO') || u === 'SEWA') && !u.includes('PPH') && !u.includes('PERJANJIAN')) return 'BIAYA_SEWA';
       if ((u.includes('ONGKIR') || u.includes('ONGKOS KIRIM')) && u.includes('RAK')) return 'ONGKIR_RAK';
       if ((u.includes('ONGKIR') || u.includes('ONGKOS KIRIM')) && u.includes('FURNITURE')) return 'ONGKIR_FURNITURE';
       return null;
@@ -2008,12 +2129,29 @@
       s = s
         .replace(/\bBELL\b/g, 'BEL')
         .replace(/\bKAMERA\b/g, 'CAMERA')
+        .replace(/\bKAMREA\b/g, 'CAMERA')
+        .replace(/\bINFARED\b/g, 'INFRARED')
         .replace(/\bHDD\b/g, 'HARD DISK')
         .replace(/\bHARDDISK\b/g, 'HARD DISK')
         .replace(/\bALUMINIUM\b/g, 'ALUMUNIUM')
         .replace(/\bTERALIS\b/g, 'TRALIS')
         .replace(/\bCANOPY\b/g, 'KANOPI')
+        .replace(/\bAUNING\b/g, 'KANOPI')
         .replace(/\bWARALABA\b/g, 'FRANCHISE')
+        .replace(/\bAKSESORIS\b/g, 'ASESORIS')
+        .replace(/\bREKRUTMEN\b/g, 'REKRUITMENT')
+        .replace(/\bREKRUT\b/g, 'REKRUITMENT')
+        .replace(/\bNOTARIIL\b/g, 'PERJANJIAN SEWA')
+        .replace(/\bAKTA\b/g, 'PERJANJIAN SEWA')
+        .replace(/\bCOFEE\b/g, 'COFFEE')
+        .replace(/\bSCANER\b/g, 'SCANNER')
+        .replace(/\bWRAPPIMG\b/g, 'WRAPPING')
+        .replace(/\bBRANGKAS\b/g, 'BRANKAS')
+        .replace(/\bMEJAJ\b/g, 'MEJA')
+        .replace(/\bMEJA\s+CUS\b/g, 'MEJA CUSTOMER')
+        .replace(/\bMJ\s+/g, 'MEJA ')
+        .replace(/\bMONITOR\s+LED\b/g, 'LED MONITOR')
+        .replace(/\bLCD\s+MONITOR\b/g, 'LED MONITOR')
         .replace(/\bONGKOS KIRIM\b/g, 'ONGKIR')
         .replace(/\bPERSONAL DIGITAL ASSISTANT\b/g, 'PDA')
         .replace(/\bCURVE\b/g, 'CURVED')
@@ -2209,8 +2347,11 @@
           if (mU === oDesc) return true;
           if (mU.includes('RAK') && oDesc.includes('RAK')) return true;
           if (mU.includes('FURNITURE') && oDesc.includes('FURNITURE')) return true;
+          if (cleanCodeStr(it.plu) === '0216030063' && (oDesc.includes('ONGKIR') || oDesc.includes('ONGKOS KIRIM'))) return true;
           return false;
-        });
+        }) || (state.masterItems.filter(it => norm(it.uraian).includes('ONGKIR') || norm(it.uraian).includes('ONGKOS KIRIM')).length === 1
+          ? state.masterItems.find(it => norm(it.uraian).includes('ONGKIR') || norm(it.uraian).includes('ONGKOS KIRIM'))
+          : null);
         return { master: m || null, pluMatch: false, pluNormalized: false, descMatch: !!m, descScore: m ? 0.96 : 0, matchVia: m ? 'DESC' : 'NONE' };
       }
 
@@ -2258,16 +2399,17 @@
         }
       }
 
-      // 3.6. Default Kamus Beda PLU & Pos Jasa (from Engine Rekon RAB)
+      // 3.6. Default Kamus Beda PLU & Pos Jasa (from Engine Rekon RAB + Juklak LPD)
       if (!oDesc.includes('PEKERJAAN TAMBAHAN')) {
         const oPlu55k = oPlu ? normPlu55(oPlu) : '';
+        const oDescNorm = normalizeForDescTokens(oRow.deskripsi);
         for (let ki = 0; ki < DEFAULT_BEDA_PLU_KAMUS.length; ki++) {
           const k = DEFAULT_BEDA_PLU_KAMUS[ki];
           const pHit = k.plu && (oPlu === k.plu.toUpperCase() || oPlu55k === normPlu55(k.plu));
-          const kwHit = k.kw && oDesc.includes(k.kw);
+          const kwHit = k.kw && (oDesc.includes(k.kw) || oDescNorm.includes(k.kw));
           if ((k.plu && pHit) || (!k.plu && kwHit)) {
             const tgtEntry = (k.targetPlu && (mIdx.byExactPlu.get(k.targetPlu) || mIdx.byPlu55.get(normPlu55(k.targetPlu))))
-              || mIdx.prepared.find(e => k.targetKw && norm(e.item.uraian).includes(k.targetKw));
+              || mIdx.prepared.find(e => k.targetKw && (norm(e.item.uraian).includes(k.targetKw) || e.normDesc.includes(k.targetKw)));
             if (tgtEntry) {
               return {
                 master: tgtEntry.item,
@@ -2283,7 +2425,35 @@
         }
       }
 
-      // 4. Fast Pre-Tokenized Best-Score Description & Work-Category Match + Bigram Fuzzy (>=80%)
+      // 3.7. Direct NO_GROUP Pos Utama Fallback (030001-030005) when PLU is blank
+      if (!oPlu && /^03000[1-5]$/.test(oGrp)) {
+        let posEntry = null;
+        if (oGrp === '030001') posEntry = mIdx.prepared.find(e => e.workCat === 'FRANCHISE');
+        else if (oGrp === '030002') posEntry = mIdx.prepared.find(e => e.workCat === 'BIAYA_PROMOSI');
+        else if (oGrp === '030003') posEntry = mIdx.prepared.find(e => e.workCat === 'REKRUITMENT');
+        else if (oGrp === '030004') {
+          posEntry = oDesc.includes('PPH')
+            ? mIdx.prepared.find(e => e.workCat === 'PPH_SEWA')
+            : mIdx.prepared.find(e => e.workCat === 'BIAYA_SEWA');
+        } else if (oGrp === '030005') {
+          if (oDesc.includes('REKLAME')) posEntry = mIdx.prepared.find(e => e.workCat === 'PAJAK_REKLAME');
+          else if (oDesc.includes('AKTA') || oDesc.includes('SEWA') || oDesc.includes('KONTRAK') || oDesc.includes('NOTARI')) posEntry = mIdx.prepared.find(e => e.workCat === 'PERJANJIAN_SEWA');
+          else posEntry = mIdx.prepared.find(e => e.workCat === 'BIAYA_PERIJINAN');
+        }
+        if (posEntry) {
+          return {
+            master: posEntry.item,
+            pluMatch: false,
+            pluNormalized: false,
+            descMatch: true,
+            descScore: 0.93,
+            matchVia: 'GROUP_POS',
+            matchNote: 'Cocok via Group ' + oGrp
+          };
+        }
+      }
+
+      // 4. Fast Pre-Tokenized Best-Score Description & Work-Category Match + Bigram Fuzzy (>=78%)
       if (oDesc.includes('PEKERJAAN TAMBAHAN') || oDesc.includes('ONGKOS KIRIM') || oDesc.includes('AUTODEBET') || oDesc.includes('MCM INHOUSE') || oDesc.includes('BEBAN PENGGANTI TENAGA')) {
         return { master: null, pluMatch: false, pluNormalized: false, descMatch: false, descScore: 0, matchVia: 'NONE' };
       }
@@ -2315,16 +2485,17 @@
         return { master: bestMaster, pluMatch: false, pluNormalized: false, descMatch: true, descScore: bestScore, matchVia: 'DESC' };
       }
 
-      // 4.5. Bigram Fuzzy Similarity (>= 80%) for beda PLU barang
+      // 4.5. Bigram Fuzzy Similarity (>= 78%) for beda PLU barang
       const cDesc = cleanDffItemDesc(oRow.deskripsi);
+      const cDescNorm = normalizeForDescTokens(cDesc);
       if (cDesc.length >= 6 && !dInfo.isWork) {
         let bestSim = 0, bestFuzzy = null;
         for (let i = 0; i < list.length; i++) {
           if (list[i].isWork) continue;
-          const sim = bigramSimilarity(cDesc, list[i].cleanUraian);
+          const sim = Math.max(bigramSimilarity(cDesc, list[i].cleanUraian), bigramSimilarity(cDescNorm, list[i].normDesc));
           if (sim > bestSim) { bestSim = sim; bestFuzzy = list[i].item; }
         }
-        if (bestFuzzy && bestSim >= 0.80) {
+        if (bestFuzzy && bestSim >= 0.78) {
           return {
             master: bestFuzzy,
             pluMatch: false,
@@ -2336,6 +2507,32 @@
           };
         }
       }
+
+      // 4.6. Equipment Category Recap Fallback (ketika RAB hanya berisi baris Rekap Set/Kelompok)
+      if (!dInfo.isWork && (cDesc.length >= 3 || oDesc.length >= 3)) {
+        const haystack = cDescNorm || oDesc;
+        for (let ci = 0; ci < EQUIPMENT_CATEGORY_KEYWORDS.length; ci++) {
+          const catObj = EQUIPMENT_CATEGORY_KEYWORDS[ci];
+          if (catObj.kws.some(kw => haystack.includes(kw))) {
+            const recapEntry = list.find(e => {
+              const mu = norm(e.item.uraian);
+              const mg = norm(e.item.group);
+              return catObj.recaps.some(rc => mu.includes(rc) || mg.includes(rc)) && (!e.plu || e.plu === '' || /^03/.test(e.plu));
+            });
+            if (recapEntry) {
+              return {
+                master: recapEntry.item,
+                pluMatch: false,
+                pluNormalized: false,
+                descMatch: true,
+                descScore: 0.75,
+                matchVia: 'EQUIP_CATEGORY',
+                matchNote: 'Masuk Kelompok Rekap: ' + recapEntry.item.uraian
+              };
+            }
+          }
+        }
+      }
       return { master: null, pluMatch: false, pluNormalized: false, descMatch: false, descScore: 0, matchVia: 'NONE' };
     }
 
@@ -2345,7 +2542,7 @@
       document.getElementById('map-master-dff-label').textContent = row ? ('DFF: ' + row.deskripsi + (row.plu ? ' [' + row.plu + ']' : '')) : '-';
       document.getElementById('map-master-search').value = '';
       renderMapMasterList();
-      document.getElementById('modal-map-master', 'modal-all-stores').classList.remove('hidden');
+      document.getElementById('modal-map-master').classList.remove('hidden');
     }
 
     function renderMapMasterList() {
@@ -2367,7 +2564,7 @@
     function pickManualMaster(masterId) {
       if (activeMapOracleId) setOracleManualMaster(activeMapOracleId, masterId);
       activeMapOracleId = null;
-      closeModal('modal-map-master', 'modal-all-stores');
+      closeModal('modal-map-master');
     }
 
     function setOracleManualMaster(oracleId, masterId) {
@@ -2551,13 +2748,18 @@
           : calcPpn(realDpp, item.ppnRate, roundPpn);
         const realTotal = roundPpn ? Math.round(realDpp + realPpn) : Math.round((realDpp + realPpn) * 100) / 100;
         const invoiceStr = item.pihak === 'BY FSEE' ? 'BY FSEE' : invList.join(', ');
+        const qtyVal = Number(item.qty) > 0 ? Number(item.qty) : 1;
+        const estVal = Number(item.estimasi) || 0;
+        const selisihVal = roundPpn ? Math.round(estVal - realTotal) : Math.round((estVal - realTotal) * 100) / 100;
 
         return {
           ...item,
+          qty: qtyVal,
           plu: cleanCodeStr(item.plu),
           realDpp: realDpp,
           realPpn: realPpn,
           realTotal: realTotal,
+          selisih: selisihVal,
           usedActualPpn: useActualOraclePpn && hasAnyActualPpn,
           invoiceStr: invoiceStr,
           selectedCount: linkedSelected.length,
@@ -2757,7 +2959,7 @@
 
       const tbody = document.getElementById('step1-rab-tbody');
       if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="8" class="py-10 text-center text-slate-400">Tidak ada baris Master RAB. Upload file RAB atau klik "+ Tambah Baris".</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" class="py-10 text-center text-slate-400">Tidak ada baris Master RAB. Upload file RAB atau klik "+ Tambah Baris".</td></tr>';
         return;
       }
 
@@ -2769,6 +2971,7 @@
             '<td class="py-1.5 px-2"><select onchange="updateMasterItem(\'' + item.id + '\',\'group\',this.value)" class="w-full text-xs bg-transparent hover:bg-white border border-transparent hover:border-slate-300 rounded-lg px-2 py-1 outline-none">' + grpOpts + '</select></td>' +
             '<td class="py-1.5 px-2"><input type="text" value="' + esc(item.plu) + '" onchange="updateMasterItem(\'' + item.id + '\',\'plu\',cleanCodeStr(this.value))" placeholder="-" class="w-full text-xs font-mono bg-transparent hover:bg-white border border-transparent hover:border-slate-300 rounded-lg px-2 py-1 outline-none" /></td>' +
             '<td class="py-1.5 px-2"><input type="text" value="' + esc(item.uraian) + '" onchange="updateMasterItem(\'' + item.id + '\',\'uraian\',this.value)" class="w-full text-xs font-medium text-slate-800 bg-transparent hover:bg-white border border-transparent hover:border-slate-300 rounded-lg px-2 py-1 outline-none" /></td>' +
+            '<td class="py-1.5 px-2"><input type="number" step="any" min="0" value="' + (item.qty || 1) + '" onchange="updateMasterItem(\'' + item.id + '\',\'qty\',Number(this.value)||1)" class="w-full text-xs text-center tabular-nums text-slate-700 bg-transparent hover:bg-white border border-transparent hover:border-slate-300 rounded-lg px-1.5 py-1 outline-none" /></td>' +
             '<td class="py-1.5 px-2"><select onchange="updateMasterItem(\'' + item.id + '\',\'pihak\',this.value)" class="w-full text-xs font-bold rounded-lg px-2 py-1 border outline-none ' + (item.pihak === 'BY FSEE' ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-indigo-50 text-indigo-800 border-indigo-200') + '"><option value="IDM"' + (item.pihak === 'IDM' ? ' selected' : '') + '>IDM</option><option value="BY FSEE"' + (item.pihak === 'BY FSEE' ? ' selected' : '') + '>BY FSEE</option></select></td>' +
             '<td class="py-1.5 px-2"><select onchange="updateMasterItem(\'' + item.id + '\',\'ppnRate\',Number(this.value))" class="w-full text-xs rounded-lg px-2 py-1 border border-slate-200 bg-white outline-none"><option value="11"' + (item.ppnRate == 11 ? ' selected' : '') + '>PPN 11%</option><option value="0"' + (item.ppnRate == 0 ? ' selected' : '') + '>Non-PPN 0%</option></select></td>' +
             '<td class="py-1.5 px-2"><input type="number" value="' + item.estimasi + '" onchange="updateMasterItem(\'' + item.id + '\',\'estimasi\',Number(this.value)||0)" class="w-full text-xs font-bold text-right tabular-nums text-slate-900 bg-transparent hover:bg-white border border-transparent hover:border-slate-300 rounded-lg px-2 py-1 outline-none" /></td>' +
@@ -2849,6 +3052,8 @@
       document.getElementById('stat-key-rab').textContent = m.dffEvaluated.filter(d => d.rabMatchesStore).length;
       document.getElementById('stat-key-plu').textContent = m.dffEvaluated.filter(d => d.pluMatch).length;
       document.getElementById('stat-key-desc').textContent = m.dffEvaluated.filter(d => d.descMatch).length;
+      const dlCountEl = document.getElementById('stat-diluar-count');
+      if (dlCountEl) dlCountEl.textContent = (m.diluarRabRows || []).length;
 
       const dupBox = document.getElementById('dff-dup-warning');
       if (m.duplicateRows.length > 0) {
@@ -2905,7 +3110,8 @@
 
         let statusHtml = '';
         if (!d.masterId) {
-          statusHtml = '<button type="button" onclick="addDffRowToMaster(\'' + d.id + '\')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[10px] cursor-pointer">+ Tambah ke Master</button>';
+          statusHtml = '<span class="inline-block mb-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-bold text-[10px]">DI LUAR RAB</span>' +
+            '<button type="button" onclick="addDffRowToMaster(\'' + d.id + '\')" class="block mx-auto px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-amber-200 text-slate-800 font-bold text-[10px] cursor-pointer">+ Tambah ke Master</button>';
         } else if (d.isMultiRow) {
           const allBtn = d.selected
             ? '<button type="button" onclick="selectAllForMaster(\'' + d.masterId + '\', true)" class="mt-1 block mx-auto text-[10px] font-bold text-indigo-700 hover:underline cursor-pointer">Aktifkan Semua (' + d.groupCount + ')</button>'
@@ -2965,9 +3171,19 @@
         txt.textContent = 'Desimal Eksak';
       }
 
+      const dlPill = document.getElementById('step4-diluar-pill');
+      if (dlPill) {
+        if ((m.diluarRabRows || []).length > 0) {
+          dlPill.classList.remove('hidden');
+          dlPill.textContent = 'Di Luar RAB (Sheet 5): ' + m.diluarRabRows.length + ' item (' + fmtRp(m.diluarTotal, dec) + ')';
+        } else {
+          dlPill.classList.add('hidden');
+        }
+      }
+
       const tbody = document.getElementById('step4-master-tbody');
       if (!m.masterComputed.length) {
-        tbody.innerHTML = '<tr><td colspan="10" class="py-10 text-center text-slate-400">Belum ada data Master LPD.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="12" class="py-10 text-center text-slate-400">Belum ada data Master LPD.</td></tr>';
         document.getElementById('step4-master-tfoot').innerHTML = '';
         return;
       }
@@ -2997,7 +3213,7 @@
         });
         if (!items.length) return;
         if (grp !== 'UTAMA / PEKERJAAN') {
-          html += '<tr class="bg-slate-100/90 font-bold text-slate-800 border-t border-slate-200"><td class="py-2 px-2.5"></td><td class="py-2 px-2.5 text-center text-[10px] text-slate-500">NO</td><td class="py-2 px-2.5 text-[10px] text-slate-500">PLU</td><td colspan="7" class="py-2 px-3 text-indigo-900 tracking-wide">' + esc(grp) + '</td></tr>';
+          html += '<tr class="bg-slate-100/90 font-bold text-slate-800 border-t border-slate-200"><td class="py-2 px-2.5"></td><td class="py-2 px-2.5 text-center text-[10px] text-slate-500">NO</td><td class="py-2 px-2.5 text-[10px] text-slate-500">PLU</td><td colspan="9" class="py-2 px-3 text-indigo-900 tracking-wide">' + esc(grp) + '</td></tr>';
         }
         items.forEach((r, idxInGrp) => {
           const isTop = grp === 'UTAMA / PEKERJAAN';
@@ -3009,6 +3225,7 @@
           const multiTag = r.totalDffCandidates > 1
             ? '<span class="inline-block px-1.5 py-0.5 mr-1 rounded bg-amber-100 text-amber-800 font-bold text-[10px]">' + r.selectedCount + '/' + r.totalDffCandidates + ' DFF</span>'
             : '';
+          const selCls = r.pihak === 'BY FSEE' ? 'text-slate-400' : (r.selisih < -5 ? 'text-rose-600 font-bold' : (r.selisih === 0 ? 'text-emerald-700 font-semibold' : 'text-slate-700 font-semibold'));
 
           html +=
             '<tr class="hover:bg-slate-50 transition ' + (r.realTotal === 0 && r.pihak !== 'BY FSEE' ? 'bg-amber-50/30' : '') + '">' +
@@ -3016,10 +3233,12 @@
               '<td class="py-2 px-2.5 font-semibold text-slate-700 ' + (!isTop ? 'text-center' : '') + '">' + colB + '</td>' +
               '<td class="py-2 px-2.5 font-semibold text-slate-700">' + colC + '</td>' +
               '<td class="py-2 px-3 font-medium text-slate-900">' + esc(r.uraian) + '</td>' +
+              '<td class="py-2 px-2 text-center tabular-nums text-slate-600">' + fmtNum(r.qty || 1) + '</td>' +
               '<td class="py-2 px-3 text-right tabular-nums font-semibold text-slate-800">' + fmtNum(r.estimasi) + '</td>' +
               '<td class="py-2 px-3 text-right tabular-nums text-slate-700">' + (r.realDpp ? fmtNum(r.realDpp) : '-') + '</td>' +
               '<td class="py-2 px-3 text-right tabular-nums text-slate-600">' + (r.realPpn ? fmtNum(r.realPpn, dec) : '-') + '</td>' +
               '<td class="py-2 px-3 text-right tabular-nums font-bold text-slate-900">' + (r.realTotal ? fmtNum(r.realTotal, dec) : '-') + '</td>' +
+              '<td class="py-2 px-3 text-right tabular-nums ' + selCls + '">' + fmtNum(r.selisih, dec) + '</td>' +
               '<td class="py-2 px-3 font-mono text-[11px] text-slate-600">' + multiTag + esc(r.invoiceStr || '-') + '</td>' +
               '<td class="py-2 px-3 text-[11px]">' + ketRow + '</td>' +
             '</tr>';
@@ -3028,14 +3247,15 @@
 
       tbody.innerHTML = html;
 
+      const totalSelisihRab = m.roundPpn ? Math.round(m.totalRab - m.totalReal) : Math.round((m.totalRab - m.totalReal) * 100) / 100;
       document.getElementById('step4-master-tfoot').innerHTML =
-        '<tr class="bg-slate-900 text-white"><td colspan="4" class="py-2.5 px-3 text-right uppercase">TOTAL REALISASI</td><td class="py-2.5 px-3 text-right text-slate-400">-</td><td class="py-2.5 px-3 text-right tabular-nums">' + fmtNum(m.totalRealDpp) + '</td><td class="py-2.5 px-3 text-right tabular-nums">' + fmtNum(m.totalRealPpn, dec) + '</td><td class="py-2.5 px-3 text-right tabular-nums text-emerald-300">' + fmtNum(m.totalReal, dec) + '</td><td colspan="2" class="py-2.5 px-3 text-[11px] text-amber-200 font-normal">Belum Realisasi: ' + esc(m.belumText) + '</td></tr>' +
-        '<tr class="bg-slate-100 text-slate-900"><td colspan="4" class="py-2 px-3 text-right">TOTAL RAB</td><td class="py-2 px-3 text-right tabular-nums">' + fmtNum(m.totalRab) + '</td><td colspan="5"></td></tr>' +
-        '<tr class="bg-white text-slate-700"><td colspan="4" class="py-2 px-3 text-right">DANA CADANGAN</td><td class="py-2 px-3 text-right tabular-nums">' + fmtNum(state.meta.danaCadangan) + '</td><td colspan="5"></td></tr>' +
-        '<tr class="bg-white text-slate-700"><td colspan="4" class="py-2 px-3 text-right">TOTAL BY IDM</td><td class="py-2 px-3 text-right tabular-nums">' + fmtNum(m.totalByIdm) + '</td><td colspan="5"></td></tr>' +
-        '<tr class="bg-white text-amber-800"><td colspan="4" class="py-2 px-3 text-right">TOTAL BY FSEE</td><td class="py-2 px-3 text-right tabular-nums">' + fmtNum(m.totalByFsee) + '</td><td colspan="5"></td></tr>' +
-        '<tr class="bg-indigo-50 text-indigo-900"><td colspan="4" class="py-2 px-3 text-right">INVESTASI</td><td class="py-2 px-3 text-right tabular-nums">' + fmtNum(m.totalInvestasi) + '</td><td colspan="5"></td></tr>' +
-        '<tr class="bg-emerald-50 text-emerald-900 text-sm"><td colspan="4" class="py-2.5 px-3 text-right font-extrabold">SISA LPD (INVESTASI - TOTAL REALISASI)</td><td class="py-2.5 px-3 text-right tabular-nums font-extrabold">' + fmtNum(m.sisaLpd, dec) + '</td><td colspan="5" class="py-2.5 px-3 text-xs font-semibold text-emerald-700">' + (m.sisaLpd >= 0 ? 'Lebih Setor' : 'Kurang Setor') + '</td></tr>';
+        '<tr class="bg-slate-900 text-white"><td colspan="5" class="py-2.5 px-3 text-right uppercase">TOTAL REALISASI</td><td class="py-2.5 px-3 text-right tabular-nums text-slate-300">' + fmtNum(m.totalRab) + '</td><td class="py-2.5 px-3 text-right tabular-nums">' + fmtNum(m.totalRealDpp) + '</td><td class="py-2.5 px-3 text-right tabular-nums">' + fmtNum(m.totalRealPpn, dec) + '</td><td class="py-2.5 px-3 text-right tabular-nums text-emerald-300">' + fmtNum(m.totalReal, dec) + '</td><td class="py-2.5 px-3 text-right tabular-nums text-amber-300">' + fmtNum(totalSelisihRab, dec) + '</td><td colspan="2" class="py-2.5 px-3 text-[11px] text-amber-200 font-normal">Belum Realisasi: ' + esc(m.belumText) + '</td></tr>' +
+        '<tr class="bg-slate-100 text-slate-900"><td colspan="5" class="py-2 px-3 text-right">TOTAL RAB</td><td class="py-2 px-3 text-right tabular-nums">' + fmtNum(m.totalRab) + '</td><td colspan="6"></td></tr>' +
+        '<tr class="bg-white text-slate-700"><td colspan="5" class="py-2 px-3 text-right">DANA CADANGAN</td><td class="py-2 px-3 text-right tabular-nums">' + fmtNum(state.meta.danaCadangan) + '</td><td colspan="6"></td></tr>' +
+        '<tr class="bg-white text-slate-700"><td colspan="5" class="py-2 px-3 text-right">TOTAL BY IDM</td><td class="py-2 px-3 text-right tabular-nums">' + fmtNum(m.totalByIdm) + '</td><td colspan="6"></td></tr>' +
+        '<tr class="bg-white text-amber-800"><td colspan="5" class="py-2 px-3 text-right">TOTAL BY FSEE</td><td class="py-2 px-3 text-right tabular-nums">' + fmtNum(m.totalByFsee) + '</td><td colspan="6"></td></tr>' +
+        '<tr class="bg-indigo-50 text-indigo-900"><td colspan="5" class="py-2 px-3 text-right">INVESTASI</td><td class="py-2 px-3 text-right tabular-nums">' + fmtNum(m.totalInvestasi) + '</td><td colspan="6"></td></tr>' +
+        '<tr class="bg-emerald-50 text-emerald-900 text-sm"><td colspan="5" class="py-2.5 px-3 text-right font-extrabold">SISA LPD (INVESTASI - TOTAL REALISASI)</td><td class="py-2.5 px-3 text-right tabular-nums font-extrabold">' + fmtNum(m.sisaLpd, dec) + '</td><td colspan="6" class="py-2.5 px-3 text-xs font-semibold text-emerald-700">' + (m.sisaLpd >= 0 ? 'Lebih Setor' : 'Kurang Setor') + '</td></tr>';
     }
 
     function buildLineComparison(m) {
@@ -3044,23 +3264,40 @@
       const comparisons = [];
 
       m.masterComputed.filter(r => r.realTotal > 0).forEach(r => {
-        const mKey = norm(r.plu && r.plu !== '00000' ? r.plu : r.uraian);
-        const matchIdx = pdfLines.findIndex((p, idx) => {
-          if (usedPdfIdx.has(idx)) return false;
-          const pk = norm(p.key);
+        const rPlu = cleanCodeStr(r.plu);
+        const rPlu55 = rPlu && rPlu !== '00000' ? normPlu55(rPlu) : '';
+        const rPluNorm = rPlu && rPlu !== '00000' ? stripLeadingZeros(rPlu) : '';
+        const rWorkCat = extractWorkCategory(r.uraian);
+        const rKey = norm(rPlu && rPlu !== '00000' ? rPlu : r.uraian);
+
+        const matchedIndices = [];
+        pdfLines.forEach((p, idx) => {
+          if (usedPdfIdx.has(idx)) return;
+          const pk = cleanCodeStr(p.key);
+          const pkUp = norm(p.key);
           const pd = norm(p.keterangan);
-          if (pk && mKey && pk === mKey) return true;
-          if (!r.plu && pd.includes(mKey)) return true;
-          return false;
+          const pWorkCat = extractWorkCategory(p.keterangan) || extractWorkCategory(p.key);
+
+          let hit = false;
+          if (pkUp && rKey && pkUp === rKey) hit = true;
+          else if (rPlu && pk && (pk === rPlu || (rPlu55 && normPlu55(pk) === rPlu55) || (rPluNorm.length >= 5 && stripLeadingZeros(pk) === rPluNorm))) hit = true;
+          else if (rWorkCat && pWorkCat && rWorkCat === pWorkCat) hit = true;
+          else if (!rPlu && pd.includes(rKey)) hit = true;
+          else if (isDescriptionMatch(r.uraian, p.keterangan)) hit = true;
+
+          if (hit) matchedIndices.push(idx);
         });
 
-        let pdfDpp = 0, pdfTotal = 0, doc = '-';
-        if (matchIdx >= 0) {
-          usedPdfIdx.add(matchIdx);
-          pdfDpp = Number(pdfLines[matchIdx].dpp) || 0;
-          pdfTotal = Number(pdfLines[matchIdx].total) || 0;
-          doc = pdfLines[matchIdx].doc || '-';
-        }
+        let pdfDpp = 0, pdfTotal = 0;
+        const docs = [];
+        matchedIndices.forEach(idx => {
+          usedPdfIdx.add(idx);
+          pdfDpp += Number(pdfLines[idx].dpp) || 0;
+          pdfTotal += Number(pdfLines[idx].total) || 0;
+          const dStr = pdfLines[idx].doc || '';
+          if (dStr && dStr !== '-' && !docs.includes(dStr)) docs.push(dStr);
+        });
+        const doc = docs.length ? docs.join(', ') : '-';
         const diff = m.roundPpn ? Math.round(r.realTotal - pdfTotal) : Math.round((r.realTotal - pdfTotal) * 100) / 100;
         comparisons.push({
           label: r.plu && r.plu !== '00000' ? '[' + r.plu + '] ' + r.uraian : r.uraian,
@@ -3395,7 +3632,7 @@
         const joined = rows[i].map(c => String(c ?? '').trim()).filter(Boolean).join(' ');
         if (!joined) continue;
         if (!metaOut.noRab) {
-          const mRab = joined.match(/Nomor\s*RAB\s*[:.]?\s*([A-Z0-9\/\-]+)/i);
+          const mRab = joined.match(/No(?:mor)?\.?\s*RAB\s*[:.]?\s*([A-Z0-9\/\-]+)/i);
           if (mRab) metaOut.noRab = cleanCodeStr(mRab[1]);
         }
         if (!metaOut.cabang) {
@@ -3420,6 +3657,82 @@
       return SKIP_SUB_SECTIONS.some(prefix => u === prefix || u.startsWith(prefix));
     }
 
+    function parseMpdMatrix(normRows, fileName, sourceMode, detectedMeta) {
+      let headerIdx = -1;
+      let colPlu = -1, colDesc = -1, colQty = -1, colNilai = -1;
+      for (let i = 0; i < Math.min(normRows.length, 25); i++) {
+        const up = normRows[i].map(c => norm(c));
+        if (up.some(c => c.includes('ESTIMASI_DESKRIPSI')) && up.some(c => c.includes('ESTIMASI_NILAI'))) {
+          headerIdx = i;
+          colPlu = up.findIndex(c => c.includes('ESTIMASI_PLU'));
+          colDesc = up.findIndex(c => c.includes('ESTIMASI_DESKRIPSI'));
+          colQty = up.findIndex(c => c.includes('ESTIMASI_QTY'));
+          colNilai = up.findIndex(c => c.includes('ESTIMASI_NILAI'));
+          break;
+        }
+      }
+      if (headerIdx < 0) return null;
+
+      let currentGroup = 'UTAMA / PEKERJAAN';
+      const items = [];
+      const pjCollapsed = [];
+      let pluCount = 0;
+
+      for (let i = headerIdx + 1; i < normRows.length; i++) {
+        const row = normRows[i];
+        const joined = norm(row.join(' '));
+        if (!joined || joined.includes('GRAND TOTAL') || joined.startsWith('NOTE')) continue;
+
+        const desc = String(colDesc >= 0 ? (row[colDesc] || '') : '').trim();
+        const plu = colPlu >= 0 ? cleanCodeStr(row[colPlu]) : '';
+        const qty = colQty >= 0 ? (parseIdNumber(row[colQty]) || 1) : 1;
+        const est = colNilai >= 0 ? Math.round(parseIdNumber(row[colNilai])) : 0;
+
+        if (/^03\d{4}\s*-/i.test(plu) || /^03\d{4}\s*-/i.test(desc) || (est <= 0 && !plu && desc.length >= 4)) {
+          currentGroup = normalizeRabGroupName(desc || plu);
+          continue;
+        }
+        if (!desc || est <= 0) continue;
+
+        const isFsee = row.some(c => /BY\s*FSEE/i.test(String(c || ''))) || (norm(desc).includes('SEWA TANAH') || norm(desc).includes('BIAYA SEWA'));
+        const offCode = inferOfficialWorkCode(desc);
+        const isWork = /^(PEKERJAAN|PASANG|TAMBAH|SARANA UTILITAS|FRANCHISE|BIAYA|SEWA|PPH|PERJANJIAN)/i.test(desc) || /^PJ/i.test(plu) || !!offCode;
+        const finalPlu = plu || (offCode ? offCode.plu : '');
+        const isNumericPlu = /^\d{5,}$/.test(finalPlu);
+        if (isNumericPlu && !isWork) pluCount++;
+        if (isWork) pjCollapsed.push(desc);
+
+        const group = isWork ? 'UTAMA / PEKERJAAN' : (currentGroup !== 'LAINNYA' ? currentGroup : 'UTAMA / PEKERJAAN');
+        const nonPpn = /SEWA|PPH|PERJANJIAN|TAMBAH DAYA|PASANG DAYA|FOLDING|TRALIS|TERALIS|SIPIL|KANOPI|ALUMUNIUM|INSTALASI/i.test(desc);
+        items.push({
+          id: uid('m'),
+          group: group,
+          plu: finalPlu,
+          uraian: desc,
+          qty: qty > 0 ? qty : 1,
+          pihak: isFsee ? 'BY FSEE' : 'IDM',
+          ppnRate: nonPpn ? 0 : 11,
+          estimasi: est
+        });
+      }
+
+      const parsedTotal = items.reduce((s, x) => s + (Number(x.estimasi) || 0), 0);
+      return {
+        detectedMeta,
+        items,
+        report: {
+          fileName,
+          sourceMode: sourceMode + ' (MPD)',
+          totalItems: items.length,
+          pjCollapsed,
+          pluCount,
+          skippedSections: [],
+          parsedTotal,
+          grandTotalRab: parsedTotal
+        }
+      };
+    }
+
     function parseRabMatrix2Pass(rows, fileName, sourceMode) {
       const collapsePj = state.settings.collapsePj !== false;
       const detailPlu = state.settings.detailPlu !== false;
@@ -3427,8 +3740,11 @@
       const normRows = rows.map(r => (Array.isArray(r) ? r : []).map(c => String(c ?? '').replace(/\r?\n/g, ' ').replace(/\s+/g, ' ').trim()));
       const detectedMeta = extractRabMetadataFromRows(normRows);
 
+      const mpdResult = parseMpdMatrix(normRows, fileName, sourceMode, detectedMeta);
+      if (mpdResult && mpdResult.items.length > 0) return mpdResult;
+
       let headerIdx = -1;
-      let colKode = 1, colUraian = 2, colDpp = 6, colPpn = 7, colTotal = 8;
+      let colKode = 1, colUraian = 2, colQty = 4, colDpp = 6, colPpn = 7, colTotal = 8;
 
       for (let i = 0; i < Math.min(normRows.length, 30); i++) {
         const upCells = normRows[i].map(c => norm(c));
@@ -3436,11 +3752,13 @@
           headerIdx = i;
           const idxKode = upCells.findIndex(c => c.includes('KODE'));
           const idxUr = upCells.findIndex(c => c.includes('URAIAN'));
+          const idxQty = upCells.findIndex(c => c.includes('VOL') || c.includes('QTY'));
           const idxTot = upCells.findIndex(c => c.includes('DPP') && c.includes('PPN'));
           const idxDpp = upCells.findIndex((c, idx) => idx !== idxTot && c.includes('DPP'));
           const idxPpn = upCells.findIndex((c, idx) => idx !== idxTot && (c === 'PPN' || c.startsWith('PPN')));
           if (idxKode >= 0) colKode = idxKode;
           if (idxUr >= 0) colUraian = idxUr;
+          if (idxQty >= 0) colQty = idxQty;
           if (idxDpp >= 0) colDpp = idxDpp;
           if (idxPpn >= 0) colPpn = idxPpn;
           if (idxTot >= 0) colTotal = idxTot;
@@ -3531,6 +3849,8 @@
 
         const kode = cleanCodeStr(row[colKode]);
         const uraian = String(row[colUraian] || '').trim();
+        const qtyRaw = colQty >= 0 ? parseIdNumber(row[colQty]) : 1;
+        const qty = qtyRaw > 0 ? qtyRaw : 1;
         let itemTotal = valTotal > 0 ? valTotal : (valDpp + valPpn);
         if (itemTotal <= 0) {
           const nums = row.slice(3).map(parseIdNumber).filter(n => n > 0);
@@ -3544,6 +3864,7 @@
           currentSec.items.push({
             kode: kode,
             uraian: uraian || kode,
+            qty: qty,
             dpp: Math.round(valDpp),
             ppn: Math.round(valPpn),
             total: Math.round(itemTotal),
@@ -3594,13 +3915,18 @@
         if (collapsePj && isSummaryOnly) {
           const secEst = sec.subTotal > 0 ? sec.subTotal : Math.round(sec.items.reduce((s, it) => s + it.total, 0));
           if (secEst > 0) {
+            const offWork = inferOfficialWorkCode(sec.name);
+            const firstCode = sec.items.length === 1 && sec.items[0].kode ? sec.items[0].kode : '';
+            const finalWorkPlu = firstCode || (offWork ? offWork.plu : '');
+            const secPpnSum = sec.subPpn > 0 ? sec.subPpn : sec.items.reduce((s, it) => s + (it.ppn || 0), 0);
             generatedItems.push({
               id: uid('m'),
               group: 'UTAMA / PEKERJAAN',
-              plu: '',
+              plu: finalWorkPlu,
               uraian: sec.name,
+              qty: sec.items.length === 1 ? (sec.items[0].qty || 1) : 1,
               pihak: 'IDM',
-              ppnRate: 0,
+              ppnRate: secPpnSum > 0 ? 11 : 0,
               estimasi: secEst
             });
             pjCollapsed.push(sec.name);
@@ -3611,12 +3937,15 @@
         const targetGroup = normalizeRabGroupName(sec.name);
         sec.items.forEach(it => {
           const isPlu = /^\d{5,}$/.test(it.kode);
+          const offWork = !isPlu ? inferOfficialWorkCode(it.uraian) : null;
+          const finalPlu = isPlu ? it.kode : (it.isPj ? it.kode : (offWork ? offWork.plu : ''));
           if (isPlu) pluCount++;
           generatedItems.push({
             id: uid('m'),
             group: isPlu ? targetGroup : 'UTAMA / PEKERJAAN',
-            plu: isPlu ? it.kode : '',
+            plu: finalPlu,
             uraian: it.uraian,
+            qty: it.qty || 1,
             pihak: 'IDM',
             ppnRate: isPlu ? 11 : (it.ppn > 0 ? 11 : 0),
             estimasi: it.total
@@ -3685,12 +4014,36 @@
           const buf = await file.arrayBuffer();
           const wb = XLSX.read(new Uint8Array(buf), { type: 'array', raw: false });
           if (!wb.SheetNames || !wb.SheetNames.length) throw new Error('File Excel tidak memiliki sheet.');
-          const targetSheet = wb.SheetNames.find(n => {
+          const detailSheet = wb.SheetNames.find(n => norm(n) === 'DETAIL' || norm(n).includes('RAB DETAIL'));
+          const rekapSheet = wb.SheetNames.find(n => norm(n) === 'REKAP' || norm(n).includes('RAB REKAP'));
+          const targetSheet = detailSheet || wb.SheetNames.find(n => {
             const up = norm(n);
-            return up.includes('RAB') && !up.includes('VS') && !up.includes('REALISASI');
-          }) || wb.SheetNames[0];
+            return up.includes('RAB') && !up.includes('VS') && !up.includes('REALISASI') && !up.includes('REKON');
+          }) || rekapSheet || wb.SheetNames[0];
           const rows = XLSX.utils.sheet_to_json(wb.Sheets[targetSheet], { header: 1, raw: false, defval: '' });
           res = parseRabMatrix2Pass(rows, file.name + ' [' + targetSheet + ']', 'Excel RAB (2-Pass)');
+          if (rekapSheet && rekapSheet !== targetSheet && res && res.items) {
+            const rekapRows = XLSX.utils.sheet_to_json(wb.Sheets[rekapSheet], { header: 1, raw: false, defval: '' });
+            const rekapRes = parseRabMatrix2Pass(rekapRows, file.name + ' [' + rekapSheet + ']', 'Excel Rekap');
+            if (rekapRes && rekapRes.items && rekapRes.items.length) {
+              const existingCats = new Set(res.items.map(it => {
+                const c = canonicalMemoCategory(it.uraian);
+                return c ? c.key : norm(it.uraian);
+              }));
+              const extraMain = rekapRes.items.filter(it => {
+                if (it.group !== 'UTAMA / PEKERJAAN') return false;
+                const c = canonicalMemoCategory(it.uraian);
+                const k = c ? c.key : norm(it.uraian);
+                return !existingCats.has(k);
+              });
+              if (extraMain.length) {
+                res.items = extraMain.concat(res.items);
+                res.report.totalItems = res.items.length;
+                res.report.parsedTotal = res.items.reduce((s, x) => s + (Number(x.estimasi) || 0), 0);
+                res.report.sourceMode = 'Excel DETAIL + REKAP';
+              }
+            }
+          }
         }
 
         if (!res || !res.items || !res.items.length) {
@@ -3740,19 +4093,27 @@
       if (u.includes('PROMOSI PEMBUKAAN') || u.includes('BIAYA PROMOSI')) return { key: 'BIAYA PROMOSI PEMBUKAAN TOKO', uraian: 'BIAYA PROMOSI PEMBUKAAN TOKO', ppnRate: 11, isRecap: false };
       if (u.includes('REKRUITMENT') || u.includes('REKRUTMEN')) return { key: 'BIAYA REKRUITMENT KARYAWAN', uraian: 'BIAYA REKRUITMENT KARYAWAN', ppnRate: 11, isRecap: false };
       if (u.includes('PPH') && (u.includes('SEWA') || u.includes('23') || u.includes('FINAL'))) return { key: 'PPH FINAL PSL 23', uraian: 'PPH FINAL PSL 23', ppnRate: 0, isRecap: false };
-      if (u.includes('PERJANJIAN SEWA') || u.includes('AKTA') || u.includes('NOTARIS SEWA')) return { key: 'PERJANJIAN SEWA', uraian: 'PERJANJIAN SEWA', ppnRate: 0, isRecap: false };
-      if ((u.includes('SEWA KE LANDLORD') || u.includes('BIAYA SEWA')) && !u.includes('PPH') && !u.includes('TOTAL NILAI SEWA') && !u.includes('NOTARIS')) return { key: 'BIAYA SEWA', uraian: 'BIAYA SEWA', ppnRate: 0, isRecap: false };
+      if (u.includes('PAJAK REKLAME')) return { key: 'PBYR PAJAK REKLAME', uraian: 'PBYR PAJAK REKLAME', ppnRate: 0, isRecap: false };
+      if (u.includes('JASA PIHAK KE 3') || u.includes('BIAYA PERIJINAN')) return { key: 'BIAYA JASA PIHAK KE 3', uraian: 'BIAYA JASA PIHAK KE 3', ppnRate: 0, isRecap: false };
+      if (u.includes('PERJANJIAN SEWA') || u.includes('SURAT KONTRAK') || u.includes('AKTA') || u.includes('NOTARIS') || u.includes('NOTARIIL')) return { key: 'PERJANJIAN SEWA', uraian: 'PERJANJIAN SEWA', ppnRate: 0, isRecap: false };
+      if ((u.includes('SEWA KE LANDLORD') || u.includes('BIAYA SEWA') || u.includes('SEWA TANAH')) && !u.includes('PPH') && !u.includes('TOTAL NILAI SEWA') && !u.includes('NOTARIS')) return { key: 'BIAYA SEWA', uraian: 'BIAYA SEWA', ppnRate: 0, isRecap: false };
       if (u.includes('FOLDING GATE')) return { key: 'PEKERJAAN FOLDING GATE', uraian: 'PEKERJAAN FOLDING GATE', ppnRate: 0, isRecap: false };
       if (u.includes('TRALIS') || u.includes('TERALIS')) return { key: 'PEKERJAAN TRALIS', uraian: 'PEKERJAAN TRALIS', ppnRate: 0, isRecap: false };
+      if (u.includes('URUGAN') || u.includes('PEMADATAN')) return { key: 'PEKERJAAN URUGAN DAN PEMADATAN', uraian: 'PEKERJAAN URUGAN DAN PEMADATAN', ppnRate: 0, isRecap: false };
+      if (u.includes('PEKERJAAN HALAMAN')) return { key: 'PEKERJAAN HALAMAN', uraian: 'PEKERJAAN HALAMAN', ppnRate: 0, isRecap: false };
       if (u.includes('PEKERJAAN SIPIL')) return { key: 'PEKERJAAN SIPIL', uraian: 'PEKERJAAN SIPIL', ppnRate: 0, isRecap: false };
       if (u.includes('KANOPI') || u.includes('CANOPY')) return { key: 'PEKERJAAN KANOPI', uraian: 'PEKERJAAN KANOPI', ppnRate: 0, isRecap: false };
       if (u.includes('LISTRIK POINT COFFEE')) return { key: 'LISTRIK POINT COFFEE', uraian: 'LISTRIK POINT COFFEE', ppnRate: 11, isRecap: false };
       if (u.includes('RENOVASI POINT COFFEE')) return { key: 'RENOVASI POINT COFFEE', uraian: 'RENOVASI POINT COFFEE', ppnRate: 11, isRecap: false };
+      if (u.includes('DAPUR YFC')) return { key: 'PEKERJAAN DAPUR YFC', uraian: 'PEKERJAAN DAPUR YFC', ppnRate: 11, isRecap: false };
       if (u.includes('YUMMY FRIED CHICKEN') || u.includes('LISTRIK YFC')) return { key: 'LISTRIK YUMMY FRIED CHICKEN', uraian: 'LISTRIK YUMMY FRIED CHICKEN', ppnRate: 11, isRecap: false };
+      if (u.includes('PASANG DAYA') || u.includes('PASANG LISTRIK BARU')) return { key: 'PASANG DAYA LISTRIK BARU', uraian: 'PASANG DAYA LISTRIK BARU', ppnRate: 0, isRecap: false };
       if (u.includes('PEKERJAAN LISTRIK')) return { key: 'PEKERJAAN LISTRIK', uraian: 'PEKERJAAN LISTRIK', ppnRate: 11, isRecap: false };
       if (u.includes('SIGNAGE')) return { key: 'PEKERJAAN SIGNAGE', uraian: 'PEKERJAAN SIGNAGE', ppnRate: 11, isRecap: false };
       if (u.includes('ALUMUNIUM') || u.includes('ALUMINIUM')) return { key: 'PEKERJAAN ALUMUNIUM + KACA', uraian: 'PEKERJAAN ALUMUNIUM + KACA', ppnRate: 0, isRecap: false };
       if (u.includes('INSTALASI AC') || u.includes('INSTALASI UTK AC')) return { key: 'PEKERJAAN INSTALASI AC', uraian: 'PEKERJAAN INSTALASI AC', ppnRate: 0, isRecap: false };
+      if (u.includes('AC SPLIT') && !u.includes('INSTALASI')) return { key: 'AC SPLIT', uraian: 'AC SPLIT', ppnRate: 11, isRecap: false };
+      if (u.includes('SARANA UTILITAS')) return { key: 'SARANA UTILITAS', uraian: 'SARANA UTILITAS', ppnRate: 11, isRecap: false };
       if (u.includes('INTERIOR DAN EKSTERIOR')) return { key: 'PEKERJAAN INTERIOR DAN EKSTERIOR', uraian: 'PEKERJAAN INTERIOR DAN EKSTERIOR', ppnRate: 11, isRecap: false };
       if (u.includes('TAMBAH DAYA')) return { key: 'TAMBAH DAYA LISTRIK', uraian: 'TAMBAH DAYA LISTRIK', ppnRate: 0, isRecap: false };
       if (u.includes('PERALATAN TOKO NON ELEKTRONIK')) return { key: 'RECAP_NON_ELEK', uraian: 'PERALATAN TOKO NON ELEKTRONIK', ppnRate: 11, isRecap: true, recapGroups: ['RAK TOKO (RAK DISPLAY)', 'RAK TOKO (WING RAK)', 'RAK TOKO (PERALATAN ACRYLIC)', 'RAK TOKO (PERALATAN POS)', 'FURNITURE TOKO', 'ASESORIS RAK', 'ASESORIS TOKO', 'GENERATOR'] };
@@ -3766,7 +4127,7 @@
       if (u.includes('SET ALARM')) return { key: 'RECAP_ALARM', uraian: 'SET ALARM TOKO', ppnRate: 11, isRecap: true, recapGroups: ['ALARM TOKO'] };
       if (u.includes('SARANA ELEKTRONIK')) return { key: 'RECAP_SARANA_ELEK', uraian: 'SARANA ELEKTRONIK TOKO', ppnRate: 11, isRecap: true, recapGroups: ['SARANA ELEKTRONIK TOKO'] };
       if (u.includes('RADIO TOKO')) return { key: 'RECAP_RADIO', uraian: 'PERALATAN RADIO TOKO', ppnRate: 11, isRecap: true, recapGroups: ['PERALATAN RADIO TOKO'] };
-      if (u.includes('SET BUAH') || u.includes('SET SOSIS') || u.includes('SARANA KHUSUS')) return { key: 'RECAP_SARANA_KHUSUS', uraian: u.includes('SET SOSIS') ? 'SET SOSIS, SUKI, SIOMAY, PADANG' : 'SET BUAH, TELUR, DONUT', ppnRate: 11, isRecap: true, recapGroups: ['PRODUK SARANA KHUSUS'] };
+      if (u.includes('SET BUAH') || u.includes('SET SOSIS') || u.includes('SET YUMMY') || u.includes('SARANA KHUSUS')) return { key: 'RECAP_SARANA_KHUSUS', uraian: u.includes('SET SOSIS') ? 'SET SOSIS, SUKI, SIOMAY, PADANG' : (u.includes('SET YUMMY') ? 'SET YUMMY COFFEE & FREZZY' : 'SET BUAH, TELUR, DONUT'), ppnRate: 11, isRecap: true, recapGroups: ['PRODUK SARANA KHUSUS'] };
       return null;
     }
 
@@ -4250,11 +4611,13 @@
       evalRows.forEach(r => {
         if (!r.selected) return;
         if (r.status === 'MISSING' || r.status === 'FSEE_ZERO_MISSING') {
+          const offWork = inferOfficialWorkCode(r.uraian);
           toPrepend.push({
             id: uid('m'),
             group: 'UTAMA / PEKERJAAN',
-            plu: '',
+            plu: r.kode || (offWork ? offWork.plu : ''),
             uraian: r.uraian,
+            qty: 1,
             pihak: r.pihak || 'IDM',
             ppnRate: r.ppnRate || 0,
             estimasi: r.status === 'FSEE_ZERO_MISSING' ? 0 : (Number(r.estimasi) || 0)
@@ -4380,9 +4743,9 @@
           colGrp = up.findIndex(c => c.includes('NO_GROUP') || c === 'GROUP' || c.includes('KATEGORI'));
           colPlu = up.findIndex(c => c === 'PLU' || c.includes('KODE_PLU') || c.includes('ITEM_CODE') || c.includes('PRDCD'));
           colDesc = up.findIndex(c => c.includes('DESKRIPSI') || c.includes('DESCRIPTION') || c.includes('URAIAN') || c.includes('ITEM_DESC'));
-          colAmt = up.findIndex(c => c === 'AMOUNT' || c.includes('AMOUNT') || c.includes('DPP'));
+          colAmt = up.findIndex(c => c === 'AMOUNT' || c.includes('AMOUNT') || (c.includes('DPP') && !c.includes('PPN')));
           if (colAmt < 0) colAmt = up.findIndex(c => c.includes('TOTAL'));
-          colPpn = up.findIndex(c => c === 'PPN' || c.includes('PPN'));
+          colPpn = up.findIndex(c => (c === 'PPN' || c.includes('PPN')) && !(c.includes('DPP') && c.includes('PPN')));
           break;
         }
       }
@@ -4520,11 +4883,12 @@
           const isSjn = invU.startsWith('SJ-SJN');
           const isToAsset = invU.startsWith('TO-ASSET') || descU.includes('TAKE OVER ASSET');
           const isTektok = invU.includes('-TEKTOK-');
+          const isPphOrPjk = invU.startsWith('PPHFINAL-') || invU.startsWith('PJK-') || invU.startsWith('01-RRAK') || /^\d{2}[A-Z]\d{3}\/\d+/.test(invU);
           const isClaimOrFranchise = invU.includes('CLAIM') || descU.includes('PEMBUATAN AKTA') || descU.includes('WARALABA');
-          const isEvent = descU.includes('EVENT NEW STORE');
+          const isEvent = descU.includes('EVENT NEW STORE') || descU.startsWith('BKU');
           const matchesMaster = mIdxQuick ? !!findMasterForOracleRow(d, mIdxQuick).master : false;
 
-          if (hasRab || isBtb || isBapj || isSjn || isToAsset || isTektok || isClaimOrFranchise || isEvent || matchesMaster) {
+          if (hasRab || isBtb || isBapj || isSjn || isToAsset || isTektok || isPphOrPjk || isClaimOrFranchise || isEvent || matchesMaster) {
             let finalRowPpn = allocIsValidPpn[i] ? r2(alloc[i]) : 0;
             let rowHasActualPpn = allocIsValidPpn[i];
             // For BTB / SJ-SJN / TO-ASSET / Waralaba without an explicit valid PPN line in raw DFF, default PPN = 11%
@@ -4535,8 +4899,8 @@
                 rowHasActualPpn = true;
               }
             }
-            // For BAPJ without a valid PPN line (e.g., non-PKP vendor like Renovasi Point Coffee), actual PPN is explicitly 0
-            if (!rowHasActualPpn && isBapj) {
+            // For BAPJ without a valid PPN line (e.g., non-PKP vendor like Renovasi Point Coffee) or cash BKU TEKTOK, actual PPN is explicitly 0
+            if (!rowHasActualPpn && (isBapj || (isTektok && descU.includes('BKU')))) {
               finalRowPpn = 0;
               rowHasActualPpn = true;
             }
@@ -4638,6 +5002,76 @@
       }
     }
 
+    function exportOracleDffUpdateCsv(mode) {
+      const m = computeModel();
+      const kode = (state.meta.kodeToko || 'TOKO').replace(/[^A-Z0-9_-]/gi, '');
+      const noRab = cleanCodeStr(state.meta.noRab);
+      if (mode === 'UPDATE' && !noRab) {
+        showToast('Isi No. RAB toko terlebih dahulu di Tab 1 sebelum membuat Template Update DFF.', 'warning');
+        return;
+      }
+
+      const masterById = new Map(state.masterItems.map(it => [it.id, it]));
+      const sep = (state.csvDelimiter === '|' || state.csvDelimiter === ',') ? state.csvDelimiter : ';';
+      const lines = ['INVOICE_NUM' + sep + 'NO_SJF' + sep + 'LINE_NUM' + sep + 'TOKO_FRC' + sep + 'NO_RAB' + sep + 'NO_GROUP' + sep + 'PLU'];
+      let rowCount = 0;
+
+      m.dffEvaluated.forEach(d => {
+        if (mode === 'UPDATE') {
+          if (!(d.selected && d.eligibleForMaster && d.masterId)) return;
+          const mItem = masterById.get(d.masterId);
+          const targetGrp = inferOracleNoGroup(mItem, d);
+          let targetPlu = '';
+          if (/^03000[1-4]$/.test(targetGrp)) {
+            targetPlu = ''; // Juklak Hal. 13: Group 030001-030004 tidak diisi PLU
+          } else if (targetGrp === '030006') {
+            const off = mItem ? inferOfficialWorkCode(mItem.uraian) : null;
+            targetPlu = cleanCodeStr(d.plu) || (mItem ? cleanCodeStr(mItem.plu) : '') || (off ? off.plu : '');
+          } else {
+            targetPlu = cleanCodeStr(d.plu) || (mItem ? cleanCodeStr(mItem.plu) : '');
+          }
+          const needsUpdate = !d.rabMatchesStore || !cleanCodeStr(d.noGroup) || (targetGrp === '030006' && !cleanCodeStr(d.plu) && targetPlu);
+          if (!needsUpdate) return;
+
+          lines.push([
+            cleanCodeStr(d.invoice),
+            cleanCodeStr(d.noSjf),
+            cleanCodeStr(d.lineNum || '1'),
+            cleanCodeStr(d.tokoFrc || kode),
+            noRab,
+            targetGrp,
+            targetPlu
+          ].join(sep));
+          rowCount++;
+        } else {
+          // Mode CLEAR: item tidak masuk Master LPD tapi memiliki NO_RAB / NO_GROUP terisi
+          if (d.selected && d.eligibleForMaster) return;
+          if (!cleanCodeStr(d.noRab) && !cleanCodeStr(d.noGroup)) return;
+          lines.push([
+            cleanCodeStr(d.invoice),
+            cleanCodeStr(d.noSjf),
+            cleanCodeStr(d.lineNum || '1'),
+            '',
+            '',
+            '',
+            cleanCodeStr(d.plu)
+          ].join(sep));
+          rowCount++;
+        }
+      });
+
+      if (rowCount === 0) {
+        showToast(mode === 'UPDATE'
+          ? 'Semua baris terpilih sudah memiliki NO_RAB, NO_GROUP, dan PLU yang lengkap.'
+          : 'Tidak ada baris tereliminasi yang memiliki NO_RAB / NO_GROUP untuk dikosongkan.', 'info');
+        return;
+      }
+
+      const fname = (mode === 'UPDATE' ? 'LPDAP_' : 'LPDAP_HAPUS_') + kode + '.csv';
+      triggerBlobDownload('\uFEFF' + lines.join('\r\n'), fname, 'text/csv;charset=utf-8');
+      showToast('Template ' + fname + ' (' + rowCount + ' baris, delimiter "' + sep + '") berhasil diunduh!');
+    }
+
     async function exportFilteredDffExcel() {
       const m = computeModel();
       const rows = getFilteredDffRows(m);
@@ -4712,24 +5146,43 @@
 
     function detectPdfLineKey(desc) {
       const up = norm(desc);
-      const mPlu = up.match(/\b(\d{7,11})\b/);
+      const upNoRab = up.replace(/\b\d{2}[A-Z]\d{3}\/\d+\/\d+\/\d+\b/g, ' ');
+      const mPlu = upNoRab.match(/\b(\d{6,11})\b/);
       if (mPlu) return mPlu[1];
-      if (up.includes('WARALABA') || up.includes('FRANCHISE')) return 'FRANCHISE FEE';
-      if (up.includes('PEKERJAAN LISTRIK')) return 'PEKERJAAN LISTRIK';
-      if (up.includes('PEKERJAAN SIGNAGE')) return 'PEKERJAAN SIGNAGE';
-      if (up.includes('PEKERJAAN SIPIL')) return 'PEKERJAAN SIPIL';
-      if (up.includes('PEMBUATAN AKTA') || up.includes('PERJANJIAN SEWA')) return 'PERJANJIAN SEWA';
+      const wc = extractWorkCategory(upNoRab);
+      if (wc) {
+        const off = inferOfficialWorkCode(upNoRab);
+        if (off && off.plu) return off.plu;
+        return wc;
+      }
       if ((up.includes('ONGKOS KIRIM') || up.includes('ONGKIR')) && up.includes('RAK')) return 'ONGKIR RAK';
       if ((up.includes('ONGKOS KIRIM') || up.includes('ONGKIR')) && up.includes('FURNITURE')) return 'ONGKIR FURNITURE';
-      // Try matching against existing master items by description
-      const matched = state.masterItems.find(it => isDescriptionMatch(it.uraian, desc));
+      const matched = state.masterItems.find(it => isDescriptionMatch(it.uraian, upNoRab));
       if (matched) return cleanCodeStr(matched.plu) || norm(matched.uraian);
-      return up.slice(0, 36);
+      return upNoRab.replace(/\s+/g, ' ').trim().slice(0, 36);
     }
 
     function parsePdfLpdText(text, fileName) {
       const safe = String(text || '');
-      const linesRaw = safe.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const linesRawPre = safe.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      // Merge wrapped Oracle LPD lines (e.g., PP- / 03G165/... / ITEM DESC followed by line with DPP PPN TOTAL)
+      const linesRaw = [];
+      for (let i = 0; i < linesRawPre.length; i++) {
+        let cur = linesRawPre[i];
+        const hasMoney = (cur.match(/-?\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?/g) || []).length >= 2;
+        if (!hasMoney && /^(?:-\s*)?(?:PP-|SJ-|WARALABA|20\d{2}-(?:BTB|BAPJ)|TO-ASSET|03[A-Z]\d{3}\/)/i.test(cur)) {
+          let guard = 0;
+          while (i + 1 < linesRawPre.length && guard < 4) {
+            const nxt = linesRawPre[i + 1];
+            if (/^(SUB\s*TOTAL|TOTAL\s*GROUP|GRAND\s*TOTAL|NO\s|KETERANGAN)/i.test(nxt)) break;
+            cur += ' ' + nxt;
+            i++;
+            guard++;
+            if ((cur.match(/-?\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?/g) || []).length >= 2) break;
+          }
+        }
+        linesRaw.push(cur);
+      }
 
       const mRab = safe.match(/(?:No\.?\s*RAB|RAB)\s*[:.]?\s*([A-Z0-9]{4,}\/[A-Z0-9\/\-]+)/i) || safe.match(/(\d{2}[A-Z]\d{3}\/\d+\/\d+\/\d+)/i);
       const mToko = safe.match(/(?:Nama\s*Toko|Toko)\s*[:.]?\s*([A-Z0-9\s\(\)\-]{3,40})/i);
@@ -4791,10 +5244,11 @@
 
           if (tot <= 0) return;
 
-          const docMatch = line.match(/(BBK\s*[0-9]+(?:\s*\([^)]+\))?|TO-ASSET-[A-Z0-9\-]+|BTB[\-0-9A-Z]+)/i);
+          const docMatch = line.match(/(BBK\s*[0-9]+(?:\s+[0-9]{1,2}-[A-Z]{3}-[0-9]{2,4})?(?:\s*\([^)]+\))?|TO-ASSET-[A-Z0-9\-]+|BTB[\-0-9A-Z]+)/i);
           const doc = docMatch ? docMatch[1].trim() : '-';
           const ketClean = line
-            .replace(/(BBK\s*[0-9]+(?:\s*\([^)]+\))?|TO-ASSET-[A-Z0-9\-]+|BTB[\-0-9A-Z]+)/gi, '')
+            .replace(/(BBK\s*[0-9]+(?:\s+[0-9]{1,2}-[A-Z]{3}-[0-9]{2,4})?(?:\s*\([^)]+\))?|TO-ASSET-[A-Z0-9\-]+|BTB[\-0-9A-Z]+)/gi, '')
+            .replace(/\b\d{1,2}-[A-Z]{3}-\d{2,4}\b/gi, '')
             .replace(/-?\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?/g, '')
             .replace(/^\d+\s+/, '')
             .replace(/\s+/g, ' ')
@@ -4908,9 +5362,9 @@
       }
 
       try {
-        showToast('Menyusun workbook 4 sheet ' + fileName + '...', 'info');
+        showToast('Menyusun workbook 5 sheet ' + fileName + '...', 'info');
         const wb = new ExcelJS.Workbook();
-        wb.creator = 'LPD Smart Rekon v4';
+        wb.creator = 'LPD Smart Rekon v6';
         wb.created = new Date();
 
         const borderThin = {
@@ -4922,7 +5376,7 @@
         const numFmtRp = m.roundPpn ? '#,##0' : '#,##0.00';
 
         // ---------------------------------------------------------------------
-        // SHEET 1: RAB vs Realisasi (Format Master LPD)
+        // SHEET 1: RAB vs Realisasi (Format Master LPD + QTY & SELISIH)
         // ---------------------------------------------------------------------
         const ws1 = wb.addWorksheet('RAB vs Realisasi', { views: [{ state: 'frozen', ySplit: 5 }] });
         ws1.columns = [
@@ -4930,20 +5384,22 @@
           { width: 12 }, // B: KODE TOKO
           { width: 18 }, // C: NAMA TOKO / PLU
           { width: 42 }, // D: URAIAN
-          { width: 17 }, // E: ESTIMASI
-          { width: 16 }, // F: DPP
-          { width: 15 }, // G: PPN
-          { width: 17 }, // H: TOTAL
-          { width: 30 }, // I: INVOICE
-          { width: 46 }  // J: KETERANGAN REG1
+          { width: 8 },  // E: QTY
+          { width: 17 }, // F: ESTIMASI
+          { width: 16 }, // G: DPP
+          { width: 15 }, // H: PPN
+          { width: 17 }, // I: TOTAL
+          { width: 17 }, // J: SELISIH
+          { width: 30 }, // K: INVOICE
+          { width: 46 }  // L: KETERANGAN REG1
         ];
 
         // Title block
-        ws1.mergeCells('A1:J1');
+        ws1.mergeCells('A1:L1');
         ws1.getCell('A1').value = 'LAPORAN PERTANGGUNGJAWABAN DANA (LPD) — ' + (state.meta.kodeToko || '-') + ' ' + (state.meta.namaToko || '');
         ws1.getCell('A1').font = { bold: true, size: 13, color: { argb: 'FF0F172A' } };
 
-        ws1.mergeCells('A2:J2');
+        ws1.mergeCells('A2:L2');
         ws1.getCell('A2').value = 'Cabang: ' + (state.meta.cabang || '-') + '   |   No. RAB: ' + (state.meta.noRab || '-');
         ws1.getCell('A2').font = { size: 10, color: { argb: 'FF475569' } };
 
@@ -4952,22 +5408,24 @@
         ws1.mergeCells('B4:B5'); ws1.getCell('B4').value = 'KODE TOKO';
         ws1.mergeCells('C4:C5'); ws1.getCell('C4').value = 'NAMA TOKO / PLU';
         ws1.mergeCells('D4:D5'); ws1.getCell('D4').value = 'URAIAN';
-        ws1.mergeCells('E4:E5'); ws1.getCell('E4').value = 'ESTIMASI';
-        ws1.mergeCells('F4:H4'); ws1.getCell('F4').value = 'REALISASI';
-        ws1.getCell('F5').value = 'DPP';
-        ws1.getCell('G5').value = 'PPN';
-        ws1.getCell('H5').value = 'TOTAL';
-        ws1.mergeCells('I4:I5'); ws1.getCell('I4').value = 'INVOICE';
-        ws1.mergeCells('J4:J5'); ws1.getCell('J4').value = 'KETERANGAN REG1';
+        ws1.mergeCells('E4:E5'); ws1.getCell('E4').value = 'QTY';
+        ws1.mergeCells('F4:F5'); ws1.getCell('F4').value = 'ESTIMASI';
+        ws1.mergeCells('G4:I4'); ws1.getCell('G4').value = 'REALISASI';
+        ws1.getCell('G5').value = 'DPP';
+        ws1.getCell('H5').value = 'PPN';
+        ws1.getCell('I5').value = 'TOTAL';
+        ws1.mergeCells('J4:J5'); ws1.getCell('J4').value = 'SELISIH';
+        ws1.mergeCells('K4:K5'); ws1.getCell('K4').value = 'INVOICE';
+        ws1.mergeCells('L4:L5'); ws1.getCell('L4').value = 'KETERANGAN REG1';
 
         [4, 5].forEach(rNum => {
           const row = ws1.getRow(rNum);
           row.height = 20;
-          for (let c = 1; c <= 10; c++) {
+          for (let c = 1; c <= 12; c++) {
             const cell = row.getCell(c);
             cell.font = { bold: true, size: 10, color: { argb: 'FFFFFFFF' } };
             cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
-            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: (c >= 6 && c <= 8) ? 'FF312E81' : 'FF0F172A' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: (c >= 7 && c <= 9) ? 'FF312E81' : 'FF0F172A' } };
             cell.border = borderThin;
           }
         });
@@ -4982,9 +5440,9 @@
           if (grp !== 'UTAMA / PEKERJAAN') {
             ws1.getCell(curRow, 2).value = 'NO';
             ws1.getCell(curRow, 3).value = 'PLU';
-            ws1.mergeCells(curRow, 4, curRow, 10);
+            ws1.mergeCells(curRow, 4, curRow, 12);
             ws1.getCell(curRow, 4).value = grp;
-            for (let c = 1; c <= 10; c++) {
+            for (let c = 1; c <= 12; c++) {
               const cell = ws1.getCell(curRow, c);
               cell.font = { bold: true, size: 10, color: { argb: 'FF1E1B4B' } };
               cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
@@ -5003,32 +5461,38 @@
             row.getCell(3).value = isTop ? (idxInGrp === 0 ? state.meta.namaToko : '') : String(r.plu || '');
             row.getCell(3).numFmt = '@';
             row.getCell(4).value = r.uraian;
-            row.getCell(5).value = Number(r.estimasi) || 0;
-            row.getCell(5).numFmt = '#,##0';
-
-            row.getCell(6).value = Number(r.realDpp) || 0;
+            row.getCell(5).value = Number(r.qty) || 1;
+            row.getCell(5).alignment = { horizontal: 'center' };
+            row.getCell(5).numFmt = '#,##0.##';
+            row.getCell(6).value = Number(r.estimasi) || 0;
             row.getCell(6).numFmt = '#,##0';
+
+            row.getCell(7).value = Number(r.realDpp) || 0;
+            row.getCell(7).numFmt = '#,##0';
 
             const rate = (Number(r.ppnRate) || 0) / 100;
             if (r.usedActualPpn) {
-              row.getCell(7).value = Number(r.realPpn) || 0;
+              row.getCell(8).value = Number(r.realPpn) || 0;
             } else {
-              row.getCell(7).value = rate > 0
-                ? { formula: m.roundPpn ? ('ROUND(F' + curRow + '*' + rate + ',0)') : ('ROUND(F' + curRow + '*' + rate + ',2)'), result: r.realPpn }
+              row.getCell(8).value = rate > 0
+                ? { formula: m.roundPpn ? ('ROUND(G' + curRow + '*' + rate + ',0)') : ('ROUND(G' + curRow + '*' + rate + ',2)'), result: r.realPpn }
                 : 0;
             }
-            row.getCell(7).numFmt = numFmtRp;
-
-            row.getCell(8).value = { formula: 'F' + curRow + '+G' + curRow, result: r.realTotal };
             row.getCell(8).numFmt = numFmtRp;
 
-            row.getCell(9).value = String(r.invoiceStr || '');
-            row.getCell(9).numFmt = '@';
+            row.getCell(9).value = { formula: 'G' + curRow + '+H' + curRow, result: r.realTotal };
+            row.getCell(9).numFmt = numFmtRp;
+
+            row.getCell(10).value = { formula: 'F' + curRow + '-I' + curRow, result: r.selisih };
+            row.getCell(10).numFmt = numFmtRp;
+
+            row.getCell(11).value = String(r.invoiceStr || '');
+            row.getCell(11).numFmt = '@';
 
             const ketVal = r.pihak === 'BY FSEE' ? 'BY FSEE' : (r.realTotal > 0 ? 'SUDAH REALISASI' : 'BELUM REALISASI');
-            row.getCell(10).value = ketVal;
+            row.getCell(12).value = ketVal;
 
-            for (let c = 1; c <= 10; c++) {
+            for (let c = 1; c <= 12; c++) {
               row.getCell(c).border = borderThin;
               if (r.realTotal === 0 && r.pihak !== 'BY FSEE') {
                 row.getCell(c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFBEB' } };
@@ -5044,34 +5508,36 @@
 
         // TOTAL REALISASI row + 1-Column Belum Realisasi (pemisah /)
         const totRealRow = curRow++;
-        ws1.mergeCells(totRealRow, 1, totRealRow, 4);
+        const totalSelisihRab = m.roundPpn ? Math.round(m.totalRab - m.totalReal) : Math.round((m.totalRab - m.totalReal) * 100) / 100;
+        ws1.mergeCells(totRealRow, 1, totRealRow, 5);
         ws1.getCell(totRealRow, 1).value = 'TOTAL REALISASI';
         ws1.getCell(totRealRow, 1).alignment = { horizontal: 'right' };
-        ws1.getCell(totRealRow, 5).value = { formula: 'SUM(E' + firstDataRow + ':E' + lastDataRow + ')', result: m.totalRab };
-        ws1.getCell(totRealRow, 6).value = { formula: 'SUM(F' + firstDataRow + ':F' + lastDataRow + ')', result: m.totalRealDpp };
-        ws1.getCell(totRealRow, 7).value = { formula: 'SUM(G' + firstDataRow + ':G' + lastDataRow + ')', result: m.totalRealPpn };
-        ws1.getCell(totRealRow, 8).value = { formula: 'SUM(H' + firstDataRow + ':H' + lastDataRow + ')', result: m.totalReal };
-        ws1.getCell(totRealRow, 9).value = 'BELUM REALISASI:';
-        ws1.getCell(totRealRow, 10).value = m.belumText;
-        ws1.getCell(totRealRow, 10).alignment = { wrapText: true };
+        ws1.getCell(totRealRow, 6).value = { formula: 'SUM(F' + firstDataRow + ':F' + lastDataRow + ')', result: m.totalRab };
+        ws1.getCell(totRealRow, 7).value = { formula: 'SUM(G' + firstDataRow + ':G' + lastDataRow + ')', result: m.totalRealDpp };
+        ws1.getCell(totRealRow, 8).value = { formula: 'SUM(H' + firstDataRow + ':H' + lastDataRow + ')', result: m.totalRealPpn };
+        ws1.getCell(totRealRow, 9).value = { formula: 'SUM(I' + firstDataRow + ':I' + lastDataRow + ')', result: m.totalReal };
+        ws1.getCell(totRealRow, 10).value = { formula: 'SUM(J' + firstDataRow + ':J' + lastDataRow + ')', result: totalSelisihRab };
+        ws1.getCell(totRealRow, 11).value = 'BELUM REALISASI:';
+        ws1.getCell(totRealRow, 12).value = m.belumText;
+        ws1.getCell(totRealRow, 12).alignment = { wrapText: true };
 
-        for (let c = 1; c <= 10; c++) {
+        for (let c = 1; c <= 12; c++) {
           const cell = ws1.getCell(totRealRow, c);
           cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
           cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
           cell.border = borderThin;
-          if (c >= 5 && c <= 8) cell.numFmt = c === 5 || c === 6 ? '#,##0' : numFmtRp;
+          if (c >= 6 && c <= 10) cell.numFmt = (c === 6 || c === 7) ? '#,##0' : numFmtRp;
         }
 
         // Summary Footer Rows
         const addFooterRow = (label, valOrFormula, bgArgb, textArgb, isBold) => {
           const rNum = curRow++;
-          ws1.mergeCells(rNum, 1, rNum, 4);
+          ws1.mergeCells(rNum, 1, rNum, 5);
           ws1.getCell(rNum, 1).value = label;
           ws1.getCell(rNum, 1).alignment = { horizontal: 'right' };
-          ws1.getCell(rNum, 5).value = valOrFormula;
-          ws1.getCell(rNum, 5).numFmt = numFmtRp;
-          for (let c = 1; c <= 10; c++) {
+          ws1.getCell(rNum, 6).value = valOrFormula;
+          ws1.getCell(rNum, 6).numFmt = numFmtRp;
+          for (let c = 1; c <= 12; c++) {
             const cell = ws1.getCell(rNum, c);
             cell.font = { bold: !!isBold, color: { argb: textArgb || 'FF0F172A' } };
             if (bgArgb) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: bgArgb } };
@@ -5080,12 +5546,12 @@
           return rNum;
         };
 
-        addFooterRow('TOTAL RAB', { formula: 'E' + totRealRow, result: m.totalRab }, 'FFF1F5F9', 'FF0F172A', true);
+        addFooterRow('TOTAL RAB', { formula: 'F' + totRealRow, result: m.totalRab }, 'FFF1F5F9', 'FF0F172A', true);
         addFooterRow('DANA CADANGAN', Number(state.meta.danaCadangan) || 0, null, 'FF334155', false);
         addFooterRow('TOTAL BY IDM', m.totalByIdm, null, 'FF334155', false);
         addFooterRow('TOTAL BY FSEE', m.totalByFsee, null, 'FF92400E', false);
         const invRow = addFooterRow('INVESTASI', m.totalInvestasi, 'FFEEF2FF', 'FF312E81', true);
-        addFooterRow('SISA LPD (INVESTASI - TOTAL REALISASI)', { formula: 'E' + invRow + '-H' + totRealRow, result: m.sisaLpd }, 'FFECFDF5', 'FF065F46', true);
+        addFooterRow('SISA LPD (INVESTASI - TOTAL REALISASI)', { formula: 'F' + invRow + '-I' + totRealRow, result: m.sisaLpd }, 'FFECFDF5', 'FF065F46', true);
 
         // ---------------------------------------------------------------------
         // SHEET 2: INVOICE <KODE> (Tarikan Oracle DFF)
@@ -5145,7 +5611,7 @@
           c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF312E81' } };
         });
         m.dffEvaluated.forEach(d => {
-          const st = d.selected && d.eligibleForMaster ? 'MASUK MASTER' : (d.isMultiRow ? 'POTENSI DOUBLE (OFF)' : 'TIDAK DIPILIH');
+          const st = !d.masterId ? 'DI LUAR RAB' : (d.selected && d.eligibleForMaster ? 'MASUK MASTER' : (d.isMultiRow ? 'POTENSI DOUBLE (OFF)' : 'TIDAK DIPILIH'));
           const r = ws3.addRow({
             selected: d.selected && d.eligibleForMaster ? 'YA' : 'TIDAK',
             invoice: String(d.invoice || ''),
