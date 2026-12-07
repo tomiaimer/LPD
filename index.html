@@ -1255,14 +1255,14 @@
       { plu: '', kw: 'PPH FINAL', targetPlu: '', targetKw: 'PPH FINAL', note: 'PPh Final Ps.23' },
       { plu: '', kw: 'PEKERJAAN SIGNAGE', targetPlu: '0211040090', targetKw: 'PEKERJAAN SIGNAGE', note: 'BAPJ Pekerjaan Signage' },
       { plu: '', kw: 'PEKERJAAN SIPIL', targetPlu: '0216030008', targetKw: 'PEKERJAAN SIPIL', note: 'BAPJ Pekerjaan Sipil' },
-      { plu: '', kw: 'URUGAN', targetPlu: '0216030009', targetKw: 'URUGAN', note: 'BAPJ Urugan & Pemadatan' },
+      { plu: '', kw: 'PEKERJAAN URUGAN', targetPlu: '0216030009', targetKw: 'URUGAN', note: 'BAPJ Urugan & Pemadatan' },
       { plu: '', kw: 'PEKERJAAN HALAMAN', targetPlu: '0216030010', targetKw: 'PEKERJAAN HALAMAN', note: 'BAPJ Pekerjaan Halaman' },
-      { plu: '', kw: 'ALUMUNIUM', targetPlu: '0216030011', targetKw: 'ALUMUNIUM', note: 'BAPJ Alumunium + Kaca' },
-      { plu: '', kw: 'FOLDING GATE', targetPlu: '0216030012', targetKw: 'FOLDING GATE', note: 'BAPJ Folding Gate' },
-      { plu: '', kw: 'TERALIS', targetPlu: '0216030014', targetKw: 'TRALIS', note: 'BAPJ Teralis / Tralis' },
-      { plu: '', kw: 'TRALIS', targetPlu: '0216030014', targetKw: 'TERALIS', note: 'BAPJ Tralis / Teralis' },
+      { plu: '', kw: 'PEKERJAAN ALUMUNIUM', targetPlu: '0216030011', targetKw: 'ALUMUNIUM', note: 'BAPJ Alumunium + Kaca' },
+      { plu: '', kw: 'PEKERJAAN FOLDING GATE', targetPlu: '0216030012', targetKw: 'FOLDING GATE', note: 'BAPJ Folding Gate' },
+      { plu: '', kw: 'PEKERJAAN TERALIS', targetPlu: '0216030014', targetKw: 'TRALIS', note: 'BAPJ Teralis / Tralis' },
+      { plu: '', kw: 'PEKERJAAN TRALIS', targetPlu: '0216030014', targetKw: 'TERALIS', note: 'BAPJ Tralis / Teralis' },
       { plu: '', kw: 'PEKERJAAN LISTRIK', targetPlu: '0216030015', targetKw: 'PEKERJAAN LISTRIK', note: 'BAPJ Pekerjaan Listrik' },
-      { plu: '', kw: 'INSTALASI UTK AC', targetPlu: '0216030016', targetKw: 'INSTALASI', note: 'BAPJ Instalasi AC' },
+      { plu: '', kw: 'PEKERJAAN INSTALASI UTK AC', targetPlu: '0216030016', targetKw: 'INSTALASI', note: 'BAPJ Instalasi AC' },
       { plu: '', kw: 'PEKERJAAN KANOPI', targetPlu: 'PJ00448', targetKw: 'KANOPI', note: 'BAPJ Pekerjaan Kanopi' },
       { plu: '', kw: 'PEKERJAAN INTERIOR DAN EKSTERIOR', targetPlu: 'PJ00089', targetKw: 'PEKERJAAN INTERIOR DAN EKSTERIOR', note: 'BAPJ Interior & Eksterior' },
       { plu: '', kw: 'INTERIOR POINT COFFEE', targetPlu: 'PJ00087', targetKw: 'RENOVASI POINT COFFEE', note: 'BAPJ Interior -> Renovasi Point Coffee' },
@@ -2089,6 +2089,9 @@
     function extractWorkCategory(text) {
       const u = norm(text).replace(/[^A-Z0-9\s+]/g, ' ').replace(/\s+/g, ' ').trim();
       if (!u) return null;
+      if (u.includes('TANGGA ALUM')) return null;
+      if (u.includes('DISPLAY SIGNAGE')) return null;
+      if (u.includes('LAMPU EMERGENCY') || u.includes('AKRILIK LISTRIK')) return null;
       if (u.includes('LISTRIK POINT COFFEE') || (u.includes('POINT COFFEE') && u.includes('LISTRIK'))) return 'LISTRIK_PC';
       if (u.includes('RENOVASI POINT COFFEE') || u.includes('INTERIOR POINT COFFEE')) return 'RENOVASI_PC';
       if (u.includes('LISTRIK YFC') || (u.includes('YUMMY') && u.includes('LISTRIK'))) return 'LISTRIK_YFC';
@@ -2109,7 +2112,7 @@
       if (u.includes('INSTALASI AC') || u.includes('INSTALASI UTK AC') || u.includes('PEKERJAAN AC')) return 'INSTALASI_AC';
       if (u.includes('AC SPLIT') && !u.includes('INSTALASI')) return 'AC_SPLIT';
       if (u.includes('INTERIOR') || u.includes('EKSTERIOR')) return 'INTERIOR_EKSTERIOR';
-      if (u.includes('SIPIL') || u.includes('KERAMIK') || u.includes('PLAFOND') || u.includes('PARTISI') || u.includes('PEKERJAAN CAT')) return 'SIPIL';
+      if (u.includes('SIPIL') || u.includes('KERAMIK') || u.includes('PLAFOND') || u.includes('PEKERJAAN PARTISI') || u.includes('PEKERJAAN CAT')) return 'SIPIL';
       if (u.includes('LISTRIK') || u.includes('ELEKTRIKAL') || u.includes('PANEL LISTRIK') || u.includes('LAMPU LED SET')) return 'LISTRIK';
       if (u.includes('FRANCHISE') || u.includes('WARALABA')) return 'FRANCHISE';
       if (u.includes('PROMOSI PEMBUKAAN') || u.includes('BIAYA PROMOSI') || u.includes('EVENT NEW STORE') || u.includes('HADIAH TUNAI')) return 'BIAYA_PROMOSI';
@@ -2185,9 +2188,9 @@
       if (mCat && dCat) {
         return mCat === dCat ? 0.96 : 0;
       }
-      // Prevent work/contract items from matching non-work items (or vice versa)
-      const mIsWork = !!mCat || norm(masterUraian).startsWith('PEKERJAAN');
-      const dIsWork = !!dCat || norm(dffDesc).startsWith('PEKERJAAN');
+      // Prevent strict contract work items from matching non-work items (or vice versa)
+      const mIsWork = STRICT_CONTRACT_WORK_CATS.has(mCat) || norm(masterUraian).startsWith('PEKERJAAN');
+      const dIsWork = STRICT_CONTRACT_WORK_CATS.has(dCat) || norm(dffDesc).startsWith('PEKERJAAN');
       if (mIsWork !== dIsWork) return 0;
 
       const a = normalizeForDescTokens(masterUraian);
@@ -2236,6 +2239,12 @@
       return computeDescriptionScore(masterUraian, dffDesc, dffGroup) >= 0.55;
     }
 
+    const STRICT_CONTRACT_WORK_CATS = new Set([
+      'LISTRIK_PC', 'RENOVASI_PC', 'LISTRIK_YFC', 'DAPUR_YFC', 'YUMMY_FC',
+      'SIGNAGE', 'URUGAN_PEMADATAN', 'HALAMAN', 'FOLDING_GATE', 'TRALIS',
+      'KANOPI', 'ALUMUNIUM', 'INSTALASI_AC', 'INTERIOR_EKSTERIOR', 'SIPIL', 'LISTRIK'
+    ]);
+
     function buildMasterIndex() {
       const byId = new Map();
       const byExactPlu = new Map();
@@ -2250,13 +2259,14 @@
         const normDesc = normalizeForDescTokens(it.uraian);
         const cleanUraian = norm(it.uraian).replace(/[^A-Z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
         const tokens = extractMeaningfulTokens(it.uraian);
+        const isNonWorkGroup = it.group && it.group !== 'UTAMA / PEKERJAAN' && it.group !== 'LAINNYA';
         const entry = {
           item: it,
           plu: plu,
           plu55: p55,
           normPlu: normPlu,
-          workCat: workCat,
-          isWork: !!workCat || norm(it.uraian).startsWith('PEKERJAAN'),
+          workCat: isNonWorkGroup ? null : workCat,
+          isWork: !isNonWorkGroup && (STRICT_CONTRACT_WORK_CATS.has(workCat) || norm(it.uraian).startsWith('PEKERJAAN')),
           normDesc: normDesc,
           cleanUraian: cleanUraian,
           tokens: tokens,
@@ -2462,7 +2472,7 @@
       const dTokens = extractMeaningfulTokens(oRow.deskripsi);
       const dInfo = {
         workCat: dWorkCat,
-        isWork: !isGoodsPluRow && (!!dWorkCat || oDesc.startsWith('PEKERJAAN')),
+        isWork: !isGoodsPluRow && (STRICT_CONTRACT_WORK_CATS.has(dWorkCat) || oDesc.startsWith('PEKERJAAN')),
         normDesc: normDesc,
         tokens: dTokens,
         tokenSet: new Set(dTokens),
@@ -3744,7 +3754,7 @@
       if (mpdResult && mpdResult.items.length > 0) return mpdResult;
 
       let headerIdx = -1;
-      let colKode = 1, colUraian = 2, colQty = 4, colDpp = 6, colPpn = 7, colTotal = 8;
+      let colKode = 1, colUraian = 2, colQty = -1, colDpp = 6, colPpn = 7, colTotal = 8;
 
       for (let i = 0; i < Math.min(normRows.length, 30); i++) {
         const upCells = normRows[i].map(c => norm(c));
@@ -3918,7 +3928,6 @@
             const offWork = inferOfficialWorkCode(sec.name);
             const firstCode = sec.items.length === 1 && sec.items[0].kode ? sec.items[0].kode : '';
             const finalWorkPlu = firstCode || (offWork ? offWork.plu : '');
-            const secPpnSum = sec.subPpn > 0 ? sec.subPpn : sec.items.reduce((s, it) => s + (it.ppn || 0), 0);
             generatedItems.push({
               id: uid('m'),
               group: 'UTAMA / PEKERJAAN',
@@ -3926,7 +3935,7 @@
               uraian: sec.name,
               qty: sec.items.length === 1 ? (sec.items[0].qty || 1) : 1,
               pihak: 'IDM',
-              ppnRate: secPpnSum > 0 ? 11 : 0,
+              ppnRate: 0,
               estimasi: secEst
             });
             pjCollapsed.push(sec.name);
@@ -4026,15 +4035,19 @@
             const rekapRows = XLSX.utils.sheet_to_json(wb.Sheets[rekapSheet], { header: 1, raw: false, defval: '' });
             const rekapRes = parseRabMatrix2Pass(rekapRows, file.name + ' [' + rekapSheet + ']', 'Excel Rekap');
             if (rekapRes && rekapRes.items && rekapRes.items.length) {
+              const allowedNonDetailKeys = new Set([
+                'FRANCHISE FEE', 'BIAYA PROMOSI PEMBUKAAN TOKO', 'BIAYA REKRUITMENT KARYAWAN',
+                'PPH FINAL PSL 23', 'PERJANJIAN SEWA', 'BIAYA SEWA',
+                'BIAYA JASA PIHAK KE 3', 'PBYR PAJAK REKLAME'
+              ]);
               const existingCats = new Set(res.items.map(it => {
                 const c = canonicalMemoCategory(it.uraian);
                 return c ? c.key : norm(it.uraian);
               }));
               const extraMain = rekapRes.items.filter(it => {
-                if (it.group !== 'UTAMA / PEKERJAAN') return false;
                 const c = canonicalMemoCategory(it.uraian);
-                const k = c ? c.key : norm(it.uraian);
-                return !existingCats.has(k);
+                if (!c || !allowedNonDetailKeys.has(c.key)) return false;
+                return !existingCats.has(c.key);
               });
               if (extraMain.length) {
                 res.items = extraMain.concat(res.items);
@@ -4885,7 +4898,7 @@
           const isTektok = invU.includes('-TEKTOK-');
           const isPphOrPjk = invU.startsWith('PPHFINAL-') || invU.startsWith('PJK-') || invU.startsWith('01-RRAK') || /^\d{2}[A-Z]\d{3}\/\d+/.test(invU);
           const isClaimOrFranchise = invU.includes('CLAIM') || descU.includes('PEMBUATAN AKTA') || descU.includes('WARALABA');
-          const isEvent = descU.includes('EVENT NEW STORE') || descU.startsWith('BKU');
+          const isEvent = descU.includes('EVENT NEW STORE');
           const matchesMaster = mIdxQuick ? !!findMasterForOracleRow(d, mIdxQuick).master : false;
 
           if (hasRab || isBtb || isBapj || isSjn || isToAsset || isTektok || isPphOrPjk || isClaimOrFranchise || isEvent || matchesMaster) {
