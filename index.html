@@ -117,7 +117,8 @@
           </button>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="exportBackupJson()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-slate-200 font-medium transition cursor-pointer">
+          <span id="db-storage-badge" class="hidden md:inline-flex items-center px-2 py-1 rounded-lg bg-white/5 border border-white/10 text-[10px] font-mono text-slate-300" title="Kapasitas & status penyimpanan IndexedDB">DB: Siap</span>
+          <button type="button" id="btn-backup-json" onclick="exportBackupJson()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-slate-200 font-medium transition cursor-pointer">
             <span>Backup JSON</span>
           </button>
           <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-slate-200 font-medium transition cursor-pointer">
@@ -577,12 +578,15 @@
               </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2.5">
-              <button type="button" onclick="switchStep(3)" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
-                <span>Buka Tab 3: DFF Sesuai Rekon &rarr;</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openPasteOracleModal()" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-sm transition cursor-pointer" title="Langsung Ctrl+A lalu Ctrl+C dari pop-up browser Oracle dan paste di sini tanpa perlu rapikan di Excel">
+                <span>Paste Teks Pop-Up Oracle</span>
               </button>
-              <button type="button" onclick="openAddOracleModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition cursor-pointer">
-                <span>+ Input Manual</span>
+              <button type="button" onclick="switchStep(3)" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                <span>Tab 3: DFF Rekon &rarr;</span>
+              </button>
+              <button type="button" onclick="openAddOracleModal()" class="inline-flex items-center gap-1 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition cursor-pointer">
+                <span>+ Manual</span>
               </button>
             </div>
           </div>
@@ -1058,13 +1062,38 @@
   </div>
 
   <!-- Modal: Konfirmasi (Demo / Reset) -->
-  <div id="modal-confirm" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4" onclick="if(event.target===this) closeModal('modal-confirm')">
+  <div id="modal-confirm" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/60 p-4" onclick="if(event.target===this) closeModal('modal-confirm')">
     <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4">
       <h3 id="confirm-title" class="text-base font-bold text-slate-900">Konfirmasi</h3>
       <p id="confirm-desc" class="text-xs text-slate-600 leading-relaxed">-</p>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" onclick="closeModal('modal-confirm')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Batal</button>
         <button type="button" id="confirm-ok-btn" onclick="executeConfirmAction()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Paste Teks Pop-Up Oracle DFF (Langsung dari Browser Oracle) -->
+  <div id="modal-paste-oracle" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/65 p-4" onclick="if(event.target===this) closeModal('modal-paste-oracle')">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full p-5 space-y-3.5">
+      <div class="flex items-start justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Paste Langsung Teks Pop-Up Oracle DFF</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Cukup <strong>Ctrl+A &rarr; Ctrl+C</strong> dari pop-up browser Oracle lalu <strong>Ctrl+V</strong> di bawah. Delimiter koma (<code>,</code>) otomatis dipisah rapi dan angka <code>0</code> di depan <strong>NO_RAB, NO_GROUP, PLU</strong> dijaga sebagai teks (<code>@</code>).</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-paste-oracle')" class="text-slate-400 hover:text-slate-700 font-bold text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <textarea id="paste-oracle-textarea" rows="11" oninput="updatePasteOraclePreview()" placeholder="Contoh isi pop-up Oracle:&#10;INVOICE_NUM,NO_SJF,LINE_NUM,TOKO_FRC,NO_RAB,NO_GROUP,PLU,DESKRIPSI,AMOUNT&#10;03G157/0217694/09/25,14159068,1,F1RF,03G157/0217694/09/25,030001,,WARALABA FRC F1RF,36000000" class="w-full px-3 py-2.5 text-xs font-mono rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none bg-slate-50"></textarea>
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span id="paste-oracle-info" class="text-[11px] font-semibold text-slate-500">Menunggu teks paste dari Oracle...</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="exportPastedOracleToCleanExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 text-emerald-900 font-bold transition cursor-pointer" title="Download hasil rapihan ke Excel (.xlsx) dengan NO_RAB, NO_GROUP, PLU terkunci format Teks (@)">
+            Download Excel Rapi (.xlsx)
+          </button>
+          <button type="button" onclick="processPastedOracleDff()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-sm transition cursor-pointer">
+            Proses Langsung ke Rekon
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -1078,16 +1107,23 @@
           <p class="text-xs text-slate-300 mt-0.5">Otomatis menarik data dari Master RAB Detail &amp; Realisasi setiap toko. Kolom manual dapat diedit langsung lewat tombol <strong>Edit</strong>.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <select id="report-branch-filter" onchange="renderAllStoresModal()" class="px-2.5 py-2 rounded-xl bg-slate-800 border border-white/20 text-xs font-bold text-emerald-300 outline-none">
+          <select id="report-branch-filter" onchange="renderAllStoresModal(false)" class="px-2.5 py-2 rounded-xl bg-slate-800 border border-white/20 text-xs font-bold text-emerald-300 outline-none">
             <option value="ALL">Semua Cabang</option>
             <option value="TGR">Cabang TGR</option>
             <option value="LBK">Cabang LBK</option>
             <option value="PRG">Cabang PRG</option>
           </select>
-          <select id="report-status-filter" onchange="renderAllStoresModal()" class="px-2.5 py-2 rounded-xl bg-slate-800 border border-white/20 text-xs font-bold text-white outline-none">
+          <select id="report-status-filter" onchange="renderAllStoresModal(false)" class="px-2.5 py-2 rounded-xl bg-slate-800 border border-white/20 text-xs font-bold text-white outline-none">
             <option value="ALL">Semua Status</option>
             <option value="OUTS">OUTS Saja</option>
             <option value="CLEAR">CLEAR Saja</option>
+          </select>
+          <select id="report-pic-filter" onchange="renderAllStoresModal(false)" class="px-2.5 py-2 rounded-xl bg-slate-800 border border-white/20 text-xs font-bold text-amber-300 outline-none">
+            <option value="ALL">Semua PIC</option>
+            <option value="PROJ">PIC: PROJ</option>
+            <option value="EDP">PIC: EDP</option>
+            <option value="GA">PIC: GA</option>
+            <option value="ACC">PIC: ACC</option>
           </select>
           <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition cursor-pointer" title="Import daftar toko dari file Rekap outs LPD.xlsx (toko yang sudah ada otomatis di-skip)">
             <span>Import Rekap Outs (.xlsx)</span>
@@ -1105,6 +1141,19 @@
 
       <div class="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
         <div id="all-stores-kpis" class="grid grid-cols-2 lg:grid-cols-5 gap-3 text-xs"></div>
+
+        <!-- Search Cepat + Hapus Massal CLEAR -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+          <div class="flex items-center gap-2 flex-1">
+            <input type="text" id="report-search-input" oninput="renderAllStoresModal(false)" placeholder="Cari cepat Kode Toko, Nama Toko, No. RAB, atau Keterangan..." class="w-full sm:max-w-md px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs outline-none focus:ring-2 focus:ring-indigo-500" />
+            <span id="report-filter-count" class="text-[11px] font-semibold text-slate-500 whitespace-nowrap"></span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="deleteClearStoresPrompt()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-bold transition cursor-pointer" title="Hapus seluruh toko berstatus CLEAR pada cabang terpilih agar daftar tetap ringkas">
+              Bersihkan Toko CLEAR
+            </button>
+          </div>
+        </div>
 
         <!-- Inline Quick Manual Editor Panel (Hidden until Edit clicked) -->
         <div id="report-manual-editor" class="hidden bg-indigo-50/80 border-2 border-indigo-300 rounded-2xl p-4 space-y-3">
@@ -1156,6 +1205,14 @@
               <label class="block text-[10px] font-bold text-slate-600 mb-1">Keterangan Manual (kosongkan = otomatis dari item Belum Realisasi)</label>
               <input type="text" id="rme-ketManual" placeholder="Kosongkan untuk otomatis item outs / FINAL" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" />
             </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">PIC Dept (Kosong = Auto)</label>
+              <input type="text" id="rme-picManual" placeholder="Auto: PROJ / EDP / GA / ACC" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-bold uppercase" />
+            </div>
+            <div class="col-span-2 sm:col-span-3 lg:col-span-4">
+              <label class="block text-[10px] font-bold text-slate-600 mb-1">Catatan Follow-Up (Manual)</label>
+              <input type="text" id="rme-catatanFollowUp" placeholder="Contoh: Sudah info Dept Proj 08/12, menunggu BAPJ termin 2..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" />
+            </div>
           </div>
           <div class="flex justify-end gap-2">
             <button type="button" onclick="closeReportManualEditor()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-600 cursor-pointer">Batal</button>
@@ -1171,20 +1228,22 @@
                 <th class="py-2.5 px-2 text-center w-14">Cab</th>
                 <th class="py-2.5 px-2 w-16">Kode</th>
                 <th class="py-2.5 px-2 min-w-[140px]">Nama Toko</th>
-                <th class="py-2.5 px-2 text-center w-24">Tgl Waralaba</th>
+                <th onclick="toggleReportSort('tglWaralaba')" class="py-2.5 px-2 text-center w-24 cursor-pointer hover:bg-slate-800 select-none" title="Klik untuk urutkan">Tgl Waralaba <span id="rsort-tglWaralaba"></span></th>
                 <th class="py-2.5 px-2 text-center w-16">NS/PPJ</th>
-                <th class="py-2.5 px-2 text-right">Nilai RAB</th>
+                <th onclick="toggleReportSort('totalRab')" class="py-2.5 px-2 text-right cursor-pointer hover:bg-slate-800 select-none" title="Klik untuk urutkan">Nilai RAB <span id="rsort-totalRab"></span></th>
                 <th class="py-2.5 px-2 text-right">Fsee &amp; Sewa</th>
                 <th class="py-2.5 px-2 text-right">Realisasi LPD</th>
                 <th class="py-2.5 px-2 text-right">Selisih (-/+)</th>
                 <th class="py-2.5 px-2 text-right">Investasi IDM</th>
-                <th class="py-2.5 px-2 text-right">Lebih/Kurang</th>
+                <th onclick="toggleReportSort('lebihKurang')" class="py-2.5 px-2 text-right cursor-pointer hover:bg-slate-800 select-none" title="Klik untuk urutkan">Lebih/Kurang <span id="rsort-lebihKurang"></span></th>
                 <th class="py-2.5 px-2 min-w-[200px]">Keterangan (Item Outs)</th>
                 <th class="py-2.5 px-2 text-center">Lunas BBK</th>
                 <th class="py-2.5 px-2">Memo MKT</th>
                 <th class="py-2.5 px-2">No. RAB</th>
                 <th class="py-2.5 px-2 text-center">Deadline (+90)</th>
-                <th class="py-2.5 px-2 text-center">Umur / Aging</th>
+                <th onclick="toggleReportSort('umur')" class="py-2.5 px-2 text-center cursor-pointer hover:bg-slate-800 select-none" title="Klik untuk urutkan berdasarkan Umur">Umur / Aging <span id="rsort-umur"></span></th>
+                <th class="py-2.5 px-2 text-center w-24">PIC Dept</th>
+                <th class="py-2.5 px-2 min-w-[150px]">Catatan Follow-Up</th>
                 <th class="py-2.5 px-2 text-center w-28">Aksi</th>
               </tr>
             </thead>
@@ -1518,6 +1577,8 @@
           tglAcc: '',
           reportStatus: 'OUTS',
           ketManual: '',
+          picManual: '',
+          catatanFollowUp: '',
           noRab: noRab,
           danaCadangan: 33000000,
           transferTermin2: 127308931,
@@ -1639,7 +1700,9 @@
           memoMkt: '',
           tglAcc: '',
           reportStatus: 'OUTS',
-          ketManual: ''
+          ketManual: '',
+          picManual: '',
+          catatanFollowUp: ''
         },
         rawRabDetailRows: [],
         masterItems: [],
@@ -1750,46 +1813,147 @@
       if (bf && bf.value !== activeBranchFilter) bf.value = activeBranchFilter;
       const sel = document.getElementById('project-switcher');
       if (!sel) return;
-      const list = projectStore.projects.filter(p =>
+      const branchAll = projectStore.projects.filter(p =>
         activeBranchFilter === 'ALL' || normalizeCabangCode(p.data && p.data.meta && p.data.meta.cabang) === activeBranchFilter
       );
-      if (!list.length) {
+      // Fokus dropdown atas ke toko OUTS aktif (tetap tampilkan toko aktif saat ini walau berstatus CLEAR)
+      const list = branchAll.filter(p => {
+        const st = (p.data && p.data.meta && p.data.meta.reportStatus) || 'OUTS';
+        return st !== 'CLEAR' || p.id === projectStore.activeId;
+      });
+      const shownList = list.length ? list : branchAll;
+      if (!shownList.length) {
         sel.innerHTML = '<option value="">(Belum ada toko di ' + esc(activeBranchFilter) + ')</option>';
       } else {
-        sel.innerHTML = list.map(p =>
-          '<option value="' + esc(p.id) + '"' + (p.id === projectStore.activeId ? ' selected' : '') + '>' + esc(getProjectLabel(p.data)) + '</option>'
-        ).join('');
+        sel.innerHTML = shownList.map(p => {
+          const isClr = (p.data && p.data.meta && p.data.meta.reportStatus) === 'CLEAR';
+          return '<option value="' + esc(p.id) + '"' + (p.id === projectStore.activeId ? ' selected' : '') + '>' + esc(getProjectLabel(p.data)) + (isClr ? ' [CLR]' : '') + '</option>';
+        }).join('');
       }
       const delBtn = document.getElementById('btn-delete-project');
       if (delBtn) delBtn.style.display = projectStore.projects.length > 1 ? '' : 'none';
       const cntBadge = document.getElementById('project-count-badge');
-      if (cntBadge) cntBadge.textContent = list.length + (activeBranchFilter !== 'ALL' ? '/' + projectStore.projects.length : '');
+      if (cntBadge) cntBadge.textContent = branchAll.length + (activeBranchFilter !== 'ALL' ? '/' + projectStore.projects.length : '');
       syncBranchWorkspaceVisibility();
+    }
+
+    const IDB_NAME = 'LPD_Automation_REG2_DB';
+    const IDB_STORE = 'kv';
+    const LAST_BACKUP_KEY = 'lpd_reg2_last_backup_ts';
+    let _idbInstance = null;
+
+    function openAppDb() {
+      if (_idbInstance) return Promise.resolve(_idbInstance);
+      if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+      return new Promise(resolve => {
+        try {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = e => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+          };
+          req.onsuccess = e => { _idbInstance = e.target.result; resolve(_idbInstance); };
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+    }
+
+    function idbGet(key) {
+      return openAppDb().then(db => {
+        if (!db) return null;
+        return new Promise(resolve => {
+          try {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const r = tx.objectStore(IDB_STORE).get(key);
+            r.onsuccess = () => resolve(r.result ?? null);
+            r.onerror = () => resolve(null);
+          } catch (e) { resolve(null); }
+        });
+      });
+    }
+
+    function idbPut(key, val) {
+      return openAppDb().then(db => {
+        if (!db) return false;
+        return new Promise(resolve => {
+          try {
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put(val, key);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch (e) { resolve(false); }
+        });
+      });
+    }
+
+    function updateStorageBadge(approxBytes) {
+      const el = document.getElementById('db-storage-badge');
+      const cnt = (projectStore && projectStore.projects) ? projectStore.projects.length : 0;
+      if (el) {
+        const mb = approxBytes ? (approxBytes / (1024 * 1024)).toFixed(2) + ' MB' : 'Siap';
+        const engine = typeof indexedDB !== 'undefined' ? 'IDB' : 'LS';
+        el.textContent = engine + ': ' + cnt + ' Toko • ' + mb;
+      }
+      const btn = document.getElementById('btn-backup-json');
+      if (btn && cnt > 1) {
+        const lastTs = Number(localStorage.getItem(LAST_BACKUP_KEY) || 0);
+        const daysAgo = lastTs ? Math.floor((Date.now() - lastTs) / 86400000) : 99;
+        if (daysAgo >= 7) {
+          btn.classList.add('border-amber-400/60', 'text-amber-200');
+          btn.title = 'Disarankan klik Backup JSON berkala (terakhir backup > 7 hari lalu)';
+        } else {
+          btn.classList.remove('border-amber-400/60', 'text-amber-200');
+          btn.title = 'Terakhir backup ' + daysAgo + ' hari lalu';
+        }
+      }
+    }
+
+    function applyLoadedProjectStore(parsed) {
+      if (parsed && Array.isArray(parsed.projects) && parsed.projects.length > 0) {
+        projectStore = parsed;
+        const active = projectStore.projects.find(p => p.id === projectStore.activeId) || projectStore.projects[0];
+        projectStore.activeId = active.id;
+        state = active.data;
+        renderProjectSwitcher();
+        updateStorageBadge(JSON.stringify(projectStore).length);
+        return true;
+      }
+      return false;
     }
 
     function loadState() {
       loadCustomMappings();
+      // Sync fallback load from localStorage immediately so first paint is instant
       try {
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(PREV_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.projects) && parsed.projects.length > 0) {
-            projectStore = parsed;
-            const active = projectStore.projects.find(p => p.id === projectStore.activeId) || projectStore.projects[0];
-            projectStore.activeId = active.id;
-            state = active.data;
-            renderProjectSwitcher();
-            return;
-          }
+        if (raw && applyLoadedProjectStore(JSON.parse(raw))) {
+          return;
         }
       } catch (e) {
-        console.warn('Reset ke demo karena localStorage rusak:', e);
+        console.warn('LocalStorage baca error:', e);
       }
       const demo = createDemoState();
       const pid = uid('prj');
       projectStore = { activeId: pid, projects: [{ id: pid, updatedAt: Date.now(), data: demo }] };
       state = demo;
-      saveState();
+      updateStorageBadge(0);
+    }
+
+    async function hydrateFromIndexedDb() {
+      try {
+        const idbStore = await idbGet(STORAGE_KEY);
+        if (idbStore && applyLoadedProjectStore(idbStore)) {
+          renderAll();
+          return;
+        }
+        // Auto-migrate existing localStorage data into IndexedDB
+        if (projectStore && projectStore.projects && projectStore.projects.length) {
+          await idbPut(STORAGE_KEY, projectStore);
+          updateStorageBadge(JSON.stringify(projectStore).length);
+        }
+      } catch (e) {
+        console.warn('IndexedDB hydrate warning:', e);
+      }
     }
 
     function saveStateNow() {
@@ -1803,10 +1967,20 @@
           projectStore.activeId = pid;
           projectStore.projects.push({ id: pid, updatedAt: Date.now(), data: state });
         }
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(projectStore));
+        _cachedReportRows = null;
+        // Primary storage: IndexedDB (kapasitas ratusan MB, anti QuotaExceededError)
+        idbPut(STORAGE_KEY, projectStore);
+        // Secondary lightweight mirror in localStorage hanya bila < 1.8 MB agar tidak pernah error quota
+        const serialized = JSON.stringify(projectStore);
+        updateStorageBadge(serialized.length);
+        if (serialized.length < 1800000) {
+          try { localStorage.setItem(STORAGE_KEY, serialized); } catch (_) {}
+        } else {
+          try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+        }
         renderProjectSwitcher();
       } catch (e) {
-        console.warn('Gagal simpan localStorage:', e);
+        console.warn('Gagal simpan state:', e);
       }
     }
 
@@ -1843,13 +2017,17 @@
     }
 
     function exportBackupJson() {
+      const activeIdx = projectStore.projects.findIndex(p => p.id === projectStore.activeId);
+      if (activeIdx >= 0) projectStore.projects[activeIdx].data = state;
       const payload = {
         app: 'LPD Automation REG2',
         exportedAt: new Date().toISOString(),
         projectStore: projectStore,
         customMappings: customMappings
       };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      try { localStorage.setItem(LAST_BACKUP_KEY, String(Date.now())); } catch (_) {}
+      updateStorageBadge(JSON.stringify(projectStore).length);
+      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -2209,6 +2387,12 @@
         title.textContent = 'Hapus Proyek Toko Ini?';
         desc.textContent = 'Proyek "' + getProjectLabel(state) + '" akan dihapus permanen dari daftar proyek browser ini.';
         btn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer';
+      } else if (action === 'deleteClearStores') {
+        const bVal = (document.getElementById('report-branch-filter') && document.getElementById('report-branch-filter').value) || 'ALL';
+        const cnt = projectStore.projects.filter(p => ((p.data && p.data.meta && p.data.meta.reportStatus) === 'CLEAR') && (bVal === 'ALL' || normalizeCabangCode(p.data && p.data.meta && p.data.meta.cabang) === bVal)).length;
+        title.textContent = 'Bersihkan ' + cnt + ' Toko CLEAR (' + bVal + ')?';
+        desc.textContent = 'Seluruh toko berstatus CLEAR pada cabang ' + bVal + ' akan dihapus dari penyimpanan agar daftar proyek tetap ringkas. Disarankan klik Backup JSON terlebih dahulu.';
+        btn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer';
       } else {
         title.textContent = 'Reset Proyek Toko Ini?';
         desc.textContent = 'Seluruh baris Master RAB, Tarikan Oracle DFF, Memo, dan PDF LPD pada proyek aktif akan dikosongkan. Proyek toko lain tetap aman.';
@@ -2229,6 +2413,8 @@
         projectStore.activeId = projectStore.projects[0].id;
         state = projectStore.projects[0].data;
         showToast('Proyek dihapus. Berpindah ke ' + getProjectLabel(state), 'info');
+      } else if (pendingConfirmAction === 'deleteClearStores') {
+        executeDeleteClearStores();
       }
       pendingConfirmAction = null;
       closeModal('modal-confirm');
@@ -2244,7 +2430,7 @@
 
     window.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') {
-        ['modal-add-master', 'modal-add-oracle', 'modal-paste-memo', 'modal-paste-pdf-lpd', 'modal-confirm', 'modal-custom-dict', 'modal-ocr-review', 'modal-map-master', 'modal-all-stores'].forEach(closeModal);
+        ['modal-add-master', 'modal-add-oracle', 'modal-paste-memo', 'modal-paste-pdf-lpd', 'modal-confirm', 'modal-custom-dict', 'modal-ocr-review', 'modal-map-master', 'modal-all-stores', 'modal-paste-oracle'].forEach(closeModal);
       }
     });
 
@@ -2697,7 +2883,7 @@
       }
 
       // 4. Fast Pre-Tokenized Best-Score Description & Work-Category Match + Bigram Fuzzy (>=80%)
-      if (oDesc.includes('PEKERJAAN TAMBAHAN') || oDesc.includes('ONGKOS KIRIM') || oDesc.includes('AUTODEBET') || oDesc.includes('MCM INHOUSE') || oDesc.includes('BEBAN PENGGANTI TENAGA')) {
+      if (oDesc.includes('PEKERJAAN TAMBAHAN') || oDesc.includes('ONGKOS KIRIM') || oDesc.includes('AUTODEBET') || oDesc.includes('MCM INHOUSE') || oDesc.includes('BEBAN PENGGANTI TENAGA') || oDesc.startsWith('MODAL AWAL') || oDesc.includes('SALAH SETOR') || oDesc.includes('HUTANG FSEE PROMOSI') || oDesc.includes("HUTANG KPD F'SEE") || oDesc.includes('HUTANG KPD FSEE') || oDesc.includes('HUTANG KPD FSOR') || oDesc.includes('JSP FEE TARTUN') || norm(oRow.invoice).startsWith('MODAL AWAL') || norm(oRow.invoice).startsWith('PRM/')) {
         return { master: null, pluMatch: false, pluNormalized: false, descMatch: false, descScore: 0, matchVia: 'NONE' };
       }
       const isGoodsPluRow = /^\d{6,}$/.test(oPlu) && (norm(oRow.invoice).startsWith('SJ-SJN') || /-BTB-/i.test(oRow.invoice || ''));
@@ -4340,6 +4526,10 @@
 
         for (let fi = 0; fi < files.length; fi++) {
           const file = files[fi];
+          if (files.length > 1) {
+            showToast('Memproses file ' + (fi + 1) + '/' + files.length + ': ' + file.name + '...', 'info');
+            await new Promise(r => setTimeout(r, 0));
+          }
           const buf = await file.arrayBuffer();
           const wb = XLSX.read(new Uint8Array(buf), { type: 'array', raw: false });
           if (!wb.SheetNames || !wb.SheetNames.length) continue;
@@ -5178,51 +5368,45 @@
 
     function parseDelimitedText(text, delim) {
       const d = delim === '\\t' ? '\t' : (delim || ',');
-      const rows = [];
-      let row = [];
-      let cell = '';
-      let inQuotes = false;
       const str = String(text || '').replace(/^\uFEFF/, '');
+      const lines = str.split(/\r?\n|\r/);
+      const rows = [];
 
-      for (let i = 0; i < str.length; i++) {
-        const ch = str[i];
-        const next = str[i + 1];
-        if (inQuotes) {
-          if (ch === '"' && next === '"') {
-            cell += '"';
-            i++;
-          } else if (ch === '"') {
-            inQuotes = false;
+      // Line-oriented RFC-safe parser: tahan tanda kutip inci (misal: 24", 1/2", 3/4") di tengah teks Oracle agar tidak menelan baris di bawahnya!
+      for (let li = 0; li < lines.length; li++) {
+        const line = lines[li];
+        if (!line || !line.trim()) continue;
+        const row = [];
+        let cell = '';
+        let inQuotes = false;
+
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          const next = line[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              cell += '"';
+              i++;
+            } else if (ch === '"' && (next === d || next === undefined)) {
+              inQuotes = false;
+            } else {
+              cell += ch;
+            }
           } else {
-            cell += ch;
-          }
-        } else {
-          if (ch === '"') {
-            inQuotes = true;
-          } else if (ch === d) {
-            row.push(cell.trim());
-            cell = '';
-          } else if (ch === '\r' && next === '\n') {
-            row.push(cell.trim());
-            rows.push(row);
-            row = [];
-            cell = '';
-            i++;
-          } else if (ch === '\n' || ch === '\r') {
-            row.push(cell.trim());
-            rows.push(row);
-            row = [];
-            cell = '';
-          } else {
-            cell += ch;
+            if (ch === '"' && cell.length === 0) {
+              inQuotes = true;
+            } else if (ch === d) {
+              row.push(cell.trim());
+              cell = '';
+            } else {
+              cell += ch;
+            }
           }
         }
-      }
-      if (cell.length > 0 || row.length > 0) {
         row.push(cell.trim());
-        rows.push(row);
+        if (row.some(c => c !== '')) rows.push(row);
       }
-      return rows.filter(r => r.some(c => c !== ''));
+      return rows;
     }
 
     function parseOracleDffMatrix(rows) {
@@ -5254,14 +5438,24 @@
       }
 
       const startIdx = headerIdx >= 0 ? headerIdx + 1 : 0;
+      const headerLen = headerIdx >= 0 ? rows[headerIdx].length : 0;
       if (colInv < 0) colInv = 0;
       if (colDesc < 0) colDesc = Math.min(4, (rows[startIdx] || []).length - 1);
       if (colAmt < 0) colAmt = Math.max(0, (rows[startIdx] || []).length - 1);
 
       const parsed = [];
       for (let i = startIdx; i < rows.length; i++) {
-        const r = rows[i];
+        let r = rows[i];
         if (!r || !r.length) continue;
+        // Jika DESKRIPSI di teks Oracle mengandung koma tanpa tanda kutip, gabungkan kembali kolom berlebih ke DESKRIPSI agar kolom AMOUNT di ujung tetap sejajar
+        if (headerLen >= 5 && r.length > headerLen && colDesc >= 0 && colAmt > colDesc) {
+          const extra = r.length - headerLen;
+          r = [
+            ...r.slice(0, colDesc),
+            r.slice(colDesc, colDesc + extra + 1).join(', '),
+            ...r.slice(colDesc + extra + 1)
+          ];
+        }
         const invoice = cleanCodeStr(r[colInv]);
         const deskripsi = String(colDesc >= 0 ? (r[colDesc] ?? '') : '').trim();
         const plu = colPlu >= 0 ? cleanCodeStr(r[colPlu]) : '';
@@ -5377,7 +5571,17 @@
         const hasPositiveDpp = finalDpp.some(x => x.amount > 0);
         finalDpp.forEach((d, i) => {
           const invU = norm(d.invoice), descU = norm(d.deskripsi);
-          const isDailyOps = invU.startsWith('MCM_ATS') || invU.startsWith('MCM ') || /^TKA\d*-/.test(invU) || invU.startsWith('AUTODEBET') || invU.startsWith('SPRVUM') || invU.startsWith('STD -') || invU.startsWith('STD-') || /^STD\s+/.test(invU) || /-POS-/.test(invU) || /^[A-Z0-9]{4}-\d{4}-\d{6}/.test(invU) || descU.includes('HUTANG KPD FSOR') || descU.includes('MCM INHOUSE');
+          const isDailyOps = invU.startsWith('MCM_ATS') || invU.startsWith('MCM ') || /^TKA\d*-/.test(invU)
+            || invU.startsWith('AUTODEBET') || invU.startsWith('SPRVUM')
+            || invU.startsWith('STD -') || invU.startsWith('STD-') || /^STD\s+/.test(invU)
+            || invU.startsWith('MODAL AWAL') || descU.startsWith('MODAL AWAL')
+            || invU.startsWith('SALAH SETOR') || descU.startsWith('SALAH SETOR') || descU.startsWith('SETOR SALES')
+            || invU.startsWith('PRM/') || descU.includes('HUTANG FSEE PROMOSI')
+            || invU.startsWith('INSENTIF') || invU.startsWith('NKLFSOR')
+            || invU.includes('-CDC-') || invU.includes('-CML-') || invU.includes('/VBS/FEE')
+            || /-POS-/.test(invU) || /^[A-Z0-9]{4}-\d{4}-\d{6}/.test(invU)
+            || descU.includes('HUTANG KPD FSOR') || descU.includes("HUTANG KPD F'SEE") || descU.includes('HUTANG KPD FSEE')
+            || descU.includes('MCM INHOUSE');
           const isPphWithholding = d.amount < 0 && !d.noRab && (/^SP\s*:/i.test(d.deskripsi) || descU.includes('PPH') || (hasPositiveDpp && !d.noGroup && !d.plu));
           if (isDailyOps || isPphWithholding) return;
 
@@ -5388,7 +5592,7 @@
           const isToAsset = invU.startsWith('TO-ASSET') || descU.includes('TAKE OVER ASSET');
           const isTektok = invU.includes('-TEKTOK-');
           const isBtkOrPph = invU.includes('-BTK-') || invU.startsWith('BTK') || invU.startsWith('PPHFINAL') || invU.startsWith('PJK-');
-          const isClaimOrFranchise = invU.includes('CLAIM') || descU.includes('PEMBUATAN AKTA') || descU.includes('WARALABA') || descU.includes('SURAT KONTRAK') || descU.includes('JASA REKRUIT');
+          const isClaimOrFranchise = invU.includes('CLAIM') || descU.includes('PEMBUATAN AKTA') || descU.includes('WARALABA') || descU.includes('FRANCHISE FEE') || descU.includes('SURAT KONTRAK') || descU.includes('JASA REKRUIT');
           const isEvent = descU.includes('EVENT NEW STORE');
           const matchesMaster = mIdxQuick ? !!findMasterForOracleRow(d, mIdxQuick).master : false;
 
@@ -5396,7 +5600,7 @@
             let finalRowPpn = allocIsValidPpn[i] ? r2(alloc[i]) : 0;
             let rowHasActualPpn = allocIsValidPpn[i];
             // For BTB / SJ-SJN / TO-ASSET / Waralaba without an explicit valid PPN line in raw DFF, default PPN = 11%
-            if (!rowHasActualPpn && d.amount > 0 && (isBtb || isSjn || isToAsset || descU.includes('WARALABA') || descU.includes('FRANCHISE'))) {
+            if (!rowHasActualPpn && d.amount > 0 && (isBtb || isSjn || isToAsset || descU.includes('WARALABA') || descU.includes('FRANCHISE FEE'))) {
               const isOngkirFurn = (descU.includes('ONGKOS KIRIM') || descU.includes('ONGKIR')) && descU.includes('FURNITURE');
               if (!isOngkirFurn) {
                 finalRowPpn = r2(d.amount * 0.11);
@@ -5453,6 +5657,138 @@
       saveState();
       renderAll();
       showToast('Berhasil import ' + rows.length + ' baris DFF (' + label + '). ' + autoSelected + ' item otomatis terpilih (Anti-Double aktif).');
+    }
+
+    function openPasteOracleModal() {
+      const ta = document.getElementById('paste-oracle-textarea');
+      if (ta) ta.value = '';
+      const info = document.getElementById('paste-oracle-info');
+      if (info) info.textContent = 'Menunggu teks paste dari Oracle...';
+      document.getElementById('modal-paste-oracle').classList.remove('hidden');
+      if (ta) setTimeout(() => ta.focus(), 50);
+    }
+
+    function updatePasteOraclePreview() {
+      const ta = document.getElementById('paste-oracle-textarea');
+      const info = document.getElementById('paste-oracle-info');
+      if (!ta || !info) return;
+      const txt = ta.value.trim();
+      if (!txt) {
+        info.textContent = 'Menunggu teks paste dari Oracle...';
+        return;
+      }
+      const delim = state.csvDelimiter === 'AUTO' ? detectDelimiter(txt) : state.csvDelimiter;
+      const delimLabel = delim === '\t' ? 'Tab' : (delim === ';' ? 'Titik Koma (;)' : (delim === '|' ? 'Pipe (|)' : 'Koma (,)'));
+      const lineCount = txt.split(/\r?\n/).filter(l => l.trim()).length;
+      info.textContent = 'Terdeteksi ' + lineCount + ' baris • Delimiter: ' + delimLabel + ' • Leading zero aman (@)';
+    }
+
+    function processPastedOracleDff() {
+      const ta = document.getElementById('paste-oracle-textarea');
+      const txt = ta ? ta.value.trim() : '';
+      if (!txt) {
+        showToast('Tempelkan dulu teks dari pop-up browser Oracle.', 'warning');
+        return;
+      }
+      lastRawCsvText = txt;
+      lastRawCsvName = 'Paste Pop-Up Oracle';
+      const delim = state.csvDelimiter === 'AUTO' ? detectDelimiter(txt) : state.csvDelimiter;
+      const delimName = delim === '\t' ? 'Tab' : (delim === ';' ? 'Titik Koma (;)' : (delim === '|' ? 'Pipe (|)' : 'Koma (,)'));
+      const infoEl = document.getElementById('csv-detected-info');
+      if (infoEl) infoEl.textContent = 'Delimiter aktif: ' + delimName + ' (dari Paste Pop-Up Oracle)';
+      const rows = parseDelimitedText(txt, delim);
+      const parsed = parseOracleDffMatrix(rows);
+      if (!parsed || !parsed.length) {
+        showToast('Tidak ada baris data Oracle DFF yang terbaca. Pastikan delimiter sesuai.', 'warning');
+        return;
+      }
+      closeModal('modal-paste-oracle');
+      applyImportedOracleRows(parsed, 'Paste Pop-Up Oracle');
+    }
+
+    async function exportPastedOracleToCleanExcel() {
+      const ta = document.getElementById('paste-oracle-textarea');
+      const txt = ta ? ta.value.trim() : '';
+      if (!txt) {
+        showToast('Tempelkan dulu teks dari pop-up browser Oracle.', 'warning');
+        return;
+      }
+      try {
+        showToast('Merapikan teks Oracle ke Excel (.xlsx Format Teks @)...', 'info');
+        if (typeof ExcelJS === 'undefined') await ensureExcelJS();
+        const delim = state.csvDelimiter === 'AUTO' ? detectDelimiter(txt) : state.csvDelimiter;
+        const rows = parseDelimitedText(txt, delim).filter(r => r.some(c => String(c ?? '').trim() !== ''));
+        if (!rows.length) {
+          showToast('Teks kosong atau tidak valid.', 'warning');
+          return;
+        }
+        const wb = new ExcelJS.Workbook();
+        wb.creator = 'LPD Automation REG2';
+        const kode = (state.meta && state.meta.kodeToko ? state.meta.kodeToko : 'ORACLE').replace(/[^A-Z0-9_-]/gi, '');
+        const ws = wb.addWorksheet('INVOICE ' + kode, { views: [{ state: 'frozen', ySplit: 1 }] });
+
+        // Deteksi indeks kolom teks (NO_RAB, NO_GROUP, PLU, INVOICE_NUM, NO_SJF, LINE_NUM, TOKO_FRC) & AMOUNT
+        const hdr = rows[0].map(c => norm(c));
+        const hasHdr = hdr.some(h => h.includes('INVOICE') || h.includes('NO_RAB') || h.includes('PLU') || h.includes('AMOUNT'));
+        const amtColIdx = hasHdr ? hdr.findIndex(h => h.includes('AMOUNT') || h.includes('NILAI') || h.includes('DPP')) : (rows[0].length - 1);
+        const textColSet = new Set([0, 1, 2, 3, 4, 5, 6]);
+        if (hasHdr) {
+          hdr.forEach((h, idx) => {
+            if (h.includes('INVOICE') || h.includes('SJF') || h.includes('LINE') || h.includes('TOKO') || h.includes('RAB') || h.includes('GROUP') || h.includes('PLU')) {
+              textColSet.add(idx);
+            }
+          });
+        }
+
+        const descColIdx = hasHdr ? hdr.findIndex(h => h.includes('DESKRIPSI') || h.includes('DESCRIPTION') || h.includes('URAIAN')) : -1;
+        rows.forEach((rawRow, rIdx) => {
+          const isHeaderRow = hasHdr && rIdx === 0;
+          let r = rawRow;
+          if (!isHeaderRow && hasHdr && hdr.length >= 5 && r.length > hdr.length && descColIdx >= 0 && amtColIdx > descColIdx) {
+            const extra = r.length - hdr.length;
+            r = [
+              ...r.slice(0, descColIdx),
+              r.slice(descColIdx, descColIdx + extra + 1).join(', '),
+              ...r.slice(descColIdx + extra + 1)
+            ];
+          }
+          const vals = r.map((rawVal, cIdx) => {
+            const s = cleanCodeStr(rawVal);
+            if (isHeaderRow) return s;
+            if (cIdx === amtColIdx && s !== '' && /^-?[\d.,\s]+$/.test(s)) {
+              const n = parseIdNumber(s);
+              if (Number.isFinite(n)) return n;
+            }
+            return s;
+          });
+          const exRow = ws.addRow(vals);
+          exRow.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+            const cIdx = colNumber - 1;
+            if (isHeaderRow) {
+              cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+              cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+              cell.alignment = { vertical: 'middle', horizontal: 'center' };
+            } else if (cIdx === amtColIdx && typeof cell.value === 'number') {
+              cell.numFmt = '#,##0.00';
+            } else if (textColSet.has(cIdx)) {
+              cell.numFmt = '@';
+            }
+          });
+        });
+
+        ws.columns = [
+          { width: 28 }, { width: 14 }, { width: 10 }, { width: 10 },
+          { width: 24 }, { width: 12 }, { width: 15 }, { width: 46 }, { width: 18 }
+        ];
+
+        const fname = 'DFF_Oracle_Rapi_' + kode + '_' + new Date().toISOString().slice(0, 10) + '.xlsx';
+        const buf = await wb.xlsx.writeBuffer();
+        triggerBlobDownload(buf, fname, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        showToast('Berhasil download ' + fname + ' (' + rows.length + ' baris — NO_RAB, NO_GROUP, PLU aman format Teks @)!', 'success');
+      } catch (err) {
+        console.error('Export Clean Oracle DFF Error:', err);
+        showToast('Gagal membuat Excel rapi: ' + (err && err.message ? err.message : String(err)), 'error');
+      }
     }
 
     function onDelimiterChange(val) {
@@ -5696,7 +6032,7 @@
       const up = norm(desc);
       const mPlu = up.match(/\b(\d{7,11})\b/);
       if (mPlu) return mPlu[1];
-      if (up.includes('WARALABA') || up.includes('FRANCHISE')) return 'FRANCHISE FEE';
+      if ((up.includes('WARALABA') || up.includes('FRANCHISE FEE')) && !up.includes('MODAL AWAL')) return 'FRANCHISE FEE';
       if (up.includes('PEKERJAAN LISTRIK')) return 'PEKERJAAN LISTRIK';
       if (up.includes('PEKERJAAN SIGNAGE')) return 'PEKERJAAN SIGNAGE';
       if (up.includes('PEKERJAAN SIPIL')) return 'PEKERJAAN SIPIL';
@@ -6351,6 +6687,54 @@
       return d.toISOString().slice(0, 10);
     }
 
+    function inferPicDept(belumItems, ketText, hasMaster, reportStatus) {
+      if (reportStatus === 'CLEAR') return 'ACC';
+      const ketUp = norm(ketText);
+      if (ketUp === 'FINAL' || ketUp.startsWith('FINAL/') || ketUp.startsWith('FINAL ')) return 'ACC';
+
+      let parts = [];
+      if (hasMaster && Array.isArray(belumItems)) {
+        if (belumItems.length === 0) return 'ACC';
+        parts = belumItems.map(it => norm(it.uraian || it));
+      } else {
+        if (!ketUp || ketUp === '-' || ketUp === 'PROSES LPD') return 'GA';
+        parts = ketUp.split('/').map(s => s.trim()).filter(Boolean);
+        if (!parts.length) return 'ACC';
+      }
+
+      const depts = new Set();
+      const reProj = /\bPEKERJAAN\b|\bSIPIL\b|\bLISTRIK\b|\bSIGNAGE\b|\bFOLDING\s*GATE\b|\bTRALIS\b|\bTERALIS\b|\bKANOPI\b|\bCANOPY\b|\bALUMUNIUM\b|\bALUMINIUM\b|\bINSTALASI\s*(?:UTK\s*)?AC\b|\bINST\.?\s*UNTUK\s*AC\b|\bINTERIOR\b|\bEKSTERIOR\b|\bPOINT\s*COFF?EE\b|\bTAMBAH\s*DAYA\b|\bPASANG\s*LISTRIK\b|\bURUGAN\b|\bHALAMAN\b|\bDECKER\b|\bYUMMY\b|\bYFC\b/;
+      // Khusus EDP: hanya item yang mengandung kata RADIO atau SWITCH (BOX WIRING & FIX WIRELESS masuk GA)
+      const reEdp = /\bRADIO\b|\bSWITCH\b/;
+
+      parts.forEach(p => {
+        if (!p || p === 'FINAL' || p === 'PROSES LPD') return;
+        if (reProj.test(p)) {
+          depts.add('PROJ');
+        } else if (reEdp.test(p)) {
+          depts.add('EDP');
+        } else {
+          depts.add('GA');
+        }
+      });
+
+      if (!depts.size) return 'ACC';
+      const order = ['PROJ', 'EDP', 'GA'];
+      return order.filter(d => depts.has(d)).join(' / ');
+    }
+
+    function renderPicBadgesHtml(picStr) {
+      const parts = String(picStr || 'ACC').split('/').map(s => s.trim()).filter(Boolean);
+      return parts.map(p => {
+        const u = p.toUpperCase();
+        const cls = u === 'PROJ' ? 'bg-indigo-100 text-indigo-800 border-indigo-200'
+          : (u === 'EDP' ? 'bg-sky-100 text-sky-800 border-sky-200'
+            : (u === 'ACC' ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+              : 'bg-amber-100 text-amber-900 border-amber-200'));
+        return '<span class="inline-block px-1.5 py-0.5 rounded border text-[9px] font-extrabold mr-0.5 ' + cls + '">' + esc(u) + '</span>';
+      }).join('');
+    }
+
     function computeAllProjectsSummary() {
       const activeIdx = projectStore.projects.findIndex(p => p.id === projectStore.activeId);
       if (activeIdx >= 0) projectStore.projects[activeIdx].data = state;
@@ -6390,6 +6774,9 @@
 
           const selisihRab = effRab - effFsee - effReal;
           const lebihKurang = m.totalInvestasi - effReal;
+          const autoPic = inferPicDept(m.belumItems, ketFinal, hasMaster, meta.reportStatus || 'OUTS');
+          const picDept = (meta.picManual && String(meta.picManual).trim()) ? String(meta.picManual).trim().toUpperCase() : autoPic;
+          const catatanFollowUp = String(meta.catatanFollowUp || '').trim();
 
           rows.push({
             id: proj.id,
@@ -6419,6 +6806,9 @@
             aging12: aging12,
             agingGt2: agingGt2,
             reportStatus: meta.reportStatus || 'OUTS',
+            picDept: picDept,
+            picManual: meta.picManual || '',
+            catatanFollowUp: catatanFollowUp,
             belumCount: m.belumItems.length
           });
         });
@@ -6428,26 +6818,115 @@
       return rows;
     }
 
+    let _cachedReportRows = null;
+    let _reportSortKey = '';
+    let _reportSortDir = -1;
+
+    function toggleReportSort(key) {
+      if (_reportSortKey === key) {
+        _reportSortDir = _reportSortDir === -1 ? 1 : -1;
+      } else {
+        _reportSortKey = key;
+        _reportSortDir = -1;
+      }
+      renderAllStoresModal(false);
+    }
+
+    function deleteClearStoresPrompt() {
+      const branchVal = (document.getElementById('report-branch-filter') && document.getElementById('report-branch-filter').value) || 'ALL';
+      const clearTargets = projectStore.projects.filter(p => {
+        const st = (p.data && p.data.meta && p.data.meta.reportStatus) || 'OUTS';
+        const cab = normalizeCabangCode(p.data && p.data.meta && p.data.meta.cabang);
+        return st === 'CLEAR' && (branchVal === 'ALL' || cab === branchVal);
+      });
+      if (!clearTargets.length) {
+        showToast('Tidak ada toko berstatus CLEAR pada cabang ' + branchVal + '.', 'info');
+        return;
+      }
+      if (projectStore.projects.length - clearTargets.length < 1) {
+        showToast('Minimal harus tersisa 1 proyek toko aktif.', 'warning');
+        return;
+      }
+      openConfirmModal('deleteClearStores');
+    }
+
+    function executeDeleteClearStores() {
+      const branchVal = (document.getElementById('report-branch-filter') && document.getElementById('report-branch-filter').value) || 'ALL';
+      const clearTargets = projectStore.projects.filter(p => {
+        const st = (p.data && p.data.meta && p.data.meta.reportStatus) || 'OUTS';
+        const cab = normalizeCabangCode(p.data && p.data.meta && p.data.meta.cabang);
+        return st === 'CLEAR' && (branchVal === 'ALL' || cab === branchVal);
+      });
+      if (!clearTargets.length || projectStore.projects.length - clearTargets.length < 1) return;
+      const delIds = new Set(clearTargets.map(p => p.id));
+      projectStore.projects = projectStore.projects.filter(p => !delIds.has(p.id));
+      if (delIds.has(projectStore.activeId)) {
+        projectStore.activeId = projectStore.projects[0].id;
+        state = projectStore.projects[0].data;
+      }
+      _cachedReportRows = null;
+      saveStateNow();
+      renderAllStoresModal(true);
+      showToast(clearTargets.length + ' toko CLEAR berhasil dibersihkan!', 'success');
+    }
+
     function openAllStoresModal() {
       const bf = document.getElementById('report-branch-filter');
       if (bf) bf.value = activeBranchFilter || 'ALL';
       const sf = document.getElementById('report-status-filter');
       if (sf) sf.value = 'ALL';
+      const pf = document.getElementById('report-pic-filter');
+      if (pf) pf.value = 'ALL';
+      const sr = document.getElementById('report-search-input');
+      if (sr) sr.value = '';
       closeReportManualEditor();
-      renderAllStoresModal();
+      renderAllStoresModal(true);
       document.getElementById('modal-all-stores').classList.remove('hidden');
     }
 
-    function renderAllStoresModal() {
+    function renderAllStoresModal(forceRecompute) {
       const branchVal = (document.getElementById('report-branch-filter') && document.getElementById('report-branch-filter').value) || 'ALL';
       const statusVal = (document.getElementById('report-status-filter') && document.getElementById('report-status-filter').value) || 'ALL';
+      const picVal = (document.getElementById('report-pic-filter') && document.getElementById('report-pic-filter').value) || 'ALL';
+      const qVal = norm(document.getElementById('report-search-input') ? document.getElementById('report-search-input').value : '');
 
-      const allRows = computeAllProjectsSummary();
-      const rows = allRows.filter(r => {
+      if (forceRecompute !== false || !_cachedReportRows) {
+        _cachedReportRows = computeAllProjectsSummary();
+      }
+      const allRows = _cachedReportRows;
+      let rows = allRows.filter(r => {
         if (branchVal !== 'ALL' && r.cabang !== branchVal) return false;
         if (statusVal !== 'ALL' && r.reportStatus !== statusVal) return false;
+        if (picVal !== 'ALL') {
+          const picParts = String(r.picDept || '').toUpperCase().split('/').map(s => s.trim());
+          if (!picParts.includes(picVal)) return false;
+        }
+        if (qVal) {
+          const hay = (r.kodeToko + ' ' + r.namaToko + ' ' + r.noRab + ' ' + r.keterangan + ' ' + r.picDept + ' ' + r.catatanFollowUp).toUpperCase();
+          if (!hay.includes(qVal)) return false;
+        }
         return true;
       });
+
+      if (_reportSortKey) {
+        rows = [...rows].sort((a, b) => {
+          let va = a[_reportSortKey], vb = b[_reportSortKey];
+          if (_reportSortKey === 'tglWaralaba') {
+            va = va || '0000-00-00'; vb = vb || '0000-00-00';
+            return va < vb ? -1 * _reportSortDir : (va > vb ? 1 * _reportSortDir : 0);
+          }
+          va = (va === null || va === undefined) ? -999999999 : Number(va);
+          vb = (vb === null || vb === undefined) ? -999999999 : Number(vb);
+          return (va - vb) * _reportSortDir;
+        });
+      }
+
+      ['tglWaralaba', 'totalRab', 'lebihKurang', 'umur'].forEach(k => {
+        const sp = document.getElementById('rsort-' + k);
+        if (sp) sp.textContent = _reportSortKey === k ? (_reportSortDir === -1 ? '▼' : '▲') : '';
+      });
+      const cntEl = document.getElementById('report-filter-count');
+      if (cntEl) cntEl.textContent = 'Menampilkan ' + rows.length + ' / ' + allRows.length + ' toko';
 
       const totRab = rows.reduce((a, r) => a + r.totalRab, 0);
       const totFsee = rows.reduce((a, r) => a + r.totalByFsee, 0);
@@ -6467,7 +6946,7 @@
         '<div class="bg-amber-50 border border-amber-200 rounded-xl p-3"><div class="text-[10px] font-bold uppercase text-amber-800">Aging (&le;1B / 1-2B / &gt;2B)</div><div class="text-sm font-extrabold text-amber-950 mt-0.5">' + a1 + ' / ' + a2 + ' / <span class="text-rose-700">' + a3 + '</span></div></div>';
 
       if (!rows.length) {
-        document.getElementById('all-stores-tbody').innerHTML = '<tr><td colspan="19" class="py-8 text-center text-slate-400">Tidak ada toko pada filter cabang/status ini.</td></tr>';
+        document.getElementById('all-stores-tbody').innerHTML = '<tr><td colspan="21" class="py-8 text-center text-slate-400">Tidak ada toko pada filter cabang/status ini.</td></tr>';
       } else {
         document.getElementById('all-stores-tbody').innerHTML = rows.map((r, idx) => {
           const agingBadge = r.umur === null
@@ -6494,6 +6973,8 @@
             '<td class="py-2 px-2 font-mono text-[10px]">' + esc(r.noRab) + '</td>' +
             '<td class="py-2 px-2 text-center whitespace-nowrap">' + formatDateShortId(r.deadlineIso) + '</td>' +
             '<td class="py-2 px-2 text-center whitespace-nowrap">' + agingBadge + '</td>' +
+            '<td class="py-2 px-2 text-center whitespace-nowrap">' + renderPicBadgesHtml(r.picDept) + '</td>' +
+            '<td class="py-2 px-2 text-[10px] text-slate-600 max-w-[180px] truncate" title="' + esc(r.catatanFollowUp || '-') + '">' + esc(r.catatanFollowUp || '-') + '</td>' +
             '<td class="py-2 px-2 text-center whitespace-nowrap">' +
               '<button type="button" onclick="openReportManualEditor(\'' + r.id + '\')" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold mr-1 cursor-pointer">Edit</button>' +
               (r.isActive ? '<span class="text-[10px] text-slate-400 font-semibold">Aktif</span>' : '<button type="button" onclick="openStoreFromModal(\'' + r.id + '\')" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold cursor-pointer">Buka</button>') +
@@ -6510,7 +6991,7 @@
         '<td class="py-2.5 px-2 text-right tabular-nums">' + fmtNum(totSel) + '</td>' +
         '<td class="py-2.5 px-2 text-right tabular-nums text-indigo-200">' + fmtNum(totInv) + '</td>' +
         '<td class="py-2.5 px-2 text-right tabular-nums">' + fmtNum(totLK) + '</td>' +
-        '<td colspan="7"></td></tr>';
+        '<td colspan="9"></td></tr>';
     }
 
     function openReportManualEditor(pid) {
@@ -6528,6 +7009,8 @@
       document.getElementById('rme-memoMkt').value = meta.memoMkt || ((proj.data.memoData && proj.data.memoData.noMemo) || '');
       document.getElementById('rme-tglAcc').value = parseDateToIso(meta.tglAcc || '');
       document.getElementById('rme-ketManual').value = meta.ketManual || '';
+      document.getElementById('rme-picManual').value = meta.picManual || '';
+      document.getElementById('rme-catatanFollowUp').value = meta.catatanFollowUp || '';
       document.getElementById('report-manual-editor').classList.remove('hidden');
     }
 
@@ -6550,6 +7033,8 @@
       meta.memoMkt = document.getElementById('rme-memoMkt').value.trim();
       meta.tglAcc = document.getElementById('rme-tglAcc').value || '';
       meta.ketManual = document.getElementById('rme-ketManual').value.trim();
+      meta.picManual = document.getElementById('rme-picManual').value.trim().toUpperCase();
+      meta.catatanFollowUp = document.getElementById('rme-catatanFollowUp').value.trim();
 
       if (pid === projectStore.activeId) {
         state = proj.data;
@@ -6609,7 +7094,9 @@
           { width: 10 }, // S UMUR
           { width: 9 },  // T =<1 Bln
           { width: 10 }, // U 1 - 2 Bln
-          { width: 9 }   // V <2 Bln
+          { width: 9 },  // V <2 Bln
+          { width: 16 }, // W PIC DEPT
+          { width: 32 }  // X CATATAN FOLLOW-UP
         ];
 
         ws.getCell('A1').value = 'REKAP OUTSTANDING LPD';
@@ -6628,7 +7115,8 @@
             [1, 'NO'], [2, 'CABANG'], [3, 'KODE TOKO'], [4, 'NAMA TOKO'], [5, 'TGL WARALABA'], [6, 'NS / PPJ'],
             [11, 'INVESTASI DITERIMA IDM'], [12, 'Nilai kelebihan/kekurangan LPD'], [13, 'KETERANGAN'],
             [14, 'LUNAS BBK/BBT'], [15, 'MEMO MKT'], [16, 'NO RAB'], [17, 'DEADLINE (TGL WARALABA + 90)'],
-            [18, 'TGL PROPOSAL di ACC'], [19, 'UMUR']
+            [18, 'TGL PROPOSAL di ACC'], [19, 'UMUR'],
+            [23, 'PIC DEPT'], [24, 'CATATAN FOLLOW-UP']
           ];
           singleCols.forEach(([c, title]) => {
             ws.mergeCells(r1, c, r2, c);
@@ -6649,7 +7137,7 @@
 
           [r1, r2].forEach(rn => {
             ws.getRow(rn).height = 24;
-            for (let c = 1; c <= 22; c++) {
+            for (let c = 1; c <= 24; c++) {
               const cell = ws.getCell(rn, c);
               cell.font = { bold: true, size: 9, color: { argb: 'FFFFFFFF' } };
               cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
@@ -6707,17 +7195,20 @@
             row.getCell(20).value = { formula: 'IF(S' + rn + '<32,1,0)', result: r.agingLt1 };
             row.getCell(21).value = { formula: 'IF(S' + rn + '<63,IF(S' + rn + '>31,1,0),0)', result: r.aging12 };
             row.getCell(22).value = { formula: 'IF(S' + rn + '>62,1,0)', result: r.agingGt2 };
-            for (let c = 1; c <= 22; c++) {
+            row.getCell(23).value = r.picDept || 'ACC';
+            row.getCell(23).alignment = { horizontal: 'center' };
+            row.getCell(24).value = r.catatanFollowUp || '';
+            for (let c = 1; c <= 24; c++) {
               const cell = row.getCell(c);
               cell.border = borderThin;
-              cell.font = { size: 10, bold: (c === 3 || c === 9 || c === 12) };
+              cell.font = { size: 10, bold: (c === 3 || c === 9 || c === 12 || c === 23) };
               if (idx % 2 === 1) {
                 cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
               }
               const curAlign = cell.alignment || {};
               cell.alignment = {
                 vertical: 'middle',
-                horizontal: (c >= 20 && c <= 22) ? 'center' : (curAlign.horizontal || (c >= 7 && c <= 12 ? 'right' : 'left')),
+                horizontal: ((c >= 20 && c <= 23) ? 'center' : (curAlign.horizontal || (c >= 7 && c <= 12 ? 'right' : 'left'))),
                 wrapText: false
               };
               if (c >= 7 && c <= 12) cell.numFmt = numFmtRp;
@@ -7006,6 +7497,13 @@
     // =========================================================================
     // 12. INITIALIZATION
     // =========================================================================
+    window.addEventListener('error', function(ev) {
+      console.error('Runtime Error Guard:', ev && ev.message);
+    });
+    window.addEventListener('unhandledrejection', function(ev) {
+      console.error('Async Error Guard:', ev && ev.reason);
+    });
+
     function initApp() {
       const grpSelect = document.getElementById('add-m-group');
       if (grpSelect && !grpSelect.options.length) {
@@ -7013,6 +7511,7 @@
       }
       loadState();
       renderAll();
+      hydrateFromIndexedDb();
     }
 
     if (document.readyState === 'loading') {
