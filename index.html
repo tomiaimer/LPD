@@ -29,102 +29,299 @@
   <style>
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #f1f5f9;
+      background-color: #f8fafc;
       color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .table-scroll { max-height: 560px; overflow: auto; }
     .table-scroll thead th { position: sticky; top: 0; z-index: 10; }
-    .table-scroll::-webkit-scrollbar { height: 7px; width: 7px; }
-    .table-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 8px; }
+    .table-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .table-scroll::-webkit-scrollbar-track { background: transparent; border-radius: 8px; }
     .table-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
     .table-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-    .kpi-card { transition: transform 140ms ease, box-shadow 140ms ease; }
-    .kpi-card:hover { transform: translateY(-1px); box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.08); }
+    .kpi-card { transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease; }
+    .kpi-card:hover { transform: translateY(-1px); box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.09); border-color: #cbd5e1; }
+    .tools-dropdown-panel {
+      animation: fadeSlideDown 130ms ease-out;
+    }
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Table Compact Density Mode */
+    body.table-compact table th,
+    body.table-compact table td {
+      padding-top: 0.3rem !important;
+      padding-bottom: 0.3rem !important;
+      padding-left: 0.45rem !important;
+      padding-right: 0.45rem !important;
+      font-size: 11px !important;
+    }
+    /* Beginner Focus Mode */
+    body.beginner-mode .advanced-only {
+      display: none !important;
+    }
+    /* Soft Dark Mode (comfortable low-glare slate theme) */
+    html.dark-soft body {
+      background-color: #0b1120 !important;
+      color: #e2e8f0 !important;
+    }
+    html.dark-soft header {
+      background-color: rgba(15, 23, 42, 0.96) !important;
+      border-color: #1e293b !important;
+      color: #f1f5f9 !important;
+    }
+    html.dark-soft .bg-white,
+    html.dark-soft .bg-white\/95 {
+      background-color: #111827 !important;
+    }
+    html.dark-soft .bg-slate-50,
+    html.dark-soft .bg-slate-50\/70,
+    html.dark-soft .bg-slate-100,
+    html.dark-soft .bg-slate-100\/90 {
+      background-color: #1e293b !important;
+    }
+    html.dark-soft .border-slate-100,
+    html.dark-soft .border-slate-200,
+    html.dark-soft .border-slate-200\/80,
+    html.dark-soft .border-slate-200\/90,
+    html.dark-soft .border-slate-200\/70,
+    html.dark-soft .border-slate-300 {
+      border-color: #334155 !important;
+    }
+    html.dark-soft .text-slate-900,
+    html.dark-soft .text-slate-800 {
+      color: #f1f5f9 !important;
+    }
+    html.dark-soft .text-slate-700,
+    html.dark-soft .text-slate-600 {
+      color: #cbd5e1 !important;
+    }
+    html.dark-soft .text-slate-500,
+    html.dark-soft .text-slate-400 {
+      color: #94a3b8 !important;
+    }
+    html.dark-soft input,
+    html.dark-soft select,
+    html.dark-soft textarea {
+      background-color: #0f172a !important;
+      color: #f1f5f9 !important;
+      border-color: #334155 !important;
+    }
+    html.dark-soft thead th {
+      background-color: #1e293b !important;
+      color: #e2e8f0 !important;
+    }
+    html.dark-soft tbody tr:hover {
+      background-color: rgba(51, 65, 85, 0.35) !important;
+    }
+    html.dark-soft .bg-amber-50,
+    html.dark-soft .bg-amber-50\/80 {
+      background-color: rgba(120, 53, 15, 0.25) !important;
+      border-color: rgba(245, 158, 11, 0.35) !important;
+    }
+    html.dark-soft .text-amber-950,
+    html.dark-soft .text-amber-900,
+    html.dark-soft .text-amber-800 {
+      color: #fde68a !important;
+    }
+    html.dark-soft .bg-sky-50,
+    html.dark-soft .bg-sky-50\/70 {
+      background-color: rgba(12, 74, 110, 0.32) !important;
+      border-color: rgba(56, 189, 248, 0.35) !important;
+    }
+    html.dark-soft .bg-emerald-50 {
+      background-color: rgba(6, 78, 59, 0.32) !important;
+      border-color: rgba(16, 185, 129, 0.35) !important;
+    }
+    html.dark-soft .bg-indigo-50 {
+      background-color: rgba(49, 46, 129, 0.35) !important;
+      border-color: rgba(129, 140, 248, 0.35) !important;
+    }
+    html.dark-soft .text-indigo-700,
+    html.dark-soft .text-indigo-900 {
+      color: #a5b4fc !important;
+    }
+    html.dark-soft .text-emerald-700,
+    html.dark-soft .text-emerald-800 {
+      color: #6ee7b7 !important;
+    }
+    html.dark-soft .text-sky-700 {
+      color: #7dd3fc !important;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <!-- ===================================================================== -->
-  <!-- TOP HEADER BAR                                                        -->
+  <!-- TOP HEADER BAR (CLEAN LIGHT MODERN UI)                                -->
   <!-- ===================================================================== -->
-  <header class="bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 text-white shadow-lg sticky top-0 z-30 border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 space-y-2.5">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <!-- Brand & Store Badge -->
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center shadow-md shrink-0">
-            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+  <header class="bg-white text-slate-900 sticky top-0 z-30 border-b border-slate-200/80 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Primary Row: Brand + Exports + Compact Tools Menu -->
+      <div class="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <!-- Brand & Active Store Pill -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-4.5 h-4.5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
             </svg>
           </div>
-          <div>
+          <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">LPD Automation <span class="text-emerald-400">REG2</span></h1>
-              <span id="top-store-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white/10 text-indigo-100 border border-white/15">
+              <h1 class="text-base font-bold tracking-tight text-slate-900 leading-tight">LPD Automation <span class="text-indigo-600">REG2</span></h1>
+              <span id="top-store-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200/80 truncate max-w-[220px]">
                 DEMO - TOKO CONTOH
               </span>
-              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+              <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
                 TGR &bull; LBK &bull; PRG
               </span>
             </div>
           </div>
         </div>
 
-        <!-- Global Quick Actions -->
+        <!-- Primary Actions: Excel V1, Excel V2, and Compact Tools Dropdown -->
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="openConfirmModal('demo')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-semibold text-amber-300 transition cursor-pointer">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-            <span>Muat Demo</span>
+          <span id="beginner-mode-badge" class="hidden inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200">Mode Pemula</span>
+
+          <button type="button" onclick="toggleDarkMode()" id="btn-dark-mode" class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-slate-600 transition cursor-pointer" title="Ganti Mode Terang / Gelap Lembut">
+            <svg id="icon-dark-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            <svg id="icon-dark-sun" class="w-4 h-4 hidden text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
           </button>
 
-          <button type="button" onclick="openConfirmModal('reset')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-semibold text-rose-300 transition cursor-pointer">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7h6m-7 0V5a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
-            <span>Reset Toko Ini</span>
+          <button type="button" onclick="openPreflightCheck('v1')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200/90 text-xs font-semibold text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition cursor-pointer" title="Download Laporan Excel Format V1 (Master LPD standar)">
+            <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10V6a2 2 0 012-2h6a2 2 0 012 2v4"/></svg>
+            <span>Excel V1</span>
           </button>
 
-          <button type="button" onclick="exportExactExcel()" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-slate-950 shadow-sm transition cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10V6a2 2 0 012-2h6a2 2 0 012 2v4"/></svg>
-            <span>Download Excel (.xlsx)</span>
+          <button type="button" onclick="openPreflightCheck('v2')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-xs font-semibold text-white shadow-sm transition cursor-pointer" title="Download Laporan Excel V2 (6 Sheet: Rekon FU, RAB vs Realisasi, blm realisasi, LPD Toko, DFF, RAB)">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10V6a2 2 0 012-2h6a2 2 0 012 2v4"/></svg>
+            <span>Excel V2</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-white/20 text-[10px] font-bold tracking-wide">BARU</span>
           </button>
+
+          <button type="button" onclick="openHelpPopup('all')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200/80 text-xs font-semibold text-sky-700 transition cursor-pointer" title="Buka panduan cepat & arti istilah LPD untuk pemula">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>Panduan</span>
+          </button>
+
+          <!-- Compact Tools Dropdown -->
+          <div class="relative" id="tools-menu-wrap">
+            <button type="button" id="btn-tools-menu" onclick="toggleToolsMenu(event)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-xs font-semibold text-slate-600 transition cursor-pointer" aria-expanded="false" aria-haspopup="true">
+              <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+              <span>Menu</span>
+              <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+
+            <div id="tools-menu-dropdown" class="hidden tools-dropdown-panel absolute right-0 mt-2 w-56 rounded-2xl bg-white border border-slate-200/90 shadow-xl py-1.5 z-50 text-xs">
+              <div class="px-3 py-1.5 border-b border-slate-100 flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Data &amp; Backup</span>
+                <span id="db-storage-badge" class="inline-flex items-center px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-mono text-slate-500" title="Kapasitas & status penyimpanan IndexedDB">DB: Siap</span>
+              </div>
+
+              <button type="button" onclick="closeToolsMenu(); exportBatchExcelV2Zip()" class="w-full text-left px-3 py-2 hover:bg-indigo-50 text-indigo-700 font-semibold flex items-center gap-2 transition cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
+                <span>Batch Excel V2 (.zip)</span>
+              </button>
+
+              <button type="button" onclick="closeToolsMenu(); printStoreSummary()" class="w-full text-left px-3 py-2 hover:bg-slate-50 text-slate-700 font-medium flex items-center gap-2 transition cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                <span>Cetak Ringkasan (PDF)</span>
+              </button>
+
+              <div class="my-1 border-t border-slate-100"></div>
+
+              <button type="button" onclick="toggleBeginnerMode()" class="w-full text-left px-3 py-2 hover:bg-slate-50 text-slate-700 font-medium flex items-center justify-between transition cursor-pointer">
+                <span>Mode Fokus Pemula</span>
+                <span id="menu-beginner-state" class="px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-bold text-slate-500">OFF</span>
+              </button>
+
+              <button type="button" onclick="toggleTableDensity()" class="w-full text-left px-3 py-2 hover:bg-slate-50 text-slate-700 font-medium flex items-center justify-between transition cursor-pointer">
+                <span>Tampilan Tabel</span>
+                <span id="menu-density-state" class="px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-bold text-slate-500">LEGA</span>
+              </button>
+
+              <div class="my-1 border-t border-slate-100"></div>
+
+              <button type="button" id="btn-backup-json" onclick="closeToolsMenu(); exportBackupJson()" class="w-full text-left px-3 py-2 hover:bg-slate-50 text-slate-700 font-medium flex items-center gap-2 transition cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                <span>Backup Semua Data (JSON)</span>
+              </button>
+
+              <label class="w-full text-left px-3 py-2 hover:bg-slate-50 text-slate-700 font-medium flex items-center gap-2 transition cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                <span>Restore Backup (JSON)</span>
+                <input type="file" id="upload-backup-json" accept=".json" onchange="closeToolsMenu(); handleImportBackupJson(event)" class="hidden" />
+              </label>
+
+              <div class="my-1 border-t border-slate-100"></div>
+
+              <button type="button" onclick="closeToolsMenu(); openConfirmModal('demo')" class="w-full text-left px-3 py-2 hover:bg-amber-50 text-amber-700 font-medium flex items-center gap-2 transition cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                <span>Muat Data Demo</span>
+              </button>
+
+              <button type="button" onclick="closeToolsMenu(); openConfirmModal('reset')" class="w-full text-left px-3 py-2 hover:bg-rose-50 text-rose-600 font-medium flex items-center gap-2 transition cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7h6m-7 0V5a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+                <span>Reset Toko Ini</span>
+              </button>
+
+              <button type="button" id="btn-delete-project" onclick="closeToolsMenu(); openConfirmModal('deleteProject')" class="w-full text-left px-3 py-2 hover:bg-rose-50 text-rose-700 font-semibold flex items-center gap-2 transition cursor-pointer" title="Hapus proyek toko ini">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                <span>Hapus Proyek Toko</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Multi-Toko Project Bar & JSON Backup -->
-      <div class="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <!-- Secondary Row: Slim Store Switcher & Quick Import -->
+      <div class="py-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Cabang:</span>
-          <select id="branch-filter" onchange="setBranchFilter(this.value)" class="px-2.5 py-1 rounded-lg bg-indigo-900/90 border border-indigo-400/40 text-xs font-bold text-emerald-300 outline-none focus:ring-2 focus:ring-emerald-400">
-            <option value="ALL">Semua Cabang</option>
-            <option value="TGR">TGR</option>
-            <option value="LBK">LBK</option>
-            <option value="PRG">PRG</option>
-          </select>
-          <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider ml-1">Toko:</span>
-          <select id="project-switcher" onchange="switchProject(this.value)" class="px-2.5 py-1 rounded-lg bg-slate-800/90 border border-white/15 text-xs font-semibold text-white outline-none focus:ring-2 focus:ring-indigo-400 max-w-[230px]"></select>
-          <button type="button" onclick="createNewProject()" class="px-2.5 py-1 rounded-lg bg-indigo-500/25 hover:bg-indigo-500/40 border border-indigo-400/30 text-indigo-200 font-semibold transition cursor-pointer">
+          <div class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200/80 rounded-xl px-2.5 py-1">
+            <span class="text-[11px] font-medium text-slate-400">Cabang</span>
+            <select id="branch-filter" onchange="setBranchFilter(this.value)" class="bg-transparent text-xs font-bold text-indigo-700 outline-none cursor-pointer">
+              <option value="ALL">Semua</option>
+              <option value="TGR">TGR</option>
+              <option value="LBK">LBK</option>
+              <option value="PRG">PRG</option>
+            </select>
+          </div>
+
+          <div class="inline-flex items-center gap-1.5 bg-slate-50 border border-slate-200/80 rounded-xl px-2.5 py-1">
+            <span class="text-[11px] font-medium text-slate-400">Toko</span>
+            <select id="project-switcher" onchange="switchProject(this.value)" class="bg-transparent text-xs font-semibold text-slate-800 outline-none cursor-pointer max-w-[220px]"></select>
+          </div>
+
+          <button type="button" onclick="createNewProject()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-semibold transition cursor-pointer">
             + Toko Baru
           </button>
-          <label class="px-2.5 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/35 text-amber-200 font-semibold transition cursor-pointer" title="Upload 1 atau beberapa file NEW LPD (.xlsx) yang sudah berisi sheet RAB & INVOICE sekaligus — otomatis mengisi Master RAB, Detail RAB, dan Oracle DFF">
-            <span>Upload LPD Lengkap (.xlsx)</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openGlobalSearchModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-slate-600 font-medium transition cursor-pointer" title="Cari toko atau nomor invoice di semua proyek (Ctrl+K)">
+            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <span class="hidden sm:inline">Cari</span>
+            <kbd class="px-1 py-0.5 rounded bg-white border border-slate-200 text-[9px] font-mono text-slate-400">Ctrl+K</kbd>
+          </button>
+
+          <button type="button" onclick="openBranchDashboardModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100/80 border border-indigo-200/80 text-indigo-800 font-semibold transition cursor-pointer" title="Lihat ringkasan semua cabang (TGR / LBK / PRG) & aging toko">
+            <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            <span>Dashboard Cabang</span>
+          </button>
+
+          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100/80 border border-amber-200/80 text-amber-800 font-semibold transition cursor-pointer" title="Upload 1 atau beberapa file NEW LPD (.xlsx) yang sudah berisi sheet RAB & INVOICE sekaligus">
+            <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            <span>Upload LPD (.xlsx)</span>
             <input type="file" id="upload-allinone-lpd" accept=".xlsx,.xls" multiple onchange="handleUploadAllInOneLpd(event)" class="hidden" />
           </label>
-          <button type="button" onclick="openAllStoresModal()" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/30 text-emerald-200 font-semibold transition cursor-pointer">
-            Report Outs LPD (<span id="project-count-badge">1</span>)
+
+          <button type="button" onclick="openAllStoresModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200/80 text-emerald-800 font-semibold transition cursor-pointer">
+            <span>Report Outs LPD</span>
+            <span id="project-count-badge" class="px-1.5 py-0.2 rounded-full bg-emerald-600 text-white text-[10px] font-bold">1</span>
           </button>
-          <button type="button" onclick="openConfirmModal('deleteProject')" id="btn-delete-project" class="px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/25 text-rose-200 font-semibold transition cursor-pointer" title="Hapus proyek toko ini">
-            Hapus
-          </button>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <span id="db-storage-badge" class="hidden md:inline-flex items-center px-2 py-1 rounded-lg bg-white/5 border border-white/10 text-[10px] font-mono text-slate-300" title="Kapasitas & status penyimpanan IndexedDB">DB: Siap</span>
-          <button type="button" id="btn-backup-json" onclick="exportBackupJson()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-slate-200 font-medium transition cursor-pointer">
-            <span>Backup JSON</span>
-          </button>
-          <label class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-slate-200 font-medium transition cursor-pointer">
-            <span>Restore JSON</span>
-            <input type="file" id="upload-backup-json" accept=".json" onchange="handleImportBackupJson(event)" class="hidden" />
-          </label>
         </div>
       </div>
     </div>
@@ -133,19 +330,19 @@
   <!-- ===================================================================== -->
   <!-- MAIN WORKSPACE                                                        -->
   <!-- ===================================================================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
     <!-- EMPTY BRANCH PLACEHOLDER (Tampil saat cabang yang dipilih belum memiliki toko) -->
-    <section id="empty-branch-panel" class="hidden bg-white rounded-2xl border-2 border-dashed border-slate-300 shadow-sm p-10 text-center space-y-4">
-      <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 mx-auto flex items-center justify-center">
-        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+    <section id="empty-branch-panel" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 shadow-sm p-10 text-center space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 mx-auto flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
       </div>
       <div>
-        <h2 id="empty-branch-title" class="text-lg font-extrabold text-slate-900">Cabang Belum Memiliki Proyek Toko</h2>
+        <h2 id="empty-branch-title" class="text-base font-bold text-slate-900">Cabang Belum Memiliki Proyek Toko</h2>
         <p id="empty-branch-desc" class="text-xs text-slate-500 mt-1 max-w-md mx-auto">Tampilan cabang lain disembunyikan agar pengerjaan tiap cabang tetap bersih dan terpisah.</p>
       </div>
       <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-        <button type="button" onclick="createNewProject()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+        <button type="button" onclick="createNewProject()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
           + Buat Toko Baru di Cabang Ini
         </button>
         <button type="button" onclick="setBranchFilter('ALL')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer">
@@ -154,73 +351,85 @@
       </div>
     </section>
 
-    <div id="workspace-content" class="space-y-5">
+    <div id="workspace-content" class="space-y-6">
 
-    <!-- 4 TOP KPI CARDS -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 border-t-4 border-t-slate-700 shadow-sm">
+    <!-- AUTO BACKUP REMINDER BANNER -->
+    <div id="backup-reminder-banner" class="hidden bg-amber-50 border border-amber-200/90 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 text-amber-900">
+        <span class="w-6 h-6 rounded-lg bg-amber-200/70 text-amber-800 flex items-center justify-center font-bold shrink-0">!</span>
+        <span id="backup-reminder-text">Data proyek Anda belum di-backup dalam beberapa hari terakhir. Simpan Backup JSON agar aman.</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="exportBackupJson()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold cursor-pointer">Backup Sekarang</button>
+        <button type="button" onclick="dismissBackupReminder()" class="px-2 py-1 rounded-lg hover:bg-amber-100 text-amber-700 font-semibold cursor-pointer">Nanti</button>
+      </div>
+    </div>
+
+    <!-- 4 CLEAN MINIMAL KPI CARDS -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="kpi-card bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total RAB</span>
-          <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+          <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total RAB <button type="button" onclick="openHelpPopup('rab')" class="w-4 h-4 rounded-full bg-slate-100 hover:bg-indigo-100 text-slate-500 hover:text-indigo-700 text-[10px] font-bold inline-flex items-center justify-center transition cursor-pointer" title="Apa itu Total RAB?">?</button></span>
+          <span class="w-8 h-8 rounded-xl bg-slate-100/90 text-slate-600 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
           </span>
         </div>
-        <div id="kpi-total-rab" class="text-xl font-extrabold text-slate-900 tabular-nums mt-2">Rp 0</div>
-        <div id="kpi-rab-sub" class="text-[11px] text-slate-500 mt-1 tabular-nums">IDM: Rp 0 | FSEE: Rp 0</div>
+        <div id="kpi-total-rab" class="text-xl sm:text-[22px] font-bold text-slate-900 tabular-nums tracking-tight mt-2.5">Rp 0</div>
+        <div id="kpi-rab-sub" class="text-[11px] text-slate-400 mt-1.5 tabular-nums">IDM: Rp 0 | FSEE: Rp 0</div>
       </div>
 
-      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 border-t-4 border-t-indigo-600 shadow-sm">
+      <div class="kpi-card bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Investasi Disetor</span>
+          <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Investasi Disetor <button type="button" onclick="openHelpPopup('investasi')" class="w-4 h-4 rounded-full bg-slate-100 hover:bg-indigo-100 text-slate-500 hover:text-indigo-700 text-[10px] font-bold inline-flex items-center justify-center transition cursor-pointer" title="Apa itu Investasi Disetor?">?</button></span>
           <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
           </span>
         </div>
-        <div id="kpi-investasi" class="text-xl font-extrabold text-indigo-700 tabular-nums mt-2">Rp 0</div>
-        <div id="kpi-investasi-sub" class="text-[11px] text-slate-500 mt-1 tabular-nums">Cadangan + Transfer</div>
+        <div id="kpi-investasi" class="text-xl sm:text-[22px] font-bold text-indigo-700 tabular-nums tracking-tight mt-2.5">Rp 0</div>
+        <div id="kpi-investasi-sub" class="text-[11px] text-slate-400 mt-1.5 tabular-nums">Cadangan + Transfer</div>
       </div>
 
-      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 border-t-4 border-t-blue-600 shadow-sm">
+      <div class="kpi-card bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Realisasi</span>
-          <span id="kpi-real-pct" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-50 text-blue-700 tabular-nums">0%</span>
+          <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total Realisasi <button type="button" onclick="openHelpPopup('realisasi')" class="w-4 h-4 rounded-full bg-slate-100 hover:bg-indigo-100 text-slate-500 hover:text-indigo-700 text-[10px] font-bold inline-flex items-center justify-center transition cursor-pointer" title="Apa itu Total Realisasi (DPP + PPN)?">?</button></span>
+          <span id="kpi-real-pct" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 tabular-nums">0%</span>
         </div>
-        <div id="kpi-realisasi" class="text-xl font-extrabold text-slate-900 tabular-nums mt-2">Rp 0</div>
-        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-2">
-          <div id="kpi-real-bar" class="h-full bg-gradient-to-r from-indigo-500 to-blue-500 rounded-full transition-all duration-300" style="width:0%"></div>
+        <div id="kpi-realisasi" class="text-xl sm:text-[22px] font-bold text-slate-900 tabular-nums tracking-tight mt-2.5">Rp 0</div>
+        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-2.5">
+          <div id="kpi-real-bar" class="h-full bg-indigo-500 rounded-full transition-all duration-300" style="width:0%"></div>
         </div>
-        <div id="kpi-realisasi-sub" class="text-[11px] text-slate-500 mt-1 tabular-nums">DPP: Rp 0 | PPN: Rp 0</div>
+        <div id="kpi-realisasi-sub" class="text-[11px] text-slate-400 mt-1.5 tabular-nums">DPP: Rp 0 | PPN: Rp 0</div>
       </div>
 
-      <div class="bg-white rounded-2xl p-4 border border-slate-200/80 border-t-4 border-t-emerald-500 shadow-sm">
+      <div class="kpi-card bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Sisa LPD</span>
+          <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Sisa LPD <button type="button" onclick="openHelpPopup('sisa_lpd')" class="w-4 h-4 rounded-full bg-slate-100 hover:bg-indigo-100 text-slate-500 hover:text-indigo-700 text-[10px] font-bold inline-flex items-center justify-center transition cursor-pointer" title="Apa itu Sisa LPD?">?</button></span>
           <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
           </span>
         </div>
-        <div id="kpi-sisa-lpd" class="text-xl font-extrabold text-emerald-700 tabular-nums mt-2">Rp 0</div>
-        <div class="text-[11px] text-slate-500 mt-1">Lebih / (Kurang) Setor</div>
+        <div id="kpi-sisa-lpd" class="text-xl sm:text-[22px] font-bold text-emerald-700 tabular-nums tracking-tight mt-2.5">Rp 0</div>
+        <div class="text-[11px] text-slate-400 mt-1.5">Lebih / (Kurang) Setor</div>
       </div>
     </section>
 
-    <!-- 5 MAIN TABS NAVIGATION -->
-    <nav class="bg-white rounded-2xl p-1.5 border border-slate-200 shadow-sm grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5" role="tablist">
-      <button type="button" onclick="switchStep(1)" id="tab-btn-1" class="step-tab flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer">
-        <span>1. Master RAB &amp; Memo</span>
+    <!-- 5 MAIN TABS NAVIGATION (SEGMENTED PILL STYLE) -->
+    <nav class="bg-slate-100/90 rounded-2xl p-1.5 border border-slate-200/70 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1" role="tablist">
+      <button type="button" onclick="switchStep(1)" id="tab-btn-1" class="step-tab flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-medium transition cursor-pointer">
+        <span id="step-check-1" class="hidden w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold inline-flex items-center justify-center shrink-0">✓</span><span>1. Master RAB &amp; Memo</span>
       </button>
-      <button type="button" onclick="switchStep(2)" id="tab-btn-2" class="step-tab flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer">
-        <span>2. Tarikan Oracle DFF</span>
+      <button type="button" onclick="switchStep(2)" id="tab-btn-2" class="step-tab flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-medium transition cursor-pointer">
+        <span id="step-check-2" class="hidden w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold inline-flex items-center justify-center shrink-0">✓</span><span>2. Tarikan Oracle DFF</span>
       </button>
-      <button type="button" onclick="switchStep(3)" id="tab-btn-3" class="step-tab flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer">
-        <span>3. DFF Sesuai Rekon</span>
+      <button type="button" onclick="switchStep(3)" id="tab-btn-3" class="step-tab flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-medium transition cursor-pointer">
+        <span id="step-check-3" class="hidden w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold inline-flex items-center justify-center shrink-0">✓</span><span>3. DFF Sesuai Rekon</span>
         <span id="badge-dup-step3" class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800">0</span>
       </button>
-      <button type="button" onclick="switchStep(4)" id="tab-btn-4" class="step-tab flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer">
-        <span>4. Master LPD</span>
+      <button type="button" onclick="switchStep(4)" id="tab-btn-4" class="step-tab flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-medium transition cursor-pointer">
+        <span id="step-check-4" class="hidden w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold inline-flex items-center justify-center shrink-0">✓</span><span>4. Master LPD</span>
       </button>
-      <button type="button" onclick="switchStep(5)" id="tab-btn-5" class="step-tab flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition cursor-pointer col-span-2 sm:col-span-1">
-        <span>5. Rekon vs PDF LPD</span>
+      <button type="button" onclick="switchStep(5)" id="tab-btn-5" class="step-tab flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-medium transition cursor-pointer col-span-2 sm:col-span-1">
+        <span id="step-check-5" class="hidden w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-extrabold inline-flex items-center justify-center shrink-0">✓</span><span>5. Rekon vs PDF LPD</span>
         <span id="badge-pdf-status" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-800">MATCH</span>
       </button>
     </nav>
@@ -597,7 +806,7 @@
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-base font-bold text-slate-900">Data Tarikan Oracle DFF (<span id="oracle-raw-count">0</span> Baris)</h2>
+            <h2 class="text-base font-bold text-slate-900 inline-flex items-center gap-1.5">Data Invoice / Tarikan Oracle DFF (<span id="oracle-raw-count">0</span> Baris) <button type="button" onclick="openHelpPopup('dff')" class="w-5 h-5 rounded-full bg-slate-100 hover:bg-indigo-100 text-slate-500 hover:text-indigo-700 text-[11px] font-bold inline-flex items-center justify-center transition cursor-pointer" title="Penjelasan Tarikan Oracle DFF">?</button></h2>
             <p class="text-xs text-slate-500">Seluruh kode PLU, NO_RAB, NO_GROUP, NO_SJF, dan INVOICE_NUM dijaga sebagai teks murni.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2.5">
@@ -638,11 +847,11 @@
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">DFF Sesuai Rekon — Inspeksi 3 Kunci &amp; Kontrol Anti-Double</h2>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 inline-flex items-center gap-1.5">Cek Invoice Masuk RAB (Anti-Double) <button type="button" onclick="openHelpPopup('rekon_dff')" class="w-5 h-5 rounded-full bg-slate-100 hover:bg-indigo-100 text-slate-500 hover:text-indigo-700 text-[11px] font-bold inline-flex items-center justify-center transition cursor-pointer" title="Penjelasan Cek Invoice & Anti-Double">?</button></h2>
             <p class="text-xs text-slate-600 mt-0.5">Hanya baris yang dicentang (<strong>Masuk Master</strong>) yang masuk ke realisasi LPD. Centang manual baris kedua hanya jika benar-benar sah (misal 2 unit aset PDA).</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button type="button" onclick="openCustomDictModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-900 text-xs font-bold transition cursor-pointer">
+            <button type="button" onclick="openCustomDictModal()" class="advanced-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-900 text-xs font-bold transition cursor-pointer">
               <span>Kamus Mapping (<span id="custom-dict-count">0</span>)</span>
             </button>
             <button type="button" onclick="applyFirstMatchAntiDouble()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer">
@@ -764,6 +973,12 @@
             <button type="button" onclick="copyBelumRealisasi()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
               <span>Copy Teks</span>
             </button>
+            <button type="button" onclick="copyWhatsAppFu()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition cursor-pointer" title="Salin pesan Follow-Up WhatsApp rapi per PIC (PROJ / GA / EDP)">
+              <span>Copy Pesan FU (WA)</span>
+            </button>
+            <button type="button" onclick="printStoreSummary()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold shadow-sm transition cursor-pointer" title="Cetak / Simpan PDF ringkasan 1 halaman siap tanda tangan">
+              <span>Cetak PDF</span>
+            </button>
             <button type="button" onclick="exportBelumRealisasiSingleStore()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition cursor-pointer" title="Download file Excel khusus daftar item yang belum realisasi untuk toko ini">
               <span>Export Belum Realisasi (.xlsx)</span>
             </button>
@@ -772,15 +987,27 @@
         <div id="belum-realisasi-box" class="bg-white border border-amber-200 rounded-xl p-3.5 text-xs sm:text-sm font-mono text-slate-800 break-words select-all">-</div>
       </div>
 
+      <!-- DETEKSI ANOMALI NOMINAL (Over-Budget & Invoice Minus/Retur) -->
+      <div id="anomaly-alert-panel" class="hidden bg-rose-50/80 border border-rose-200 rounded-2xl p-4 shadow-sm space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-rose-100 text-rose-700 font-bold text-xs flex items-center justify-center">!</span>
+            <h3 class="text-xs sm:text-sm font-bold text-rose-900">Deteksi Anomali Nominal (<span id="anomaly-count">0</span> temuan)</h3>
+          </div>
+          <span class="text-[11px] text-rose-700">Cek sebelum kirim laporan</span>
+        </div>
+        <div id="anomaly-list" class="space-y-1.5 text-xs text-rose-900"></div>
+      </div>
+
       <!-- Exact Sheet Layout: RAB vs Realisasi -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-slate-100 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 class="text-base font-bold text-slate-900">Master LPD — Format Sheet <code class="text-indigo-700 font-mono text-sm">RAB vs Realisasi</code></h2>
+              <h2 class="text-base font-bold text-slate-900 inline-flex items-center gap-1.5">Rekap Master LPD (RAB vs Realisasi) <button type="button" onclick="openHelpPopup('master_lpd')" class="w-5 h-5 rounded-full bg-slate-100 hover:bg-indigo-100 text-slate-500 hover:text-indigo-700 text-[11px] font-bold inline-flex items-center justify-center transition cursor-pointer" title="Penjelasan Master LPD & BA Tidak Realisasi">?</button></h2>
               <p class="text-xs text-slate-500">Realisasi dihitung dari baris Oracle DFF yang dicentang aktif di Tab 3.</p>
             </div>
-            <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 self-start sm:self-auto">
+            <div class="advanced-only flex items-center gap-2.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 self-start sm:self-auto">
             <div class="text-xs">
               <span class="text-[10px] font-bold text-slate-500 uppercase block">Pembulatan PPN</span>
               <span id="ppn-mode-text" class="font-semibold text-indigo-700">Bulatkan Rupiah (sesuai LPD)</span>
@@ -835,6 +1062,21 @@
             <tfoot id="step4-master-tfoot" class="border-t-2 border-slate-900 font-bold"></tfoot>
           </table>
         </div>
+      </div>
+      <!-- LOG PERUBAHAN & CATATAN REVIEW TOKO -->
+      <div id="review-notes-card" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Catatan &amp; Log Follow-Up Toko</h3>
+            <p class="text-[11px] text-slate-500">Catat progres FU ke cabang/PIC agar serah-terima kerjaan antar admin tetap nyambung (ikut tersimpan di Backup JSON).</p>
+          </div>
+          <span id="review-notes-count" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">0 catatan</span>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input type="text" id="review-note-input" onkeydown="if(event.key==='Enter'){event.preventDefault();addReviewNote();}" placeholder="Contoh: 26 Des — Sudah FU ke PROJ soal pekerjaan signage, janji minggu depan..." class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none" />
+          <button type="button" onclick="addReviewNote()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition cursor-pointer shrink-0">+ Tambah Catatan</button>
+        </div>
+        <div id="review-notes-list" class="space-y-1.5 text-xs"></div>
       </div>
     </section>
 
@@ -892,7 +1134,7 @@
       <!-- Summary Comparison -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-slate-100">
-          <h2 class="text-base font-bold text-slate-900">Ringkasan Perbandingan: Master Web vs PDF LPD Program</h2>
+          <h2 class="text-base font-bold text-slate-900 inline-flex items-center gap-1.5">Cocokkan Hasil Web vs PDF LPD Oracle <button type="button" onclick="openHelpPopup('pdf_rekon')" class="w-5 h-5 rounded-full bg-slate-100 hover:bg-indigo-100 text-slate-500 hover:text-indigo-700 text-[11px] font-bold inline-flex items-center justify-center transition cursor-pointer" title="Penjelasan Rekon vs PDF LPD">?</button></h2>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
@@ -1341,15 +1583,116 @@
         <button type="button" onclick="closeModal('modal-custom-dict')" class="text-slate-400 hover:text-slate-700 font-bold text-lg leading-none cursor-pointer">&times;</button>
       </div>
       <div id="custom-dict-list" class="max-h-72 overflow-y-auto divide-y divide-slate-100 text-xs border border-slate-200 rounded-xl"></div>
-      <div class="flex justify-between items-center pt-1">
-        <button type="button" onclick="clearCustomMappings()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer">Hapus Semua Kamus</button>
+      <div class="flex flex-wrap justify-between items-center gap-2 pt-1">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="exportCustomDictJson()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-semibold cursor-pointer">Export Kamus (.json)</button>
+          <label class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-semibold cursor-pointer">
+            <span>Import Kamus (.json)</span>
+            <input type="file" id="upload-custom-dict-json" accept=".json" onchange="handleImportCustomDictJson(event)" class="hidden" />
+          </label>
+          <button type="button" onclick="clearCustomMappings()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer">Hapus Semua</button>
+        </div>
         <button type="button" onclick="closeModal('modal-custom-dict')" class="px-4 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer">Tutup</button>
       </div>
     </div>
   </div>
 
   <!-- Modal: Pratinjau & Koreksi Teks OCR -->
-  <div id="modal-ocr-review" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4" onclick="if(event.target===this) closeModal('modal-ocr-review')">
+    <!-- GLOBAL SMART DRAG & DROP AUTO-DETECT OVERLAY -->
+  <div id="global-drop-overlay" class="hidden fixed inset-0 z-[90] bg-indigo-950/75 flex items-center justify-center p-6 pointer-events-none">
+    <div class="bg-white rounded-3xl border-2 border-dashed border-indigo-400 p-8 sm:p-10 max-w-lg w-full text-center shadow-2xl space-y-3">
+      <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 mx-auto flex items-center justify-center">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+      </div>
+      <h3 class="text-lg font-bold text-slate-900">Lepaskan File di Sini</h3>
+      <p class="text-xs text-slate-500 leading-relaxed">Sistem otomatis mengenali jenis file: <strong>Excel/PDF RAB</strong>, <strong>Tarikan Oracle DFF</strong>, <strong>LPD Lengkap (.xlsx)</strong>, <strong>PDF LPD Oracle</strong>, atau <strong>Backup/Kamus JSON</strong>.</p>
+    </div>
+  </div>
+
+  <!-- MODAL: DASHBOARD RINGKASAN CABANG (TGR / LBK / PRG) & AGING -->
+  <div id="modal-branch-dashboard" class="hidden fixed inset-0 z-[65] flex items-center justify-center bg-slate-900/55 p-3 sm:p-4" onclick="if(event.target===this) closeModal('modal-branch-dashboard')">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-5xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Dashboard Ringkasan Cabang &amp; Aging LPD</h3>
+          <p class="text-[11px] text-slate-500">Pantau progres semua cabang (TGR, LBK, PRG) dan toko yang paling lama menggantung.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="exportBatchExcelV2Zip()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">Batch Export V2 (.zip)</button>
+          <button type="button" onclick="closeModal('modal-branch-dashboard')" class="w-8 h-8 rounded-lg hover:bg-slate-200/70 text-slate-500 font-bold text-lg flex items-center justify-center cursor-pointer">&times;</button>
+        </div>
+      </div>
+      <div id="branch-dashboard-body" class="p-5 overflow-y-auto space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: VALIDASI PRA-DOWNLOAD (PRE-FLIGHT CHECK) -->
+  <div id="modal-preflight" class="hidden fixed inset-0 z-[72] flex items-center justify-center bg-slate-900/55 p-4" onclick="if(event.target===this) closeModal('modal-preflight')">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <div>
+          <h3 id="preflight-title" class="text-sm sm:text-base font-bold text-slate-900">Cek Cepat Sebelum Download</h3>
+          <p class="text-[11px] text-slate-500">Pastikan tidak ada data penting yang terlewat sebelum export Excel.</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-preflight')" class="w-8 h-8 rounded-lg hover:bg-slate-200/70 text-slate-400 font-bold text-lg flex items-center justify-center cursor-pointer">&times;</button>
+      </div>
+      <div id="preflight-checks" class="p-5 space-y-2.5 text-xs"></div>
+      <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+        <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-500 cursor-pointer">
+          <input type="checkbox" id="preflight-skip-chk" onchange="setSkipPreflight(this.checked)" class="rounded border-slate-300" />
+          <span>Lain kali langsung download</span>
+        </label>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeModal('modal-preflight')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Periksa Lagi</button>
+          <button type="button" id="preflight-confirm-btn" onclick="confirmPreflightDownload()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm cursor-pointer">Download Sekarang</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PENCARIAN CEPAT GLOBAL (Ctrl+K) -->
+  <div id="modal-global-search" class="hidden fixed inset-0 z-[75] flex items-start justify-center bg-slate-900/55 pt-16 sm:pt-24 p-4" onclick="if(event.target===this) closeModal('modal-global-search')">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-xl w-full overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center gap-2.5">
+        <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input type="text" id="global-search-input" oninput="debouncedRender('gSearch', renderGlobalSearchResults, 120)" placeholder="Ketik kode toko, nama toko, No. RAB, atau nomor invoice..." class="flex-1 text-sm bg-transparent outline-none text-slate-900 placeholder-slate-400" autocomplete="off" />
+        <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-mono text-slate-500">ESC</kbd>
+      </div>
+      <div id="global-search-results" class="max-h-80 overflow-y-auto divide-y divide-slate-100 p-2 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: POPUP KETERANGAN & PANDUAN PEMULA -->
+  <div id="modal-help-popup" class="hidden fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/50 p-4" onclick="if(event.target===this) closeModal('modal-help-popup')">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200/90 max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-sm">?</span>
+          <div>
+            <h3 id="help-popup-title" class="text-sm sm:text-base font-bold text-slate-900">Panduan &amp; Arti Istilah LPD</h3>
+            <p class="text-[11px] text-slate-500">Penjelasan singkat dengan bahasa sederhana untuk pemula</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('modal-help-popup')" class="w-8 h-8 rounded-lg hover:bg-slate-200/70 text-slate-400 hover:text-slate-700 font-bold text-lg flex items-center justify-center cursor-pointer">&times;</button>
+      </div>
+
+      <!-- Mode Tabs inside Popup -->
+      <div class="px-5 pt-3 pb-2 border-b border-slate-100 flex flex-wrap items-center gap-2 bg-white">
+        <button type="button" id="help-tab-focus" onclick="switchHelpTab('focus')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">Penjelasan Topik Ini</button>
+        <button type="button" id="help-tab-steps" onclick="switchHelpTab('steps')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">Alur Kerja 5 Langkah</button>
+        <button type="button" id="help-tab-glossary" onclick="switchHelpTab('glossary')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">Kamus Istilah (A-Z)</button>
+      </div>
+
+      <div id="help-popup-body" class="p-5 overflow-y-auto space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed"></div>
+
+      <div class="px-5 py-3 border-t border-slate-100 bg-slate-50/70 flex items-center justify-between">
+        <span class="text-[11px] text-slate-500">Klik ikon <strong>?</strong> di mana saja untuk lihat penjelasan singkatnya.</span>
+        <button type="button" onclick="closeModal('modal-help-popup')" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+<div id="modal-ocr-review" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4" onclick="if(event.target===this) closeModal('modal-ocr-review')">
     <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full p-5 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
@@ -2012,6 +2355,8 @@
       }
     }
 
+    let _lastSwitcherSig = '';
+    let _mirrorTimer = null;
     function saveStateNow() {
       try {
         const idx = projectStore.projects.findIndex(p => p.id === projectStore.activeId);
@@ -2024,17 +2369,32 @@
           projectStore.projects.push({ id: pid, updatedAt: Date.now(), data: state });
         }
         _cachedReportRows = null;
-        // Primary storage: IndexedDB (kapasitas ratusan MB, anti QuotaExceededError)
+        // Primary storage: IndexedDB (async, non-blocking)
         idbPut(STORAGE_KEY, projectStore);
-        // Secondary lightweight mirror in localStorage hanya bila < 1.8 MB agar tidak pernah error quota
-        const serialized = JSON.stringify(projectStore);
-        updateStorageBadge(serialized.length);
-        if (serialized.length < 1800000) {
-          try { localStorage.setItem(STORAGE_KEY, serialized); } catch (_) {}
-        } else {
-          try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+        // Only rebuild switcher DOM when project list/active metadata actually changed
+        const swSig = projectStore.activeId + '|' + activeBranchFilter + '|' + projectStore.projects.length + '|' + (state.meta && state.meta.kodeToko) + '|' + (state.meta && state.meta.namaToko) + '|' + (state.meta && state.meta.cabang);
+        if (swSig !== _lastSwitcherSig) {
+          _lastSwitcherSig = swSig;
+          renderProjectSwitcher();
         }
-        renderProjectSwitcher();
+        // Defer JSON.stringify + localStorage mirror to idle time so UI never stutters
+        clearTimeout(_mirrorTimer);
+        const runMirror = () => {
+          try {
+            const serialized = JSON.stringify(projectStore);
+            updateStorageBadge(serialized.length);
+            if (serialized.length < 1800000) {
+              try { localStorage.setItem(STORAGE_KEY, serialized); } catch (_) {}
+            } else {
+              try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+            }
+          } catch (_) {}
+        };
+        if (typeof requestIdleCallback === 'function') {
+          _mirrorTimer = setTimeout(() => requestIdleCallback(runMirror, { timeout: 1500 }), 400);
+        } else {
+          _mirrorTimer = setTimeout(runMirror, 500);
+        }
       } catch (e) {
         console.warn('Gagal simpan state:', e);
       }
@@ -2042,7 +2402,7 @@
 
     function saveState() {
       clearTimeout(_saveTimer);
-      _saveTimer = setTimeout(saveStateNow, 250);
+      _saveTimer = setTimeout(saveStateNow, 600);
     }
 
     function switchProject(pid) {
@@ -2091,6 +2451,7 @@
       document.body.appendChild(a);
       a.click();
       setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 200);
+      try { localStorage.setItem('lpd_last_backup_at', String(Date.now())); } catch (e) {} checkBackupReminder();
       showToast('Backup JSON berhasil diunduh (' + projectStore.projects.length + ' proyek toko + ' + Object.keys(customMappings).length + ' kamus).');
     }
 
@@ -2238,7 +2599,7 @@
     function updateMeta(key, val) {
       state.meta[key] = val;
       saveState();
-      renderAll();
+      debouncedRender('metaAll', renderAll, 180);
     }
 
     function updateDanaField(key, val) {
@@ -2250,7 +2611,7 @@
         state.meta.transferTermin2 = Math.max(0, n - (Number(state.meta.danaCadangan) || 0));
       }
       saveState();
-      renderAll();
+      debouncedRender('danaAll', renderAll, 180);
     }
 
     function updateSetting(key, val) {
@@ -3407,17 +3768,17 @@
 
       const sisaEl = document.getElementById('kpi-sisa-lpd');
       sisaEl.textContent = fmtRp(m.sisaLpd, dec);
-      sisaEl.className = 'text-xl font-extrabold tabular-nums mt-2 ' + (m.sisaLpd >= 0 ? 'text-emerald-700' : 'text-rose-600');
+      sisaEl.className = 'text-xl sm:text-[22px] font-bold tabular-nums tracking-tight mt-2.5 ' + (m.sisaLpd >= 0 ? 'text-emerald-700' : 'text-rose-600');
 
       [1, 2, 3, 4, 5].forEach(n => {
         const btn = document.getElementById('tab-btn-' + n);
         const panel = document.getElementById('step-panel-' + n);
         const extraCol = n === 5 ? ' col-span-2 sm:col-span-1' : '';
         if (state.step === n) {
-          btn.className = 'step-tab flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition cursor-pointer' + extraCol;
+          btn.className = 'step-tab flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-white text-indigo-700 shadow-sm ring-1 ring-slate-200/80 transition cursor-pointer' + extraCol;
           panel.classList.remove('hidden');
         } else {
-          btn.className = 'step-tab flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer' + extraCol;
+          btn.className = 'step-tab flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-white/60 transition cursor-pointer' + extraCol;
           panel.classList.add('hidden');
         }
       });
@@ -3439,10 +3800,11 @@
         b5.className = 'px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-rose-100 text-rose-800';
       }
 
+      updateProgressStepper(m);
       if (state.step === 1) renderStep1(m);
       else if (state.step === 2) renderStep2(m);
       else if (state.step === 3) renderStep3(m);
-      else if (state.step === 4) renderStep4(m);
+      else if (state.step === 4) { renderStep4(m); renderAnomaliesPanel(m); renderReviewNotes(); }
       else if (state.step === 5) renderStep5(m);
     }
 
@@ -7733,6 +8095,1672 @@
     }
 
     // =========================================================================
+    // 11A-2. COMPACT HEADER TOOLS MENU + LAPORAN EXCEL V2 (6 SHEET FORMAT FU)
+    // =========================================================================
+    function toggleToolsMenu(ev) {
+      if (ev) ev.stopPropagation();
+      const dd = document.getElementById('tools-menu-dropdown');
+      const btn = document.getElementById('btn-tools-menu');
+      if (!dd) return;
+      const isHidden = dd.classList.contains('hidden');
+      dd.classList.toggle('hidden', !isHidden);
+      if (btn) btn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+    }
+
+    function closeToolsMenu() {
+      const dd = document.getElementById('tools-menu-dropdown');
+      const btn = document.getElementById('btn-tools-menu');
+      if (dd && !dd.classList.contains('hidden')) dd.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    document.addEventListener('click', function (ev) {
+      const wrap = document.getElementById('tools-menu-wrap');
+      if (wrap && !wrap.contains(ev.target)) closeToolsMenu();
+    });
+
+    // =========================================================================
+    // 11A-3. POPUP KETERANGAN & KAMUS ISTILAH UNTUK ORANG AWAM
+    // =========================================================================
+    const HELP_TOPICS = {
+      rab: {
+        title: 'Total RAB (Rencana Anggaran Biaya)',
+        short: 'Perkiraan total biaya pembukaan/renovasi toko yang sudah disetujui sebelum proyek jalan.',
+        detail: 'Di dalamnya terbagi dua: <b>BY IDM</b> (dikerjakan dan ditagihkan lewat Indomaret) dan <b>BY FSEE</b> (dikerjakan/dibayar langsung oleh pemilik waralaba/Franchisee, sehingga tidak masuk tagihan LPD IDM).'
+      },
+      investasi: {
+        title: 'Investasi Disetor',
+        short: 'Total uang yang sudah disetorkan oleh Franchisee (pemilik toko) ke Indomaret.',
+        detail: 'Biasanya terdiri dari <b>Dana Cadangan (Termin 1)</b> ditambah <b>Transfer Pelunasan (Termin 2)</b>. Uang inilah yang dipakai untuk membayar semua item realisasi di LPD.'
+      },
+      realisasi: {
+        title: 'Total Realisasi (DPP + PPN)',
+        short: 'Total uang yang benar-benar sudah terpakai berdasarkan invoice/tagihan resmi yang masuk.',
+        detail: '<b>DPP</b> = harga barang/jasa sebelum pajak. <b>PPN</b> = pajak (umumnya 11%). Jadi <b>Total Realisasi = DPP + PPN</b>.'
+      },
+      sisa_lpd: {
+        title: 'Sisa LPD (Lebih / Kurang Setor)',
+        short: 'Selisih antara uang yang disetor Franchisee dengan total realisasi yang terpakai.',
+        detail: 'Jika <b>positif (hijau)</b> artinya <b>Lebih Setor</b> (ada sisa dana yang bisa dikembalikan/diperhitungkan ke Franchisee). Jika <b>negatif (merah)</b> artinya <b>Kurang Setor</b> (Franchisee perlu menambah setoran).'
+      },
+      dff: {
+        title: 'Data Invoice / Tarikan Oracle DFF',
+        short: 'Daftar mentah semua tagihan (invoice) toko yang ditarik dari sistem Oracle.',
+        detail: 'Data ini masih campur (kadang ada tagihan operasional rutin atau toko lain). Sistem akan otomatis menyaring dan mencocokkan mana yang benar-benar milik RAB toko ini.'
+      },
+      rekon_dff: {
+        title: 'Cek Invoice Masuk RAB (Anti-Double)',
+        short: 'Tempat memeriksa invoice mana saja yang lolos masuk ke laporan LPD dan memastikan tidak ada tagihan dobel.',
+        detail: 'Jika satu item RAB punya lebih dari satu invoice (misal tagihan bertahap atau koreksi), akan muncul tanda <b>Multi</b> supaya Anda bisa memilih mana yang dipakai atau digabung.'
+      },
+      master_lpd: {
+        title: 'Rekap Master LPD & BA Tidak Realisasi',
+        short: 'Tabel utama yang membandingkan Estimasi RAB vs Realisasi Invoice untuk setiap item pekerjaan/barang.',
+        detail: 'Item yang masih Rp 0 akan ditandai <b>Belum Realisasi</b>. Jika suatu item memang batal/tidak jadi dikerjakan dan sudah ada <b>Berita Acara (BA)</b>, tandai sebagai <b>BA Tidak Realisasi</b> agar status toko dianggap <b>CLEAR</b>.'
+      },
+      pdf_rekon: {
+        title: 'Cocokkan Hasil Web vs PDF LPD Oracle',
+        short: 'Langkah cek akhir untuk memastikan angka di web 100% klop dengan PDF LPD keluaran program Oracle.',
+        detail: 'Upload PDF LPD dari Oracle di Tab 5. Kalau statusnya hijau (<b>MATCH</b>), berarti hitungan sudah sama persis. Kalau <b>SELISIH</b>, sistem langsung menunjukkan baris mana yang beda.'
+      },
+      kamus_mapping: {
+        title: 'Kamus Mapping Otomatis',
+        short: 'Buku catatan pintar yang mengingat pasangan invoice & item RAB yang pernah Anda cocokkan secara manual.',
+        detail: 'Kalau ada invoice Oracle yang kodenya beda tapi Anda pasangkan manual sekali di Tab 3, web akan menyimpannya di Kamus Mapping. Di toko berikutnya dengan item serupa, sistem otomatis langsung cocok! Kamus ini juga bisa di-Export (.json) dan dibagikan ke admin cabang lain.'
+      },
+      excel_v2: {
+        title: 'Bedanya Excel V1 dan Excel V2',
+        short: 'Keduanya memakai data yang sama, hanya beda format susunan sheet untuk kebutuhan laporan.',
+        detail: '<b>Excel V1</b> adalah format standar Master LPD REG2. <b>Excel V2</b> adalah format 6 sheet lengkap (<i>Rekon FU, RAB vs Realisasi, blm realisasi, LPD per Toko, DFF, RAB</i>) dengan rumus saling terhubung antar-sheet.'
+      }
+    };
+
+    let activeHelpTopicKey = 'rab';
+
+    function openHelpPopup(topicKey) {
+      const modal = document.getElementById('modal-help-popup');
+      if (!modal) return;
+      if (topicKey && topicKey !== 'all' && HELP_TOPICS[topicKey]) {
+        activeHelpTopicKey = topicKey;
+        switchHelpTab('focus');
+      } else {
+        switchHelpTab('steps');
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function switchHelpTab(mode) {
+      const body = document.getElementById('help-popup-body');
+      const titleEl = document.getElementById('help-popup-title');
+      if (!body) return;
+
+      ['focus', 'steps', 'glossary'].forEach(t => {
+        const b = document.getElementById('help-tab-' + t);
+        if (!b) return;
+        if (t === mode) {
+          b.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-sm transition cursor-pointer';
+        } else {
+          b.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 transition cursor-pointer';
+        }
+      });
+
+      if (mode === 'focus') {
+        const tp = HELP_TOPICS[activeHelpTopicKey] || HELP_TOPICS.rab;
+        if (titleEl) titleEl.textContent = tp.title;
+        body.innerHTML =
+          '<div class="p-4 rounded-xl bg-sky-50/70 border border-sky-200/80 space-y-2">' +
+            '<div class="text-sm font-bold text-slate-900">' + tp.title + '</div>' +
+            '<p class="text-xs sm:text-sm text-slate-800 font-medium">' + tp.short + '</p>' +
+            '<p class="text-xs text-slate-600 leading-relaxed">' + tp.detail + '</p>' +
+          '</div>' +
+          '<div class="pt-1">' +
+            '<div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Topik Lainnya</div>' +
+            '<div class="flex flex-wrap gap-1.5">' +
+              Object.keys(HELP_TOPICS).map(k =>
+                '<button type="button" onclick="activeHelpTopicKey=\'' + k + '\'; switchHelpTab(\'focus\')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer ' +
+                (k === activeHelpTopicKey ? 'bg-indigo-50 border-indigo-300 text-indigo-700' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50') +
+                '">' + HELP_TOPICS[k].title.split('(')[0].trim() + '</button>'
+              ).join('') +
+            '</div>' +
+          '</div>';
+      } else if (mode === 'steps') {
+        if (titleEl) titleEl.textContent = 'Alur Kerja Cepat (5 Langkah)';
+        const steps = [
+          ['1. Isi Data Toko & Upload RAB (Tab 1)', 'Upload file Excel/PDF RAB toko, atau pakai tombol <b>Upload LPD (.xlsx)</b> di atas untuk sekaligus mengisi RAB + Invoice.'],
+          ['2. Upload Tarikan Invoice Oracle (Tab 2)', 'Upload file Excel/CSV tarikan DFF dari Oracle (atau paste langsung). Sistem otomatis mencocokkan invoice ke item RAB.'],
+          ['3. Cek Invoice & Cegah Dobel (Tab 3)', 'Periksa daftar invoice yang lolos. Jika ada tanda <b>Multi</b>, pastikan tidak ada tagihan yang terhitung ganda.'],
+          ['4. Pantau Master LPD & Item Belum Realisasi (Tab 4)', 'Lihat item mana yang sudah realisasi dan mana yang masih kosong. Jika ada item batal dengan Berita Acara, centang <b>BA Tidak Realisasi</b>.'],
+          ['5. Cocokkan PDF LPD & Download Excel (Tab 5)', 'Upload PDF LPD Oracle untuk cek apakah totalnya <b>MATCH</b>, lalu klik <b>Excel V1</b> atau <b>Excel V2</b> di kanan atas untuk mengunduh laporan jadi.']
+        ];
+        body.innerHTML = steps.map(s =>
+          '<div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">' +
+            '<div class="font-bold text-slate-900 text-xs sm:text-sm">' + s[0] + '</div>' +
+            '<div class="text-xs text-slate-600 mt-1">' + s[1] + '</div>' +
+          '</div>'
+        ).join('');
+      } else {
+        if (titleEl) titleEl.textContent = 'Kamus Istilah LPD (Bahasa Sederhana)';
+        body.innerHTML = Object.keys(HELP_TOPICS).map(k => {
+          const tp = HELP_TOPICS[k];
+          return '<div class="p-3.5 rounded-xl bg-white border border-slate-200/80 space-y-1">' +
+            '<div class="font-bold text-indigo-900 text-xs sm:text-sm">' + tp.title + '</div>' +
+            '<div class="text-xs text-slate-700 font-medium">' + tp.short + '</div>' +
+            '<div class="text-xs text-slate-500">' + tp.detail + '</div>' +
+          '</div>';
+        }).join('');
+      }
+    }
+
+    async function buildExcelV2BufferForCurrentState(silent) {
+        const m = computeModel();
+        const cab = normalizeCabangCode(state.meta && state.meta.cabang);
+        const kodeRaw = String((state.meta && state.meta.kodeToko) || 'TOKO').trim().toUpperCase();
+        const kode = kodeRaw.replace(/[^A-Z0-9_-]/gi, '') || 'TOKO';
+        const nama = String((state.meta && state.meta.namaToko) || '').trim();
+        const namaClean = nama.replace(/[^A-Z0-9 _-]/gi, '').trim().replace(/\s+/g, '_').slice(0, 28);
+        const noRab = String((state.meta && state.meta.noRab) || '-').trim();
+        const fileName = 'Laporan_LPD_V2_' + cab + '_' + kode + (namaClean ? '_' + namaClean : '') + '.xlsx';
+
+        if (typeof ExcelJS === 'undefined') {
+          showToast('Memuat generator Excel (.xlsx)...', 'info');
+          await ensureExcelJS();
+        }
+        if (!silent) showToast('Menyusun Laporan Excel V2 (' + fileName + ')...', 'info');
+
+        const wb = new ExcelJS.Workbook();
+        wb.creator = 'LPD Automation REG2 — V2';
+        wb.created = new Date();
+
+        const borderThin = {
+          top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+          right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+        };
+        const numFmtRp = m.roundPpn ? '#,##0' : '#,##0.00';
+
+        // Prepare realized DFF rows grouped by masterId
+        const realDffRows = getRealizedDffRowsWithPpn(m);
+        const realDffByMaster = new Map();
+        realDffRows.forEach(d => {
+          if (!realDffByMaster.has(d.masterId)) realDffByMaster.set(d.masterId, []);
+          realDffByMaster.get(d.masterId).push(d);
+        });
+        const dlSorted = [...(m.diluarRabRows || [])].sort((a, b) => (b.total || 0) - (a.total || 0));
+
+        // Safe sheet name for LPD Toko (<KODE_TOKO>)
+        const lpdSheetName = (kode.replace(/[\\/*?:\[\]]/g, '').slice(0, 31) || 'LPD_TOKO');
+        const lpdSheetRef = "'" + lpdSheetName.replace(/'/g, "''") + "'";
+
+        // Pre-compute kas masuk lines so Rekon FU knows exact target row on <KODE_TOKO> sheet
+        const danaCad = Number((state.meta && state.meta.danaCadangan) || 0);
+        const trfT2 = Number((state.meta && state.meta.transferTermin2) || 0);
+        const totInv = Number(m.totalInvestasi) || (danaCad + trfT2);
+        const kasMasukItems = [];
+        if (danaCad > 0) kasMasukItems.push({ desc: 'DANA CADANGAN / TERMIN 1 ' + kode, amount: danaCad });
+        if (trfT2 > 0) kasMasukItems.push({ desc: 'TRANSFER INVESTASI / TERMIN 2 ' + kode, amount: trfT2 });
+        if (!kasMasukItems.length) kasMasukItems.push({ desc: 'SET INVESTASI ' + kode, amount: totInv });
+        // On sheet <KODE_TOKO>: Row 5 = Kas Masuk Header, Rows 6..(5+len) = items, Row (6+len) = TOTAL KAS MASUK
+        const lpdKasMasukStartRow = 6;
+        const lpdKasMasukEndRow = 5 + kasMasukItems.length;
+        const lpdKasMasukTotRow = lpdKasMasukEndRow + 1;
+
+        // =====================================================================
+        // SHEET 1: Rekon FU (Ringkasan per Kategori + Ringkasan Investasi)
+        // =====================================================================
+        const wsFu = wb.addWorksheet('Rekon FU', { views: [{ state: 'frozen', ySplit: 4 }] });
+        wsFu.columns = [
+          { width: 42 }, // A: Desc
+          { width: 19 }, // B: Estimasi
+          { width: 19 }, // C: Realisasi
+          { width: 19 }, // D: Selisih
+          { width: 34 }  // E: Keterangan
+        ];
+
+        wsFu.mergeCells('A1:C1');
+        wsFu.getCell('A1').value = 'Toko : ' + kode + (nama ? ' - ' + nama : '');
+        wsFu.getCell('A1').font = { bold: true, size: 12, color: { argb: 'FF0F172A' } };
+        wsFu.getCell('D1').value = 'WARALABA';
+        wsFu.getCell('D1').font = { bold: true, size: 11, color: { argb: 'FF312E81' } };
+        wsFu.getCell('D1').alignment = { horizontal: 'center' };
+
+        wsFu.mergeCells('A2:E2');
+        wsFu.getCell('A2').value = 'Cabang : ' + cab + '   |   No. RAB : ' + noRab;
+        wsFu.getCell('A2').font = { size: 10, color: { argb: 'FF475569' } };
+
+        const fuHdr = wsFu.getRow(4);
+        fuHdr.height = 22;
+        ['Desc (by IDM)', 'Estimasi', 'Realisasi', 'Selisih', 'Keterangan'].forEach((t, i) => {
+          const c = fuHdr.getCell(i + 1);
+          c.value = t;
+          c.font = { bold: true, size: 10, color: { argb: 'FFFFFFFF' } };
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+          c.alignment = { vertical: 'middle', horizontal: i === 0 || i === 4 ? 'left' : 'right' };
+          c.border = borderThin;
+        });
+
+        // Build category summary rows for by IDM
+        const fuIdmRows = [];
+        MASTER_GROUPS.forEach(grp => {
+          const grpItems = m.masterComputed.filter(r => r.group === grp && r.pihak !== 'BY FSEE');
+          if (!grpItems.length) return;
+          if (grp === 'UTAMA / PEKERJAAN') {
+            grpItems.forEach(it => {
+              const ket = it.realTotal > 0
+                ? 'Sudah Realisasi'
+                : (it.baTidakRealisasi ? ('BA Tidak Realisasi' + (it.baNo ? ' (' + it.baNo + ')' : '')) : 'Belum Realisasi');
+              fuIdmRows.push({
+                desc: it.uraian,
+                est: Number(it.estimasi) || 0,
+                real: Number(it.realTotal) || 0,
+                ket
+              });
+            });
+          } else {
+            const sumEst = grpItems.reduce((s, r) => s + (Number(r.estimasi) || 0), 0);
+            const sumReal = grpItems.reduce((s, r) => s + (Number(r.realTotal) || 0), 0);
+            const blmCnt = grpItems.filter(r => r.realTotal <= 0 && !r.baTidakRealisasi).length;
+            const baCnt = grpItems.filter(r => r.realTotal <= 0 && r.baTidakRealisasi).length;
+            let ket = 'Clear';
+            if (blmCnt > 0) ket = 'Belum Realisasi (' + blmCnt + ' item)';
+            else if (baCnt > 0) ket = 'Clear (BA: ' + baCnt + ' item)';
+            fuIdmRows.push({ desc: grp, est: sumEst, real: sumReal, ket });
+          }
+        });
+        // Transaksi Di Luar RAB tidak diikutkan ke perhitungan Rekon FU (dilampirkan di sheet DFF)
+
+        let fuRow = 5;
+        const fuIdmStart = fuRow;
+        fuIdmRows.forEach(rowObj => {
+          const r = wsFu.getRow(fuRow);
+          r.getCell(1).value = rowObj.desc;
+          r.getCell(2).value = rowObj.est;
+          r.getCell(3).value = rowObj.real;
+          r.getCell(4).value = { formula: 'B' + fuRow + '-C' + fuRow, result: rowObj.est - rowObj.real };
+          r.getCell(5).value = rowObj.ket;
+          for (let c = 1; c <= 5; c++) {
+            const cell = r.getCell(c);
+            cell.border = borderThin;
+            if (c >= 2 && c <= 4) cell.numFmt = numFmtRp;
+          }
+          if (rowObj.ket.startsWith('Belum')) {
+            r.getCell(5).font = { color: { argb: 'FFB45309' }, bold: true };
+          } else if (rowObj.ket.startsWith('Clear') || rowObj.ket === 'Sudah Realisasi') {
+            r.getCell(5).font = { color: { argb: 'FF047857' } };
+          }
+          fuRow++;
+        });
+        const fuIdmEnd = Math.max(fuIdmStart, fuRow - 1);
+
+        // Blank separator + by FSEE / Sewa section
+        fuRow++;
+        const fseeHdr = wsFu.getRow(fuRow);
+        fseeHdr.height = 20;
+        ['Desc (by FSEE / Sewa)', 'Estimasi', '', '', 'Keterangan'].forEach((t, i) => {
+          const c = fseeHdr.getCell(i + 1);
+          c.value = t;
+          c.font = { bold: true, size: 10, color: { argb: 'FF78350F' } };
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } };
+          c.border = borderThin;
+        });
+        fuRow++;
+
+        const fseeItems = m.masterComputed.filter(r => r.pihak === 'BY FSEE');
+        const fuFseeStart = fuRow;
+        if (fseeItems.length > 0) {
+          fseeItems.forEach(it => {
+            const r = wsFu.getRow(fuRow);
+            r.getCell(1).value = it.uraian;
+            r.getCell(2).value = Number(it.estimasi) || 0;
+            r.getCell(2).numFmt = numFmtRp;
+            r.getCell(5).value = 'BY FSEE';
+            for (let c = 1; c <= 5; c++) r.getCell(c).border = borderThin;
+            fuRow++;
+          });
+        } else {
+          const r = wsFu.getRow(fuRow);
+          r.getCell(1).value = 'Tidak ada pekerjaan BY FSEE';
+          r.getCell(2).value = 0;
+          r.getCell(2).numFmt = numFmtRp;
+          r.getCell(5).value = '-';
+          for (let c = 1; c <= 5; c++) r.getCell(c).border = borderThin;
+          fuRow++;
+        }
+        const fuFseeEnd = fuRow - 1;
+
+        // Financial Summary Block on Rekon FU
+        fuRow++;
+        const sumIdmEst = fuIdmRows.reduce((s, x) => s + x.est, 0);
+        const sumIdmReal = fuIdmRows.reduce((s, x) => s + x.real, 0);
+        const sumFseeEst = fseeItems.reduce((s, x) => s + (Number(x.estimasi) || 0), 0);
+
+        const rowPekIdm = fuRow++;
+        wsFu.getRow(rowPekIdm).getCell(1).value = 'Pekerjaan by IDM';
+        wsFu.getRow(rowPekIdm).getCell(2).value = fuIdmRows.length ? { formula: 'SUM(B' + fuIdmStart + ':B' + fuIdmEnd + ')', result: sumIdmEst } : 0;
+        wsFu.getRow(rowPekIdm).getCell(3).value = fuIdmRows.length ? { formula: 'SUM(C' + fuIdmStart + ':C' + fuIdmEnd + ')', result: sumIdmReal } : 0;
+        wsFu.getRow(rowPekIdm).getCell(4).value = { formula: 'B' + rowPekIdm + '-C' + rowPekIdm, result: sumIdmEst - sumIdmReal };
+        wsFu.getRow(rowPekIdm).getCell(5).value = 'Selisih RAB vs Realisasi';
+
+        const rowPekFsee = fuRow++;
+        wsFu.getRow(rowPekFsee).getCell(1).value = 'Pekerjaan by FSEE / Sewa';
+        wsFu.getRow(rowPekFsee).getCell(2).value = { formula: 'SUM(B' + fuFseeStart + ':B' + fuFseeEnd + ')', result: sumFseeEst };
+        wsFu.getRow(rowPekFsee).getCell(5).value = 'Ditanggung Franchisee';
+
+        const rowTotRab = fuRow++;
+        wsFu.getRow(rowTotRab).getCell(1).value = 'Total RAB';
+        wsFu.getRow(rowTotRab).getCell(2).value = { formula: 'B' + rowPekIdm + '+B' + rowPekFsee, result: sumIdmEst + sumFseeEst };
+        wsFu.getRow(rowTotRab).getCell(5).value = 'IDM + FSEE';
+
+        const rowSetoran = fuRow++;
+        wsFu.getRow(rowSetoran).getCell(1).value = 'Setoran Investasi';
+        wsFu.getRow(rowSetoran).getCell(2).value = { formula: lpdSheetRef + '!F' + lpdKasMasukTotRow, result: totInv };
+        wsFu.getRow(rowSetoran).getCell(5).value = 'Link ke Total Kas Masuk (' + lpdSheetName + ')';
+
+        const rowSelInv = fuRow++;
+        wsFu.getRow(rowSelInv).getCell(1).value = 'Selisih Investasi';
+        wsFu.getRow(rowSelInv).getCell(2).value = { formula: 'B' + rowSetoran + '-B' + rowTotRab + '+B' + rowPekFsee, result: totInv - (sumIdmEst + sumFseeEst) + sumFseeEst };
+        wsFu.getRow(rowSelInv).getCell(5).value = 'Setoran - RAB by IDM';
+
+        const lebihKurangVal = totInv - sumIdmReal;
+        const rowLebihKurang = fuRow++;
+        wsFu.getRow(rowLebihKurang).getCell(1).value = 'Lebih / (Kurang) Setor LPD';
+        wsFu.getRow(rowLebihKurang).getCell(2).value = { formula: 'B' + rowSetoran + '-C' + rowPekIdm, result: lebihKurangVal };
+        wsFu.getRow(rowLebihKurang).getCell(5).value = lebihKurangVal >= 0 ? 'Lebih Setor' : 'Kurang Setor';
+
+        [rowPekIdm, rowPekFsee, rowTotRab, rowSetoran, rowSelInv, rowLebihKurang].forEach(rn => {
+          const r = wsFu.getRow(rn);
+          const isHighlight = rn === rowLebihKurang || rn === rowTotRab;
+          for (let c = 1; c <= 5; c++) {
+            const cell = r.getCell(c);
+            cell.border = borderThin;
+            cell.font = {
+              bold: isHighlight || rn === rowPekIdm || rn === rowSetoran,
+              color: {
+                argb: rn === rowLebihKurang
+                  ? (lebihKurangVal >= 0 ? 'FF065F46' : 'FF9F1239')
+                  : (rn === rowSetoran ? 'FF312E81' : 'FF0F172A')
+              }
+            };
+            if (rn === rowTotRab) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+            if (rn === rowSetoran) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEEF2FF' } };
+            if (rn === rowLebihKurang) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: lebihKurangVal >= 0 ? 'FFECFDF5' : 'FFFFF1F2' } };
+            if (c >= 2 && c <= 4 && cell.value !== null && cell.value !== undefined && cell.value !== '') cell.numFmt = numFmtRp;
+          }
+        });
+
+        // =====================================================================
+        // SHEET 2: RAB vs Realisasi (Format V2 — 9 Kolom + Multi-Invoice Row)
+        // =====================================================================
+        const wsRvR = wb.addWorksheet('RAB vs Realisasi', { views: [{ state: 'frozen', ySplit: 7 }] });
+        wsRvR.columns = [
+          { width: 6 },  // A: No
+          { width: 16 }, // B: Kode (PLU)
+          { width: 42 }, // C: RAB
+          { width: 17 }, // D: DPP + PPN (Estimasi)
+          { width: 16 }, // E: REALISASI DPP
+          { width: 15 }, // F: REALISASI PPN
+          { width: 17 }, // G: REALISASI DPP + PPN
+          { width: 28 }, // H: INVOICE NUMBER
+          { width: 32 }  // I: KETERANGAN
+        ];
+
+        wsRvR.mergeCells('A1:I1'); wsRvR.getCell('A1').value = 'Nomor RAB : ' + noRab; wsRvR.getCell('A1').font = { bold: true, size: 11 };
+        wsRvR.mergeCells('A2:I2'); wsRvR.getCell('A2').value = 'Kode / Nama Cabang IDM Tujuan : ' + cab; wsRvR.getCell('A2').font = { size: 10, color: { argb: 'FF475569' } };
+        wsRvR.mergeCells('A3:I3'); wsRvR.getCell('A3').value = 'Tipe Toko : WARALABA'; wsRvR.getCell('A3').font = { size: 10, color: { argb: 'FF475569' } };
+        wsRvR.mergeCells('A4:I4'); wsRvR.getCell('A4').value = 'Nama Toko : ' + (nama || '-') + ' - ' + kode; wsRvR.getCell('A4').font = { bold: true, size: 11, color: { argb: 'FF0F172A' } };
+
+        wsRvR.mergeCells('A6:A7'); wsRvR.getCell('A6').value = 'No';
+        wsRvR.mergeCells('B6:B7'); wsRvR.getCell('B6').value = 'Kode';
+        wsRvR.mergeCells('C6:C7'); wsRvR.getCell('C6').value = 'RAB';
+        wsRvR.mergeCells('D6:D7'); wsRvR.getCell('D6').value = 'DPP + PPN';
+        wsRvR.mergeCells('E6:G6'); wsRvR.getCell('E6').value = 'REALISASI';
+        wsRvR.getCell('E7').value = 'DPP';
+        wsRvR.getCell('F7').value = 'PPN';
+        wsRvR.getCell('G7').value = 'DPP + PPN';
+        wsRvR.mergeCells('H6:H7'); wsRvR.getCell('H6').value = 'INVOICE NUMBER';
+        wsRvR.mergeCells('I6:I7'); wsRvR.getCell('I6').value = 'KETERANGAN';
+
+        [6, 7].forEach(rNum => {
+          const row = wsRvR.getRow(rNum);
+          row.height = 20;
+          for (let c = 1; c <= 9; c++) {
+            const cell = row.getCell(c);
+            cell.font = { bold: true, size: 10, color: { argb: 'FFFFFFFF' } };
+            cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: (c >= 5 && c <= 7) ? 'FF312E81' : 'FF0F172A' } };
+            cell.border = borderThin;
+          }
+        });
+
+        let rvrRow = 8;
+        const rvrFirstDataRow = 8;
+        let rvrNo = 1;
+
+        MASTER_GROUPS.forEach(grp => {
+          const items = m.masterComputed.filter(r => r.group === grp);
+          if (!items.length) return;
+          wsRvR.mergeCells(rvrRow, 1, rvrRow, 9);
+          wsRvR.getCell(rvrRow, 1).value = grp;
+          for (let c = 1; c <= 9; c++) {
+            const cell = wsRvR.getCell(rvrRow, c);
+            cell.font = { bold: true, size: 10, color: { argb: 'FF1E1B4B' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+            cell.border = borderThin;
+          }
+          rvrRow++;
+
+          items.forEach(it => {
+            const dffs = realDffByMaster.get(it.id) || [];
+            const ketStatus = it.pihak === 'BY FSEE'
+              ? 'BY FSEE'
+              : (it.realTotal > 0
+                ? 'SUDAH REALISASI'
+                : (it.baTidakRealisasi ? ('BA TIDAK REALISASI' + (it.baNo ? ' (' + it.baNo + ')' : '')) : 'BELUM REALISASI'));
+
+            const firstDff = dffs.length > 0 ? dffs[0] : null;
+            const row = wsRvR.getRow(rvrRow);
+            row.getCell(1).value = rvrNo++;
+            row.getCell(1).alignment = { horizontal: 'center' };
+            row.getCell(2).value = String(it.plu || '');
+            row.getCell(2).numFmt = '@';
+            row.getCell(3).value = it.uraian;
+            row.getCell(4).value = Number(it.estimasi) || 0;
+            row.getCell(4).numFmt = numFmtRp;
+
+            const dpp1 = firstDff ? firstDff.calcDpp : (Number(it.realDpp) || 0);
+            const ppn1 = firstDff ? firstDff.calcPpn : (Number(it.realPpn) || 0);
+            const tot1 = firstDff ? firstDff.calcTotal : (Number(it.realTotal) || 0);
+            row.getCell(5).value = dpp1;
+            row.getCell(6).value = ppn1;
+            row.getCell(7).value = { formula: 'E' + rvrRow + '+F' + rvrRow, result: tot1 };
+            row.getCell(8).value = firstDff ? String(firstDff.invoice || '') : String(it.invoiceStr || '');
+            row.getCell(8).numFmt = '@';
+            row.getCell(9).value = ketStatus;
+
+            for (let c = 1; c <= 9; c++) {
+              row.getCell(c).border = borderThin;
+              if (c >= 5 && c <= 7) row.getCell(c).numFmt = numFmtRp;
+              if (it.realTotal === 0 && it.baTidakRealisasi) {
+                row.getCell(c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE0F2FE' } };
+              } else if (it.realTotal === 0 && it.pihak !== 'BY FSEE') {
+                row.getCell(c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFBEB' } };
+              }
+            }
+            rvrRow++;
+
+            // Additional invoices for the same RAB item sit cleanly on subsequent rows
+            for (let k = 1; k < dffs.length; k++) {
+              const dExtra = dffs[k];
+              const er = wsRvR.getRow(rvrRow);
+              er.getCell(1).value = '';
+              er.getCell(2).value = String(dExtra.plu || '');
+              er.getCell(2).numFmt = '@';
+              er.getCell(3).value = '↳ ' + (dExtra.deskripsi || it.uraian);
+              er.getCell(3).font = { italic: true, color: { argb: 'FF475569' } };
+              er.getCell(4).value = 0;
+              er.getCell(5).value = dExtra.calcDpp;
+              er.getCell(6).value = dExtra.calcPpn;
+              er.getCell(7).value = { formula: 'E' + rvrRow + '+F' + rvrRow, result: dExtra.calcTotal };
+              er.getCell(8).value = String(dExtra.invoice || '');
+              er.getCell(8).numFmt = '@';
+              er.getCell(9).value = 'Lanjutan invoice';
+              for (let c = 1; c <= 9; c++) {
+                er.getCell(c).border = borderThin;
+                if (c >= 4 && c <= 7) er.getCell(c).numFmt = numFmtRp;
+              }
+              rvrRow++;
+            }
+          });
+        });
+
+        const rvrLastDataRow = Math.max(rvrFirstDataRow, rvrRow - 1);
+        const rvrGrandDpp = Number(m.totalRealDpp) || 0;
+        const rvrGrandPpn = Number(m.totalRealPpn) || 0;
+        const rvrGrandTot = Number(m.totalReal) || 0;
+
+        const rvrGrandRow = rvrRow++;
+        wsRvR.mergeCells(rvrGrandRow, 1, rvrGrandRow, 3);
+        wsRvR.getCell(rvrGrandRow, 1).value = 'GRAND TOTAL';
+        wsRvR.getCell(rvrGrandRow, 1).alignment = { horizontal: 'right' };
+        wsRvR.getCell(rvrGrandRow, 4).value = { formula: 'SUM(D' + rvrFirstDataRow + ':D' + rvrLastDataRow + ')', result: m.totalRab };
+        wsRvR.getCell(rvrGrandRow, 5).value = { formula: 'SUM(E' + rvrFirstDataRow + ':E' + rvrLastDataRow + ')', result: rvrGrandDpp };
+        wsRvR.getCell(rvrGrandRow, 6).value = { formula: 'SUM(F' + rvrFirstDataRow + ':F' + rvrLastDataRow + ')', result: rvrGrandPpn };
+        wsRvR.getCell(rvrGrandRow, 7).value = { formula: 'SUM(G' + rvrFirstDataRow + ':G' + rvrLastDataRow + ')', result: rvrGrandTot };
+        wsRvR.getCell(rvrGrandRow, 8).value = '';
+        wsRvR.getCell(rvrGrandRow, 9).value = m.belumText;
+        for (let c = 1; c <= 9; c++) {
+          const cell = wsRvR.getCell(rvrGrandRow, c);
+          cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+          cell.border = borderThin;
+          if (c >= 4 && c <= 7) cell.numFmt = numFmtRp;
+        }
+
+        // KAS MASUK, KAS KELUAR, LEBIH/(KURANG) SETOR footer on RAB vs Realisasi
+        rvrRow++;
+        const kmHdrRow = rvrRow++;
+        wsRvR.mergeCells(kmHdrRow, 1, kmHdrRow, 6);
+        wsRvR.getCell(kmHdrRow, 1).value = 'KAS MASUK (SETORAN INVESTASI)';
+        wsRvR.getCell(kmHdrRow, 7).value = 'AMOUNT';
+        for (let c = 1; c <= 9; c++) {
+          const cell = wsRvR.getCell(kmHdrRow, c);
+          cell.font = { bold: true, color: { argb: 'FF312E81' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEEF2FF' } };
+          cell.border = borderThin;
+        }
+
+        const rvrKmStart = rvrRow;
+        kasMasukItems.forEach(km => {
+          wsRvR.mergeCells(rvrRow, 1, rvrRow, 6);
+          wsRvR.getCell(rvrRow, 1).value = km.desc;
+          wsRvR.getCell(rvrRow, 7).value = km.amount;
+          wsRvR.getCell(rvrRow, 7).numFmt = numFmtRp;
+          for (let c = 1; c <= 9; c++) wsRvR.getCell(rvrRow, c).border = borderThin;
+          rvrRow++;
+        });
+        const rvrKmEnd = rvrRow - 1;
+
+        const rvrKmTotRow = rvrRow++;
+        wsRvR.mergeCells(rvrKmTotRow, 1, rvrKmTotRow, 6);
+        wsRvR.getCell(rvrKmTotRow, 1).value = 'TOTAL KAS MASUK';
+        wsRvR.getCell(rvrKmTotRow, 1).alignment = { horizontal: 'right' };
+        wsRvR.getCell(rvrKmTotRow, 7).value = { formula: 'SUM(G' + rvrKmStart + ':G' + rvrKmEnd + ')', result: totInv };
+        wsRvR.getCell(rvrKmTotRow, 7).numFmt = numFmtRp;
+        for (let c = 1; c <= 9; c++) {
+          wsRvR.getCell(rvrKmTotRow, c).font = { bold: true };
+          wsRvR.getCell(rvrKmTotRow, c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+          wsRvR.getCell(rvrKmTotRow, c).border = borderThin;
+        }
+
+        const rvrKkRow = rvrRow++;
+        wsRvR.mergeCells(rvrKkRow, 1, rvrKkRow, 6);
+        wsRvR.getCell(rvrKkRow, 1).value = 'TOTAL KAS KELUAR (REALISASI LPD)';
+        wsRvR.getCell(rvrKkRow, 1).alignment = { horizontal: 'right' };
+        wsRvR.getCell(rvrKkRow, 7).value = { formula: 'G' + rvrGrandRow, result: rvrGrandTot };
+        wsRvR.getCell(rvrKkRow, 7).numFmt = numFmtRp;
+        for (let c = 1; c <= 9; c++) {
+          wsRvR.getCell(rvrKkRow, c).font = { bold: true };
+          wsRvR.getCell(rvrKkRow, c).border = borderThin;
+        }
+
+        const rvrDiffSetor = totInv - rvrGrandTot;
+        const rvrLkRow = rvrRow++;
+        wsRvR.mergeCells(rvrLkRow, 1, rvrLkRow, 6);
+        wsRvR.getCell(rvrLkRow, 1).value = 'LEBIH / (KURANG) SETOR';
+        wsRvR.getCell(rvrLkRow, 1).alignment = { horizontal: 'right' };
+        wsRvR.getCell(rvrLkRow, 7).value = { formula: 'G' + rvrKmTotRow + '-G' + rvrKkRow, result: rvrDiffSetor };
+        wsRvR.getCell(rvrLkRow, 7).numFmt = numFmtRp;
+        wsRvR.getCell(rvrLkRow, 9).value = rvrDiffSetor >= 0 ? 'LEBIH SETOR' : 'KURANG SETOR';
+        for (let c = 1; c <= 9; c++) {
+          const cell = wsRvR.getCell(rvrLkRow, c);
+          cell.font = { bold: true, color: { argb: rvrDiffSetor >= 0 ? 'FF065F46' : 'FF9F1239' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: rvrDiffSetor >= 0 ? 'FFECFDF5' : 'FFFFF1F2' } };
+          cell.border = borderThin;
+        }
+
+        // =====================================================================
+        // SHEET 3: blm realisasi (6 Kolom Bersih Item Belum Realisasi)
+        // =====================================================================
+        const wsBlm = wb.addWorksheet('blm realisasi', { views: [{ state: 'frozen', ySplit: 4 }] });
+        wsBlm.columns = [
+          { width: 6 },  // A: No
+          { width: 16 }, // B: Kode
+          { width: 44 }, // C: RAB
+          { width: 19 }, // D: DPP + PPN
+          { width: 22 }, // E: INVOICE NUMBER
+          { width: 32 }  // F: KETERANGAN
+        ];
+
+        wsBlm.mergeCells('A1:F1');
+        wsBlm.getCell('A1').value = 'BELUM REALISASI TOKO ' + (nama || kode) + ' (' + kode + ')';
+        wsBlm.getCell('A1').font = { bold: true, size: 12, color: { argb: 'FF0F172A' } };
+        wsBlm.mergeCells('A2:F2');
+        wsBlm.getCell('A2').value = 'Cabang: ' + cab + '   |   No. RAB: ' + noRab;
+        wsBlm.getCell('A2').font = { size: 10, color: { argb: 'FF475569' } };
+
+        const blmHdr = wsBlm.getRow(4);
+        blmHdr.height = 22;
+        ['No', 'Kode', 'RAB', 'DPP + PPN', 'INVOICE NUMBER', 'KETERANGAN'].forEach((t, i) => {
+          const c = blmHdr.getCell(i + 1);
+          c.value = t;
+          c.font = { bold: true, size: 10, color: { argb: 'FFFFFFFF' } };
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF92400E' } };
+          c.alignment = { vertical: 'middle', horizontal: i === 0 ? 'center' : (i === 3 ? 'right' : 'left') };
+          c.border = borderThin;
+        });
+
+        let blmRow = 5;
+        const blmList = m.belumItems || [];
+        blmList.forEach((it, idx) => {
+          const pic = inferUnrealizedItemPic(it);
+          const r = wsBlm.getRow(blmRow++);
+          r.getCell(1).value = idx + 1;
+          r.getCell(1).alignment = { horizontal: 'center' };
+          r.getCell(2).value = String(it.plu || '');
+          r.getCell(2).numFmt = '@';
+          r.getCell(3).value = it.uraian;
+          r.getCell(4).value = Number(it.estimasi) || 0;
+          r.getCell(4).numFmt = numFmtRp;
+          r.getCell(5).value = '';
+          r.getCell(6).value = formatPicDeptLabel(pic);
+          for (let c = 1; c <= 6; c++) {
+            r.getCell(c).border = borderThin;
+            r.getCell(c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFBEB' } };
+          }
+        });
+
+        if (blmList.length > 0) {
+          const blmEnd = blmRow - 1;
+          const blmSumEst = blmList.reduce((s, it) => s + (Number(it.estimasi) || 0), 0);
+          const tr = wsBlm.getRow(blmRow++);
+          wsBlm.mergeCells(tr.number, 1, tr.number, 3);
+          tr.getCell(1).value = 'TOTAL BELUM REALISASI (' + blmList.length + ' ITEM)';
+          tr.getCell(1).alignment = { horizontal: 'right' };
+          tr.getCell(4).value = { formula: 'SUM(D5:D' + blmEnd + ')', result: blmSumEst };
+          tr.getCell(4).numFmt = numFmtRp;
+          tr.getCell(6).value = 'Follow-Up Aktif';
+          for (let c = 1; c <= 6; c++) {
+            tr.getCell(c).font = { bold: true, color: { argb: 'FFFFFFFF' } };
+            tr.getCell(c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+            tr.getCell(c).border = borderThin;
+          }
+        } else {
+          const r = wsBlm.getRow(blmRow++);
+          wsBlm.mergeCells(r.number, 1, r.number, 6);
+          r.getCell(1).value = 'CLEAR — Tidak ada item belum realisasi untuk toko ini.';
+          r.getCell(1).font = { bold: true, color: { argb: 'FF047857' } };
+          r.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFECFDF5' } };
+          for (let c = 1; c <= 6; c++) r.getCell(c).border = borderThin;
+        }
+
+        // Also note BA Tidak Realisasi items below (informational, excluded from total belum)
+        const baList = m.baItems || [];
+        if (baList.length > 0) {
+          blmRow++;
+          const baHdr = wsBlm.getRow(blmRow++);
+          wsBlm.mergeCells(baHdr.number, 1, baHdr.number, 6);
+          baHdr.getCell(1).value = 'CATATAN: ITEM BA TIDAK REALISASI (SUDAH CLEAR — TIDAK MASUK OUTS)';
+          baHdr.getCell(1).font = { bold: true, color: { argb: 'FF0369A1' } };
+          baHdr.getCell(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE0F2FE' } };
+          for (let c = 1; c <= 6; c++) baHdr.getCell(c).border = borderThin;
+          baList.forEach((it, idx) => {
+            const r = wsBlm.getRow(blmRow++);
+            r.getCell(1).value = idx + 1;
+            r.getCell(1).alignment = { horizontal: 'center' };
+            r.getCell(2).value = String(it.plu || '');
+            r.getCell(2).numFmt = '@';
+            r.getCell(3).value = it.uraian;
+            r.getCell(4).value = Number(it.estimasi) || 0;
+            r.getCell(4).numFmt = numFmtRp;
+            r.getCell(5).value = it.baNo || '-';
+            r.getCell(6).value = 'BA TIDAK REALISASI (CLEAR)';
+            for (let c = 1; c <= 6; c++) r.getCell(c).border = borderThin;
+          });
+        }
+
+        // =====================================================================
+        // SHEET 4: <KODE_TOKO> (Laporan Penggunaan Dana Resmi)
+        // =====================================================================
+        const wsLpd = wb.addWorksheet(lpdSheetName, { views: [{ state: 'frozen', ySplit: 4 }] });
+        wsLpd.columns = [
+          { width: 12 }, // A: TGL
+          { width: 14 }, // B: ACCOUNT / PLU
+          { width: 42 }, // C: DESKRIPSI
+          { width: 17 }, // D: AMOUNT (DPP)
+          { width: 15 }, // E: PPN
+          { width: 18 }, // F: TOTAL / KAS MASUK
+          { width: 26 }, // G: INVOICE_NUM / BBT NUMBER
+          { width: 16 }, // H: NO_SJF
+          { width: 12 }, // I: AT / PR
+          { width: 14 }, // J: KODE AT/PD
+          { width: 24 }, // K: KETERANGAN ACC
+          { width: 22 }  // L: KETERANGAN CBG
+        ];
+
+        wsLpd.mergeCells('A1:L1');
+        wsLpd.getCell('A1').value = 'LAPORAN PENGGUNAAN DANA';
+        wsLpd.getCell('A1').font = { bold: true, size: 14, color: { argb: 'FF0F172A' } };
+        wsLpd.mergeCells('A2:L2');
+        wsLpd.getCell('A2').value = (nama || '-') + ' - ' + kode;
+        wsLpd.getCell('A2').font = { bold: true, size: 11, color: { argb: 'FF312E81' } };
+        wsLpd.mergeCells('A3:L3');
+        wsLpd.getCell('A3').value = 'No. RAB : ' + noRab + '   |   Cabang : ' + cab;
+        wsLpd.getCell('A3').font = { size: 10, color: { argb: 'FF475569' } };
+
+        // Top Kas Masuk Block (Row 5 header, Rows 6..lpdKasMasukEndRow data, Row lpdKasMasukTotRow total)
+        const kmTopHdr = wsLpd.getRow(5);
+        kmTopHdr.height = 20;
+        ['TGL', 'ACCOUNT', 'DESKRIPSI (KAS MASUK)', '', '', 'AMOUNT', 'BBT NUMBER'].forEach((t, i) => {
+          const c = kmTopHdr.getCell(i + 1);
+          c.value = t;
+          c.font = { bold: true, size: 10, color: { argb: 'FFFFFFFF' } };
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF312E81' } };
+          c.border = borderThin;
+        });
+
+        kasMasukItems.forEach((km, idx) => {
+          const r = wsLpd.getRow(lpdKasMasukStartRow + idx);
+          r.getCell(1).value = (state.meta && state.meta.tglWaralaba) ? formatDateShortId(parseDateToIso(state.meta.tglWaralaba)) : '-';
+          r.getCell(2).value = 'KAS MASUK';
+          r.getCell(3).value = km.desc;
+          r.getCell(6).value = km.amount;
+          r.getCell(6).numFmt = numFmtRp;
+          r.getCell(7).value = '';
+          for (let c = 1; c <= 7; c++) r.getCell(c).border = borderThin;
+        });
+
+        const kmTotRow = wsLpd.getRow(lpdKasMasukTotRow);
+        wsLpd.mergeCells(lpdKasMasukTotRow, 1, lpdKasMasukTotRow, 5);
+        kmTotRow.getCell(1).value = 'TOTAL KAS MASUK';
+        kmTotRow.getCell(1).alignment = { horizontal: 'right' };
+        kmTotRow.getCell(6).value = { formula: 'SUM(F' + lpdKasMasukStartRow + ':F' + lpdKasMasukEndRow + ')', result: totInv };
+        kmTotRow.getCell(6).numFmt = numFmtRp;
+        for (let c = 1; c <= 7; c++) {
+          kmTotRow.getCell(c).font = { bold: true, color: { argb: 'FF312E81' } };
+          kmTotRow.getCell(c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFEEF2FF' } };
+          kmTotRow.getCell(c).border = borderThin;
+        }
+
+        // Main Realisasi Block
+        let lpdRow = lpdKasMasukTotRow + 2;
+        const lpdHdr = wsLpd.getRow(lpdRow++);
+        lpdHdr.height = 22;
+        ['TGL', 'ACCOUNT / PLU', 'DESKRIPSI', 'AMOUNT (DPP)', 'PPN', 'TOTAL', 'INVOICE_NUM', 'NO_SJF', 'AT / PR', 'KODE AT/PD', 'KETERANGAN ACC', 'KETERANGAN CBG'].forEach((t, i) => {
+          const c = lpdHdr.getCell(i + 1);
+          c.value = t;
+          c.font = { bold: true, size: 10, color: { argb: 'FFFFFFFF' } };
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+          c.alignment = { vertical: 'middle', horizontal: (i >= 3 && i <= 5) ? 'right' : 'left' };
+          c.border = borderThin;
+        });
+
+        const lpdDataStart = lpdRow;
+        const allLpdLines = realDffRows.map(d => ({
+          plu: d.plu || '',
+          desc: d.deskripsi || d.masterUraian || '',
+          dpp: d.calcDpp,
+          ppn: d.calcPpn,
+          tot: d.calcTotal,
+          inv: d.invoice || '',
+          sjf: d.noSjf || '',
+          ketAcc: d.masterUraian || 'MASUK RAB'
+        }));
+
+        allLpdLines.forEach(ln => {
+          const r = wsLpd.getRow(lpdRow);
+          r.getCell(1).value = '';
+          r.getCell(2).value = String(ln.plu);
+          r.getCell(2).numFmt = '@';
+          r.getCell(3).value = ln.desc;
+          r.getCell(4).value = ln.dpp;
+          r.getCell(5).value = ln.ppn;
+          r.getCell(6).value = { formula: 'D' + lpdRow + '+E' + lpdRow, result: ln.tot };
+          r.getCell(7).value = String(ln.inv);
+          r.getCell(7).numFmt = '@';
+          r.getCell(8).value = String(ln.sjf);
+          r.getCell(8).numFmt = '@';
+          r.getCell(9).value = '';
+          r.getCell(10).value = '';
+          r.getCell(11).value = ln.ketAcc;
+          r.getCell(12).value = cab;
+          for (let c = 1; c <= 12; c++) {
+            r.getCell(c).border = borderThin;
+            if (c >= 4 && c <= 6) r.getCell(c).numFmt = numFmtRp;
+          }
+          lpdRow++;
+        });
+        const lpdDataEnd = Math.max(lpdDataStart, lpdRow - 1);
+
+        // LPD Footer Summary Formulas
+        const lpdSubRow = lpdRow++;
+        wsLpd.mergeCells(lpdSubRow, 1, lpdSubRow, 3);
+        wsLpd.getCell(lpdSubRow, 1).value = 'TOTAL LPD (REALISASI)';
+        wsLpd.getCell(lpdSubRow, 1).alignment = { horizontal: 'right' };
+        wsLpd.getCell(lpdSubRow, 4).value = allLpdLines.length ? { formula: 'SUM(D' + lpdDataStart + ':D' + lpdDataEnd + ')', result: rvrGrandDpp } : 0;
+        wsLpd.getCell(lpdSubRow, 5).value = allLpdLines.length ? { formula: 'SUM(E' + lpdDataStart + ':E' + lpdDataEnd + ')', result: rvrGrandPpn } : 0;
+        wsLpd.getCell(lpdSubRow, 6).value = allLpdLines.length ? { formula: 'SUM(F' + lpdDataStart + ':F' + lpdDataEnd + ')', result: rvrGrandTot } : 0;
+        for (let c = 1; c <= 12; c++) {
+          const cell = wsLpd.getCell(lpdSubRow, c);
+          cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+          cell.border = borderThin;
+          if (c >= 4 && c <= 6) cell.numFmt = numFmtRp;
+        }
+
+        const lpdSelRow = lpdRow++;
+        wsLpd.mergeCells(lpdSelRow, 1, lpdSelRow, 5);
+        wsLpd.getCell(lpdSelRow, 1).value = 'LEBIH / (KURANG) SETOR LPD (KAS MASUK - TOTAL LPD)';
+        wsLpd.getCell(lpdSelRow, 1).alignment = { horizontal: 'right' };
+        wsLpd.getCell(lpdSelRow, 6).value = { formula: 'F' + lpdKasMasukTotRow + '-F' + lpdSubRow, result: totInv - rvrGrandTot };
+        wsLpd.getCell(lpdSelRow, 6).numFmt = numFmtRp;
+        for (let c = 1; c <= 12; c++) {
+          const cell = wsLpd.getCell(lpdSelRow, c);
+          cell.font = { bold: true, color: { argb: (totInv - rvrGrandTot) >= 0 ? 'FF065F46' : 'FF9F1239' } };
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: (totInv - rvrGrandTot) >= 0 ? 'FFECFDF5' : 'FFFFF1F2' } };
+          cell.border = borderThin;
+        }
+
+        const pdfOracleTotal = Number((state.pdfLpd && state.pdfLpd.realTotal) || 0);
+        const lpdOraRow = lpdRow++;
+        wsLpd.mergeCells(lpdOraRow, 1, lpdOraRow, 5);
+        wsLpd.getCell(lpdOraRow, 1).value = 'LPD ORACLE (PDF)';
+        wsLpd.getCell(lpdOraRow, 1).alignment = { horizontal: 'right' };
+        wsLpd.getCell(lpdOraRow, 6).value = pdfOracleTotal;
+        wsLpd.getCell(lpdOraRow, 6).numFmt = numFmtRp;
+        for (let c = 1; c <= 12; c++) wsLpd.getCell(lpdOraRow, c).border = borderThin;
+
+        const lpdDiffOraRow = lpdRow++;
+        wsLpd.mergeCells(lpdDiffOraRow, 1, lpdDiffOraRow, 5);
+        wsLpd.getCell(lpdDiffOraRow, 1).value = 'SELISIH VS LPD ORACLE';
+        wsLpd.getCell(lpdDiffOraRow, 1).alignment = { horizontal: 'right' };
+        wsLpd.getCell(lpdDiffOraRow, 6).value = { formula: 'F' + lpdSubRow + '-F' + lpdOraRow, result: rvrGrandTot - pdfOracleTotal };
+        wsLpd.getCell(lpdDiffOraRow, 6).numFmt = numFmtRp;
+        for (let c = 1; c <= 12; c++) {
+          wsLpd.getCell(lpdDiffOraRow, c).font = { bold: true };
+          wsLpd.getCell(lpdDiffOraRow, c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+          wsLpd.getCell(lpdDiffOraRow, c).border = borderThin;
+        }
+
+        // =====================================================================
+        // SHEET 5: DFF (11 Kolom Oracle-Ready Realisasi: A:I Oracle + PPN + DPP+PPN)
+        // =====================================================================
+        const wsDff = wb.addWorksheet('DFF', { views: [{ state: 'frozen', ySplit: 1 }] });
+        wsDff.columns = [
+          { header: 'INVOICE_NUM', key: 'invoice', width: 28 },
+          { header: 'NO_SJF', key: 'noSjf', width: 15 },
+          { header: 'LINE_NUM', key: 'lineNum', width: 10 },
+          { header: 'TOKO_FRC', key: 'tokoFrc', width: 11 },
+          { header: 'NO_RAB', key: 'noRab', width: 24 },
+          { header: 'NO_GROUP', key: 'noGroup', width: 12 },
+          { header: 'PLU', key: 'plu', width: 16 },
+          { header: 'DESKRIPSI', key: 'deskripsi', width: 44 },
+          { header: 'DPP', key: 'dpp', width: 18 },
+          { header: 'PPN', key: 'ppn', width: 16 },
+          { header: 'DPP+PPN', key: 'total', width: 18 }
+        ];
+        wsDff.getRow(1).eachCell((c, colNum) => {
+          c.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+          c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: colNum <= 9 ? 'FF0F172A' : 'FF312E81' } };
+          c.border = borderThin;
+        });
+        realDffRows.forEach((d, idx) => {
+          const rNum = idx + 2;
+          const r = wsDff.addRow({
+            invoice: String(d.invoice || ''),
+            noSjf: String(d.noSjf || ''),
+            lineNum: String(d.lineNum || '1'),
+            tokoFrc: String(d.tokoFrc || kode),
+            noRab: String(d.noRab || ''),
+            noGroup: String(d.noGroup || ''),
+            plu: String(d.plu || ''),
+            deskripsi: String(d.deskripsi || ''),
+            dpp: d.calcDpp,
+            ppn: d.calcPpn,
+            total: { formula: 'I' + rNum + '+J' + rNum, result: d.calcTotal }
+          });
+          ['invoice', 'noSjf', 'lineNum', 'tokoFrc', 'noRab', 'noGroup', 'plu'].forEach(k => { r.getCell(k).numFmt = '@'; });
+          ['dpp', 'ppn', 'total'].forEach(k => { r.getCell(k).numFmt = numFmtRp; });
+          for (let c = 1; c <= 11; c++) r.getCell(c).border = borderThin;
+        });
+        if (realDffRows.length > 0) {
+          const lastDff = realDffRows.length + 1;
+          const totDffRow = wsDff.addRow({
+            invoice: 'TOTAL (' + realDffRows.length + ' baris)',
+            noSjf: '', lineNum: '', tokoFrc: '', noRab: '', noGroup: '', plu: '',
+            deskripsi: 'TOTAL DFF REALISASI',
+            dpp: { formula: 'SUM(I2:I' + lastDff + ')', result: realDffRows.reduce((s, d) => s + d.calcDpp, 0) },
+            ppn: { formula: 'SUM(J2:J' + lastDff + ')', result: realDffRows.reduce((s, d) => s + d.calcPpn, 0) },
+            total: { formula: 'SUM(K2:K' + lastDff + ')', result: realDffRows.reduce((s, d) => s + d.calcTotal, 0) }
+          });
+          totDffRow.eachCell((c, colNum) => {
+            c.font = { bold: true };
+            c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } };
+            c.border = borderThin;
+            if (colNum >= 9) c.numFmt = numFmtRp;
+          });
+        }
+
+        // Lampiran: Transaksi Di Luar RAB (hanya dilampirkan di sheet DFF, TIDAK masuk perhitungan LPD)
+        if (dlSorted.length > 0) {
+          wsDff.addRow({});
+          const dlTitleRow = wsDff.addRow({
+            invoice: 'LAMPIRAN: TRANSAKSI DI LUAR RAB (' + dlSorted.length + ' baris — TIDAK MASUK PERHITUNGAN LPD)'
+          });
+          wsDff.mergeCells(dlTitleRow.number, 1, dlTitleRow.number, 11);
+          for (let c = 1; c <= 11; c++) {
+            const cell = dlTitleRow.getCell(c);
+            cell.font = { bold: true, color: { argb: 'FF92400E' } };
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } };
+            cell.border = borderThin;
+          }
+          const dlStartNum = dlTitleRow.number + 1;
+          dlSorted.forEach(d => {
+            const r = wsDff.addRow({
+              invoice: String(d.invoice || ''),
+              noSjf: String(d.noSjf || ''),
+              lineNum: String(d.lineNum || '1'),
+              tokoFrc: String(d.tokoFrc || kode),
+              noRab: String(d.noRab || ''),
+              noGroup: String(d.noGroup || ''),
+              plu: String(d.plu || ''),
+              deskripsi: String(d.deskripsi || ''),
+              dpp: Number(d.dpp) || 0,
+              ppn: Number(d.ppn) || 0,
+              total: { formula: 'I' + (wsDff.rowCount + 1) + '+J' + (wsDff.rowCount + 1), result: Number(d.total) || 0 }
+            });
+            // Fix self-row formula after addRow
+            r.getCell('total').value = { formula: 'I' + r.number + '+J' + r.number, result: Number(d.total) || 0 };
+            ['invoice', 'noSjf', 'lineNum', 'tokoFrc', 'noRab', 'noGroup', 'plu'].forEach(k => { r.getCell(k).numFmt = '@'; });
+            ['dpp', 'ppn', 'total'].forEach(k => { r.getCell(k).numFmt = numFmtRp; });
+            for (let c = 1; c <= 11; c++) {
+              r.getCell(c).border = borderThin;
+              r.getCell(c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFBEB' } };
+            }
+          });
+          const dlEndNum = wsDff.rowCount;
+          const dlTotRow = wsDff.addRow({
+            invoice: 'SUBTOTAL DI LUAR RAB (INFO ONLY)',
+            noSjf: '', lineNum: '', tokoFrc: '', noRab: '', noGroup: '', plu: '',
+            deskripsi: 'TIDAK MASUK PERHITUNGAN LPD',
+            dpp: { formula: 'SUM(I' + dlStartNum + ':I' + dlEndNum + ')', result: Number(m.diluarDpp) || 0 },
+            ppn: { formula: 'SUM(J' + dlStartNum + ':J' + dlEndNum + ')', result: Number(m.diluarPpn) || 0 },
+            total: { formula: 'SUM(K' + dlStartNum + ':K' + dlEndNum + ')', result: Number(m.diluarTotal) || 0 }
+          });
+          dlTotRow.eachCell((c, colNum) => {
+            c.font = { bold: true, color: { argb: 'FF92400E' } };
+            c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } };
+            c.border = borderThin;
+            if (colNum >= 9) c.numFmt = numFmtRp;
+          });
+        }
+
+        // =====================================================================
+        // SHEET 6: RAB (Raw Detail RAB / Master RAB)
+        // =====================================================================
+        const wsRab = wb.addWorksheet('RAB');
+        const rawRab = Array.isArray(state.rawRabDetailRows) ? state.rawRabDetailRows : [];
+        if (rawRab.length > 0) {
+          rawRab.forEach((rawRow) => {
+            const cells = Array.isArray(rawRow) ? rawRow : [rawRow];
+            const exRow = wsRab.addRow(cells.map((val, cIdx) => {
+              const s = String(val ?? '').trim();
+              if (!s) return '';
+              if (cIdx === 1 && /^0\d{4,}$/.test(s)) return s;
+              if (cIdx >= 4 && /^-?[\d.,]+$/.test(s) && s.length < 18) {
+                const n = parseIdNumber(s);
+                if (Number.isFinite(n)) return n;
+              }
+              return s;
+            }));
+            if (exRow.getCell(2)) exRow.getCell(2).numFmt = '@';
+            for (let c = 5; c <= Math.min(cells.length, 10); c++) {
+              const cell = exRow.getCell(c);
+              if (typeof cell.value === 'number') cell.numFmt = numFmtRp;
+            }
+          });
+          wsRab.columns = [
+            { width: 8 }, { width: 16 }, { width: 46 }, { width: 10 }, { width: 12 },
+            { width: 16 }, { width: 16 }, { width: 15 }, { width: 18 }
+          ];
+        } else {
+          wsRab.columns = [
+            { header: 'NO', key: 'no', width: 7 },
+            { header: 'GROUP', key: 'group', width: 28 },
+            { header: 'PLU', key: 'plu', width: 16 },
+            { header: 'URAIAN', key: 'uraian', width: 46 },
+            { header: 'PIHAK', key: 'pihak', width: 12 },
+            { header: 'ESTIMASI (RP)', key: 'est', width: 18 }
+          ];
+          wsRab.getRow(1).eachCell(c => {
+            c.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+            c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } };
+            c.border = borderThin;
+          });
+          state.masterItems.forEach((it, idx) => {
+            const r = wsRab.addRow({ no: idx + 1, group: it.group, plu: String(it.plu || ''), uraian: it.uraian, pihak: it.pihak, est: Number(it.estimasi) || 0 });
+            r.getCell('plu').numFmt = '@';
+            r.getCell('est').numFmt = numFmtRp;
+          });
+        }
+
+        const buf = await wb.xlsx.writeBuffer();
+        return { buf, fileName, lpdSheetName };
+    }
+
+    async function exportExcelV2() {
+      try {
+        const res = await buildExcelV2BufferForCurrentState(false);
+        triggerBlobDownload(res.buf, res.fileName, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        showToast('Berhasil download Laporan Excel V2: ' + res.fileName + ' (6 sheet: Rekon FU, RAB vs Realisasi, blm realisasi, ' + res.lpdSheetName + ', DFF, RAB)!', 'success');
+      } catch (err) {
+        console.error('Export Excel V2 Error:', err);
+        showToast('Gagal export Excel V2: ' + (err && err.message ? err.message : String(err)), 'error');
+      }
+    }
+
+    // =========================================================================
+    // 11A-4. MEGA UPGRADE SUITE (15 FITUR: ZIP V2, WA FU, DROPZONE, DASHBOARD,
+    //        NOTES, PEMULA, BACKUP REMINDER, PRE-FLIGHT, STEPPER, DENSITY,
+    //        ANOMALI, SHARE KAMUS, CTRL+K, PRINT 1-PAGE, SOFT DARK MODE)
+    // =========================================================================
+    async function exportBatchExcelV2Zip() {
+      try {
+        const activeIdx = projectStore.projects.findIndex(p => p.id === projectStore.activeId);
+        if (activeIdx >= 0) projectStore.projects[activeIdx].data = state;
+
+        const targetProjs = projectStore.projects.filter(p => {
+          if (activeBranchFilter === 'ALL') return true;
+          return normalizeCabangCode(p.data && p.data.meta && p.data.meta.cabang) === activeBranchFilter;
+        });
+        if (!targetProjs.length) {
+          showToast('Tidak ada proyek toko untuk cabang ini.', 'error');
+          return;
+        }
+        if (typeof ExcelJS === 'undefined') {
+          showToast('Memuat generator Excel & ZIP...', 'info');
+          await ensureExcelJS();
+        }
+        if (typeof JSZip === 'undefined') await ensureJSZip();
+
+        showToast('Menyusun ' + targetProjs.length + ' file Laporan Excel V2 ke dalam ZIP...', 'info');
+        const zip = new JSZip();
+        const savedState = state;
+        const usedNames = new Set();
+        try {
+          for (let i = 0; i < targetProjs.length; i++) {
+            state = targetProjs[i].data;
+            const res = await buildExcelV2BufferForCurrentState(true);
+            let fn = res.fileName;
+            if (usedNames.has(fn)) fn = fn.replace(/\.xlsx$/i, '_' + (i + 1) + '.xlsx');
+            usedNames.add(fn);
+            zip.file(fn, res.buf);
+          }
+        } finally {
+          state = savedState;
+        }
+        const zipBlob = await zip.generateAsync({ type: 'blob' });
+        const dStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+        const zipName = 'Batch_Laporan_LPD_V2_' + (activeBranchFilter || 'ALL') + '_' + dStr + '.zip';
+        triggerBlobDownload(zipBlob, zipName, 'application/zip');
+        showToast('Berhasil download ' + zipName + ' (' + targetProjs.length + ' toko)!', 'success');
+      } catch (err) {
+        console.error('Batch Excel V2 ZIP error:', err);
+        showToast('Gagal membuat Batch ZIP V2: ' + (err && err.message ? err.message : String(err)), 'error');
+      }
+    }
+
+    function copyWhatsAppFu() {
+      const m = computeModel();
+      const cab = normalizeCabangCode(state.meta && state.meta.cabang);
+      const kode = (state.meta && state.meta.kodeToko) || '-';
+      const nama = (state.meta && state.meta.namaToko) || '-';
+      const noRab = (state.meta && state.meta.noRab) || '-';
+      const blm = m.belumItems || [];
+
+      if (!blm.length) {
+        const msgClear = '*UPDATE LPD TOKO ' + kode + ' - ' + nama + '* (' + cab + ')\n' +
+          'No. RAB: ' + noRab + '\n' +
+          'Status: *CLEAR (Semua item sudah realisasi / BA)*\n' +
+          'Total Realisasi: ' + fmtRp(m.totalReal) + '\n' +
+          'Sisa LPD: ' + fmtRp(m.sisaLpd) + (m.sisaLpd >= 0 ? ' (Lebih Setor)' : ' (Kurang Setor)');
+        navigator.clipboard.writeText(msgClear).then(() => showToast('Pesan WA status CLEAR berhasil disalin!', 'success'));
+        return;
+      }
+
+      const byPic = { PROJ: [], GA: [], EDP: [] };
+      blm.forEach(it => {
+        const pic = inferUnrealizedItemPic(it);
+        byPic[pic].push(it);
+      });
+
+      const lines = [
+        '*FOLLOW-UP BELUM REALISASI LPD*',
+        'Toko: *' + kode + ' - ' + nama + '* (Cabang ' + cab + ')',
+        'No. RAB: ' + noRab,
+        'Total Belum Realisasi: *' + blm.length + ' item* (' + fmtRp(blm.reduce((s, x) => s + (Number(x.estimasi) || 0), 0)) + ')',
+        ''
+      ];
+      ['PROJ', 'GA', 'EDP'].forEach(dept => {
+        if (!byPic[dept].length) return;
+        lines.push('*PIC ' + formatPicDeptLabel(dept) + ' — ' + byPic[dept].length + ' item:*');
+        byPic[dept].forEach((it, i) => {
+          lines.push((i + 1) + '. ' + it.uraian + (it.plu ? ' [' + it.plu + ']' : '') + ' — Est. ' + fmtRp(it.estimasi));
+        });
+        lines.push('');
+      });
+      lines.push('Mohon bantuannya untuk update progres realisasi / BA tidak realisasi. Terima kasih.');
+      const text = lines.join('\n');
+      navigator.clipboard.writeText(text)
+        .then(() => showToast('Pesan Follow-Up WhatsApp (' + blm.length + ' item per PIC) siap ditempel!', 'success'))
+        .catch(() => showToast('Gagal menyalin ke clipboard.', 'error'));
+    }
+
+    function computeAnomalies(m) {
+      const anomalies = [];
+      (m.masterComputed || []).forEach(it => {
+        if (it.pihak === 'BY FSEE') return;
+        const est = Number(it.estimasi) || 0;
+        const real = Number(it.realTotal) || 0;
+        if (est > 0 && real > est * 1.1 && (real - est) >= 250000) {
+          const pct = Math.round(((real - est) / est) * 100);
+          anomalies.push({
+            type: 'OVER',
+            label: 'Over-Budget (+' + pct + '%)',
+            desc: it.uraian + (it.plu ? ' [' + it.plu + ']' : ''),
+            detail: 'Realisasi ' + fmtRp(real) + ' vs RAB ' + fmtRp(est) + ' (lebih ' + fmtRp(real - est) + ')'
+          });
+        }
+      });
+      const realRows = getRealizedDffRowsWithPpn(m);
+      realRows.forEach(d => {
+        if ((Number(d.calcDpp) || 0) < 0) {
+          anomalies.push({
+            type: 'MINUS',
+            label: 'Invoice Minus / Retur',
+            desc: (d.invoice || '-') + ' — ' + (d.deskripsi || d.masterUraian || '-'),
+            detail: 'Nominal DPP: ' + fmtRp(d.calcDpp) + ' (pastikan sudah sesuai koreksi/retur)'
+          });
+        }
+      });
+      return anomalies;
+    }
+
+    function renderAnomaliesPanel(m) {
+      const panel = document.getElementById('anomaly-alert-panel');
+      const cntEl = document.getElementById('anomaly-count');
+      const listEl = document.getElementById('anomaly-list');
+      if (!panel || !listEl) return;
+      const list = computeAnomalies(m);
+      if (!list.length) {
+        panel.classList.add('hidden');
+        return;
+      }
+      panel.classList.remove('hidden');
+      if (cntEl) cntEl.textContent = String(list.length);
+      listEl.innerHTML = list.slice(0, 12).map(a =>
+        '<div class="flex flex-wrap items-center justify-between gap-2 bg-white/90 border border-rose-200/80 rounded-xl px-3 py-2">' +
+          '<div class="flex items-center gap-2 min-w-0">' +
+            '<span class="px-2 py-0.5 rounded-md text-[10px] font-bold ' + (a.type === 'OVER' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800') + '">' + esc(a.label) + '</span>' +
+            '<span class="font-semibold text-slate-800 truncate">' + esc(a.desc) + '</span>' +
+          '</div>' +
+          '<span class="text-[11px] font-mono text-rose-700">' + esc(a.detail) + '</span>' +
+        '</div>'
+      ).join('');
+    }
+
+    function renderReviewNotes() {
+      const listEl = document.getElementById('review-notes-list');
+      const cntEl = document.getElementById('review-notes-count');
+      if (!listEl) return;
+      if (!Array.isArray(state.reviewNotes)) state.reviewNotes = [];
+      if (cntEl) cntEl.textContent = state.reviewNotes.length + ' catatan';
+      if (!state.reviewNotes.length) {
+        listEl.innerHTML = '<div class="text-slate-400 italic py-1">Belum ada catatan review untuk toko ini.</div>';
+        return;
+      }
+      listEl.innerHTML = state.reviewNotes.map((n, idx) =>
+        '<div class="flex items-start justify-between gap-2 bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-2">' +
+          '<div>' +
+            '<div class="text-slate-800 font-medium">' + esc(n.text) + '</div>' +
+            '<div class="text-[10px] text-slate-400 mt-0.5">' + esc(n.at || '') + '</div>' +
+          '</div>' +
+          '<button type="button" onclick="deleteReviewNote(' + idx + ')" class="text-slate-400 hover:text-rose-600 font-bold px-1.5 cursor-pointer" title="Hapus catatan">&times;</button>' +
+        '</div>'
+      ).join('');
+    }
+
+    function addReviewNote() {
+      const inp = document.getElementById('review-note-input');
+      if (!inp) return;
+      const txt = inp.value.trim();
+      if (!txt) return;
+      if (!Array.isArray(state.reviewNotes)) state.reviewNotes = [];
+      const nowStr = new Date().toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      state.reviewNotes.unshift({ text: txt, at: nowStr });
+      inp.value = '';
+      saveState();
+      renderReviewNotes();
+      showToast('Catatan follow-up tersimpan.', 'success');
+    }
+
+    function deleteReviewNote(idx) {
+      if (!Array.isArray(state.reviewNotes)) return;
+      state.reviewNotes.splice(idx, 1);
+      saveState();
+      renderReviewNotes();
+    }
+
+    function updateProgressStepper(m) {
+      const s1 = (state.masterItems || []).length > 0;
+      const s2 = (state.oracleRows || []).length > 0;
+      const s3 = s2 && (m.duplicateRows || []).length === 0 && m.totalReal > 0;
+      const s4 = s1 && (m.belumItems || []).length === 0;
+      const s5 = (Number(state.pdfLpd && state.pdfLpd.realTotal) || 0) > 0 && Math.abs(m.diffTotal || 0) < 0.01;
+      [s1, s2, s3, s4, s5].forEach((ok, idx) => {
+        const el = document.getElementById('step-check-' + (idx + 1));
+        if (el) el.classList.toggle('hidden', !ok);
+      });
+    }
+
+    // --- Pre-Flight Check before Download Excel V1 / V2 ---
+    let pendingExportFormat = 'v2';
+    function setSkipPreflight(val) {
+      try { localStorage.setItem('lpd_skip_preflight', val ? '1' : '0'); } catch (e) {}
+    }
+    function openPreflightCheck(fmt) {
+      pendingExportFormat = fmt;
+      let skip = false;
+      try { skip = localStorage.getItem('lpd_skip_preflight') === '1'; } catch (e) {}
+      if (skip) {
+        confirmPreflightDownload();
+        return;
+      }
+      const m = computeModel();
+      const anom = computeAnomalies(m);
+      const hasMeta = !!(state.meta && state.meta.kodeToko && state.meta.noRab);
+      const dupCnt = (m.duplicateRows || []).length;
+      const blmCnt = (m.belumItems || []).length;
+      const pdfLoaded = (Number(state.pdfLpd && state.pdfLpd.realTotal) || 0) > 0;
+      const pdfMatch = pdfLoaded && Math.abs(m.diffTotal || 0) < 0.01;
+
+      const checks = [
+        { ok: hasMeta, warn: !hasMeta, title: 'Identitas Toko & No. RAB', desc: hasMeta ? (state.meta.kodeToko + ' • ' + state.meta.noRab) : 'Kode Toko atau No. RAB masih kosong.' },
+        { ok: dupCnt === 0, warn: dupCnt > 0, title: 'Kontrol Anti-Double Invoice', desc: dupCnt === 0 ? 'Aman — tidak ada item multi-baris yang berisiko dobel.' : (dupCnt + ' baris multi-invoice terdeteksi (pastikan sudah sesuai di Tab 3).') },
+        { ok: blmCnt === 0, warn: blmCnt > 0, title: 'Item Belum Realisasi', desc: blmCnt === 0 ? 'CLEAR — semua item RAB sudah realisasi / BA.' : (blmCnt + ' item masih belum realisasi (akan masuk sheet blm realisasi).') },
+        { ok: anom.length === 0, warn: anom.length > 0, title: 'Deteksi Anomali Nominal', desc: anom.length === 0 ? 'Normal — tidak ada over-budget >10% atau invoice minus.' : (anom.length + ' temuan anomali nominal (cek di Tab 4).') },
+        { ok: pdfMatch, warn: !pdfMatch, title: 'Kecocokan PDF LPD Oracle', desc: pdfMatch ? 'MATCH 100% dengan PDF LPD Oracle.' : (pdfLoaded ? ('Masih selisih ' + fmtRp(m.diffTotal) + ' vs PDF LPD.') : 'PDF LPD Oracle belum di-upload (opsional).') }
+      ];
+
+      const titleEl = document.getElementById('preflight-title');
+      if (titleEl) titleEl.textContent = 'Cek Cepat Sebelum Download Excel ' + fmt.toUpperCase();
+      const box = document.getElementById('preflight-checks');
+      if (box) {
+        box.innerHTML = checks.map(c =>
+          '<div class="flex items-start gap-2.5 p-2.5 rounded-xl border ' + (c.ok ? 'bg-emerald-50/70 border-emerald-200/80' : 'bg-amber-50/70 border-amber-200/80') + '">' +
+            '<span class="w-5 h-5 rounded-full shrink-0 inline-flex items-center justify-center font-bold text-[11px] ' + (c.ok ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white') + '">' + (c.ok ? '✓' : '!') + '</span>' +
+            '<div><div class="font-bold text-slate-900">' + c.title + '</div><div class="text-[11px] text-slate-600">' + esc(c.desc) + '</div></div>' +
+          '</div>'
+        ).join('');
+      }
+      const chk = document.getElementById('preflight-skip-chk');
+      if (chk) chk.checked = false;
+      document.getElementById('modal-preflight').classList.remove('hidden');
+    }
+
+    function confirmPreflightDownload() {
+      closeModal('modal-preflight');
+      if (pendingExportFormat === 'v1') exportExactExcel();
+      else exportExcelV2();
+    }
+
+    // --- Dashboard Ringkasan Cabang & Aging ---
+    function openBranchDashboardModal() {
+      const rows = computeAllProjectsSummary();
+      const branches = ['TGR', 'LBK', 'PRG'];
+      const body = document.getElementById('branch-dashboard-body');
+      if (!body) return;
+
+      const cardsHtml = '<div class="grid grid-cols-1 md:grid-cols-3 gap-4">' + branches.map(cab => {
+        const list = rows.filter(r => r.cabang === cab);
+        const isClear = r => r.reportStatus === 'CLEAR' || (r.hasMaster && r.belumCount === 0 && r.realTotal > 0);
+        const clearCnt = list.filter(isClear).length;
+        const outsCnt = list.length - clearCnt;
+        const sumSisa = list.reduce((s, r) => s + (Number(r.lebihKurang) || 0), 0);
+        const sumBelumEst = list.reduce((s, r) => s + Math.max(0, Number(r.selisihRab) || 0), 0);
+        return '<div class="bg-slate-50/80 border border-slate-200/90 rounded-2xl p-4 space-y-3">' +
+          '<div class="flex items-center justify-between">' +
+            '<span class="text-sm font-extrabold text-indigo-700">Cabang ' + cab + '</span>' +
+            '<button type="button" onclick="closeModal(\'modal-branch-dashboard\'); setBranchFilter(\'' + cab + '\')" class="text-[11px] font-semibold text-indigo-600 hover:underline cursor-pointer">Filter ' + cab + ' →</button>' +
+          '</div>' +
+          '<div class="grid grid-cols-3 gap-2 text-center">' +
+            '<div class="bg-white rounded-xl p-2 border border-slate-200/70"><div class="text-[10px] text-slate-400 font-semibold">Total</div><div class="text-base font-bold text-slate-900">' + list.length + '</div></div>' +
+            '<div class="bg-emerald-50 rounded-xl p-2 border border-emerald-200/70"><div class="text-[10px] text-emerald-700 font-semibold">CLEAR</div><div class="text-base font-bold text-emerald-700">' + clearCnt + '</div></div>' +
+            '<div class="bg-amber-50 rounded-xl p-2 border border-amber-200/70"><div class="text-[10px] text-amber-700 font-semibold">OUTS</div><div class="text-base font-bold text-amber-800">' + outsCnt + '</div></div>' +
+          '</div>' +
+          '<div class="text-[11px] space-y-1 pt-1 border-t border-slate-200/70">' +
+            '<div class="flex justify-between"><span class="text-slate-500">Est. Belum Realisasi</span><span class="font-bold text-amber-800 tabular-nums">' + fmtRp(sumBelumEst) + '</span></div>' +
+            '<div class="flex justify-between"><span class="text-slate-500">Akumulasi Sisa LPD</span><span class="font-bold tabular-nums ' + (sumSisa >= 0 ? 'text-emerald-700' : 'text-rose-600') + '">' + fmtRp(sumSisa) + '</span></div>' +
+          '</div>' +
+        '</div>';
+      }).join('') + '</div>';
+
+      // Aging list of OUTS stores sorted by oldest umur (days past deadline)
+      const outsRows = rows.filter(r => !(r.reportStatus === 'CLEAR' || (r.hasMaster && r.belumCount === 0 && r.realTotal > 0))).sort((a, b) => (Number(b.umur) || -999) - (Number(a.umur) || -999));
+      const agingHtml = '<div class="space-y-2.5">' +
+        '<div class="flex items-center justify-between"><h4 class="text-xs sm:text-sm font-bold text-slate-900">Daftar Toko Belum Clear (Urut Aging Terlama)</h4><span class="text-[11px] text-slate-500">' + outsRows.length + ' toko OUTS</span></div>' +
+        (outsRows.length === 0
+          ? '<div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">Semua toko di seluruh cabang sudah CLEAR!</div>'
+          : '<div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="w-full text-xs text-left"><thead class="bg-slate-50 text-[11px] text-slate-500 uppercase"><tr><th class="px-3 py-2">Cabang</th><th class="px-3 py-2">Toko</th><th class="px-3 py-2 text-center">Aging</th><th class="px-3 py-2 text-center">PIC</th><th class="px-3 py-2 text-right">Item Belum</th><th class="px-3 py-2 text-right">Aksi</th></tr></thead><tbody class="divide-y divide-slate-100">' +
+            outsRows.slice(0, 30).map(r => {
+              const ag = (r.umur !== null && r.umur !== undefined) ? Number(r.umur) : null;
+              const agCls = ag !== null && ag > 62 ? 'bg-rose-100 text-rose-800' : (ag !== null && ag >= 32 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700');
+              const agTxt = ag !== null ? (ag + ' hr') : '-';
+              return '<tr class="hover:bg-slate-50">' +
+                '<td class="px-3 py-2 font-bold text-indigo-700">' + esc(r.cabang) + '</td>' +
+                '<td class="px-3 py-2"><div class="font-semibold text-slate-900">' + esc(r.kodeToko) + ' - ' + esc(r.namaToko) + '</div><div class="text-[10px] text-slate-400">' + esc(r.noRab || '-') + '</div></td>' +
+                '<td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ' + agCls + '">' + agTxt + '</span></td>' +
+                '<td class="px-3 py-2 text-center">' + renderPicBadgesHtml(r.picDept) + '</td>' +
+                '<td class="px-3 py-2 text-right font-bold text-amber-800">' + (r.belumCount || 0) + ' item</td>' +
+                '<td class="px-3 py-2 text-right"><button type="button" onclick="closeModal(\'modal-branch-dashboard\'); switchProject(\'' + esc(r.id) + '\'); switchStep(4)" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold cursor-pointer">Buka</button></td>' +
+              '</tr>';
+            }).join('') +
+            '</tbody></table></div>'
+        ) + '</div>';
+
+      body.innerHTML = cardsHtml + agingHtml;
+      document.getElementById('modal-branch-dashboard').classList.remove('hidden');
+    }
+
+    // --- Import / Export Kamus Mapping (.json) ---
+    function exportCustomDictJson() {
+      const keys = Object.keys(customMappings || {});
+      if (!keys.length) {
+        showToast('Kamus Mapping masih kosong.', 'info');
+        return;
+      }
+      const payload = {
+        type: 'LPD_REG2_CUSTOM_DICT',
+        exportedAt: new Date().toISOString(),
+        count: keys.length,
+        customMappings: customMappings
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      triggerBlobDownload(blob, 'Kamus_Mapping_LPD_REG2_' + new Date().toISOString().slice(0, 10) + '.json', 'application/json');
+      showToast('Kamus Mapping (' + keys.length + ' pola) berhasil di-export!', 'success');
+    }
+
+    function handleImportCustomDictJson(event) {
+      const file = event && event.target && event.target.files ? event.target.files[0] : null;
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          const incoming = parsed.customMappings && typeof parsed.customMappings === 'object' ? parsed.customMappings : parsed;
+          const validKeys = Object.keys(incoming).filter(k => incoming[k] && typeof incoming[k] === 'object' && incoming[k].uraian);
+          if (!validKeys.length) {
+            showToast('File JSON tidak berisi pola Kamus Mapping yang valid.', 'error');
+            return;
+          }
+          validKeys.forEach(k => { customMappings[k] = incoming[k]; });
+          saveCustomMappings();
+          openCustomDictModal();
+          renderAll();
+          showToast('Berhasil menggabungkan ' + validKeys.length + ' pola Kamus Mapping!', 'success');
+        } catch (e) {
+          showToast('Gagal membaca file Kamus JSON.', 'error');
+        }
+        if (event.target) event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    // --- Global Quick Search (Ctrl+K) ---
+    function openGlobalSearchModal() {
+      const m = document.getElementById('modal-global-search');
+      const inp = document.getElementById('global-search-input');
+      if (!m || !inp) return;
+      m.classList.remove('hidden');
+      inp.value = '';
+      renderGlobalSearchResults();
+      setTimeout(() => inp.focus(), 30);
+    }
+
+    function renderGlobalSearchResults() {
+      const inp = document.getElementById('global-search-input');
+      const box = document.getElementById('global-search-results');
+      if (!inp || !box) return;
+      const q = norm(inp.value);
+      const activeIdx = projectStore.projects.findIndex(p => p.id === projectStore.activeId);
+      if (activeIdx >= 0) projectStore.projects[activeIdx].data = state;
+
+      const storeHits = [];
+      const invHits = [];
+      projectStore.projects.forEach(p => {
+        const meta = (p.data && p.data.meta) || {};
+        const label = (meta.kodeToko || 'TOKO') + ' - ' + (meta.namaToko || 'Tanpa Nama');
+        const cab = normalizeCabangCode(meta.cabang);
+        const rab = meta.noRab || '';
+        const hay = norm(label + ' ' + cab + ' ' + rab);
+        if (!q || hay.includes(q)) {
+          storeHits.push({ id: p.id, label, cab, rab });
+        }
+        if (q.length >= 3 && Array.isArray(p.data && p.data.oracleRows)) {
+          for (let i = 0; i < p.data.oracleRows.length; i++) {
+            const o = p.data.oracleRows[i];
+            if (norm(o.invoice).includes(q) || norm(o.plu).includes(q) || norm(o.deskripsi).includes(q)) {
+              invHits.push({ projId: p.id, toko: meta.kodeToko || '-', inv: o.invoice || '-', desc: o.deskripsi || '-', amt: o.amount || 0 });
+              if (invHits.length >= 12) break;
+            }
+          }
+        }
+      });
+
+      let out = '';
+      if (storeHits.length) {
+        out += '<div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Proyek Toko (' + storeHits.length + ')</div>';
+        out += storeHits.slice(0, 10).map(s =>
+          '<button type="button" onclick="closeModal(\'modal-global-search\'); switchProject(\'' + esc(s.id) + '\')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-indigo-50 flex items-center justify-between gap-2 cursor-pointer">' +
+            '<div><span class="font-bold text-slate-900">' + esc(s.label) + '</span><span class="text-[11px] text-slate-400 ml-2">' + esc(s.rab || '-') + '</span></div>' +
+            '<span class="px-2 py-0.5 rounded bg-slate-100 text-[10px] font-bold text-indigo-700">' + esc(s.cab) + '</span>' +
+          '</button>'
+        ).join('');
+      }
+      if (invHits.length) {
+        out += '<div class="px-2 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Invoice / PLU Ditemukan (' + invHits.length + ')</div>';
+        out += invHits.map(v =>
+          '<button type="button" onclick="closeModal(\'modal-global-search\'); switchProject(\'' + esc(v.projId) + '\'); switchStep(3)" class="w-full text-left px-3 py-2 rounded-xl hover:bg-amber-50 flex items-center justify-between gap-2 cursor-pointer">' +
+            '<div class="min-w-0"><div class="font-mono font-bold text-slate-900">' + esc(v.inv) + ' <span class="text-indigo-600">(' + esc(v.toko) + ')</span></div><div class="text-[11px] text-slate-500 truncate">' + esc(v.desc) + '</div></div>' +
+            '<span class="font-mono font-bold text-slate-700 shrink-0">' + fmtRp(v.amt) + '</span>' +
+          '</button>'
+        ).join('');
+      }
+      if (!out) out = '<div class="p-6 text-center text-slate-400">Tidak ditemukan toko atau invoice yang cocok.</div>';
+      box.innerHTML = out;
+    }
+
+    document.addEventListener('keydown', function (ev) {
+      if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') {
+        ev.preventDefault();
+        openGlobalSearchModal();
+      } else if (ev.key === 'Escape') {
+        ['modal-global-search', 'modal-help-popup', 'modal-preflight', 'modal-branch-dashboard'].forEach(closeModal);
+      }
+    });
+
+    // --- Print 1-Page Executive Summary PDF ---
+    function printStoreSummary() {
+      const m = computeModel();
+      const cab = normalizeCabangCode(state.meta && state.meta.cabang);
+      const kode = (state.meta && state.meta.kodeToko) || '-';
+      const nama = (state.meta && state.meta.namaToko) || '-';
+      const noRab = (state.meta && state.meta.noRab) || '-';
+      const today = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+      const blm = m.belumItems || [];
+
+      const rowsHtml = blm.length
+        ? blm.map((it, i) => '<tr><td style="text-align:center">' + (i + 1) + '</td><td>' + esc(it.plu || '-') + '</td><td>' + esc(it.uraian) + '</td><td style="text-align:right">' + fmtRp(it.estimasi) + '</td><td>' + esc(inferPicDept([it], '', true, 'OUTS')) + '</td></tr>').join('')
+        : '<tr><td colspan="5" style="text-align:center;color:#047857;font-weight:700;padding:10px">CLEAR — Semua item RAB sudah realisasi / BA.</td></tr>';
+
+      const w = window.open('', '_blank', 'width=900,height=700');
+      if (!w) {
+        showToast('Popup print diblokir browser. Izinkan popup untuk mencetak ringkasan.', 'error');
+        return;
+      }
+      w.document.write('<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Ringkasan LPD ' + esc(kode) + '</title>' +
+        '<style>body{font-family:Inter,Arial,sans-serif;color:#0f172a;padding:24px;font-size:12px}h1{font-size:18px;margin:0 0 4px}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #cbd5e1;padding:6px 8px}th{background:#f1f5f9;text-align:left;font-size:11px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.card{border:1px solid #cbd5e1;border-radius:8px;padding:10px}.lbl{font-size:10px;color:#64748b;text-transform:uppercase}.val{font-size:15px;font-weight:700;margin-top:4px}.sig{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:42px;text-align:center}.sig-line{margin-top:54px;border-top:1px solid #334155;padding-top:4px;font-weight:600}</style></head><body>' +
+        '<h1>RINGKASAN LAPORAN PERTANGGUNGJAWABAN DANA (LPD)</h1>' +
+        '<div><strong>Toko:</strong> ' + esc(kode) + ' - ' + esc(nama) + ' &nbsp;|&nbsp; <strong>Cabang:</strong> ' + esc(cab) + ' &nbsp;|&nbsp; <strong>No. RAB:</strong> ' + esc(noRab) + ' &nbsp;|&nbsp; <strong>Tanggal Cetak:</strong> ' + today + '</div>' +
+        '<div class="grid">' +
+          '<div class="card"><div class="lbl">Total RAB</div><div class="val">' + fmtRp(m.totalRab) + '</div><div>IDM: ' + fmtRp(m.totalByIdm) + '</div></div>' +
+          '<div class="card"><div class="lbl">Investasi Disetor</div><div class="val">' + fmtRp(m.totalInvestasi) + '</div><div>Cadangan + Trf</div></div>' +
+          '<div class="card"><div class="lbl">Total Realisasi</div><div class="val">' + fmtRp(m.totalReal) + '</div><div>DPP: ' + fmtRp(m.totalRealDpp) + '</div></div>' +
+          '<div class="card"><div class="lbl">Sisa LPD</div><div class="val" style="color:' + (m.sisaLpd >= 0 ? '#047857' : '#be123c') + '">' + fmtRp(m.sisaLpd) + '</div><div>' + (m.sisaLpd >= 0 ? 'Lebih Setor' : 'Kurang Setor') + '</div></div>' +
+        '</div>' +
+        '<h3 style="margin:16px 0 6px;font-size:13px">Daftar Item Belum Realisasi (' + blm.length + ' Item)</h3>' +
+        '<table><thead><tr><th style="width:36px;text-align:center">No</th><th style="width:100px">PLU</th><th>Uraian RAB</th><th style="width:130px;text-align:right">Estimasi</th><th style="width:80px">PIC</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+        '<div class="sig"><div>Dibuat Oleh,<div class="sig-line">Admin / Accounting</div></div><div>Diperiksa Oleh,<div class="sig-line">Supervisor / Finance</div></div><div>Disetujui Oleh,<div class="sig-line">Branch Manager</div></div></div>' +
+        '<script>window.onload=function(){window.print();};<\/script></body></html>');
+      w.document.close();
+    }
+
+    // --- Soft Dark Mode, Beginner Mode, Table Density, Backup Reminder ---
+    function applyUserPreferences() {
+      try {
+        const dark = localStorage.getItem('lpd_dark_soft') === '1';
+        document.documentElement.classList.toggle('dark-soft', dark);
+        const moon = document.getElementById('icon-dark-moon');
+        const sun = document.getElementById('icon-dark-sun');
+        if (moon) moon.classList.toggle('hidden', dark);
+        if (sun) sun.classList.toggle('hidden', !dark);
+
+        const beg = localStorage.getItem('lpd_beginner_mode') === '1';
+        document.body.classList.toggle('beginner-mode', beg);
+        const begBadge = document.getElementById('beginner-mode-badge');
+        const begState = document.getElementById('menu-beginner-state');
+        if (begBadge) begBadge.classList.toggle('hidden', !beg);
+        if (begState) begState.textContent = beg ? 'ON' : 'OFF';
+
+        const compact = localStorage.getItem('lpd_table_compact') === '1';
+        document.body.classList.toggle('table-compact', compact);
+        const denState = document.getElementById('menu-density-state');
+        if (denState) denState.textContent = compact ? 'RAPAT' : 'LEGA';
+      } catch (e) {}
+    }
+
+    function toggleDarkMode() {
+      const next = !document.documentElement.classList.contains('dark-soft');
+      try { localStorage.setItem('lpd_dark_soft', next ? '1' : '0'); } catch (e) {}
+      applyUserPreferences();
+    }
+
+    function toggleBeginnerMode() {
+      const next = !document.body.classList.contains('beginner-mode');
+      try { localStorage.setItem('lpd_beginner_mode', next ? '1' : '0'); } catch (e) {}
+      applyUserPreferences();
+      showToast(next ? 'Mode Fokus Pemula aktif — menu lanjutan disembunyikan.' : 'Mode Lengkap aktif — semua kontrol ditampilkan.', 'info');
+    }
+
+    function toggleTableDensity() {
+      const next = !document.body.classList.contains('table-compact');
+      try { localStorage.setItem('lpd_table_compact', next ? '1' : '0'); } catch (e) {}
+      applyUserPreferences();
+      showToast(next ? 'Tampilan tabel: Rapat (muat lebih banyak baris).' : 'Tampilan tabel: Lega (lebih nyaman dibaca).', 'info');
+    }
+
+    function checkBackupReminder() {
+      const banner = document.getElementById('backup-reminder-banner');
+      const txt = document.getElementById('backup-reminder-text');
+      if (!banner) return;
+      try {
+        if (sessionStorage.getItem('lpd_backup_dismissed') === '1') {
+          banner.classList.add('hidden');
+          return;
+        }
+        const projCount = (projectStore && projectStore.projects) ? projectStore.projects.length : 0;
+        if (projCount < 2) {
+          banner.classList.add('hidden');
+          return;
+        }
+        const last = Number(localStorage.getItem('lpd_last_backup_at') || 0);
+        const days = last ? Math.floor((Date.now() - last) / 86400000) : 999;
+        if (days >= 7) {
+          if (txt) txt.textContent = last
+            ? ('Sudah ' + days + ' hari sejak Backup JSON terakhir (' + projCount + ' proyek toko). Yuk backup biar data aman.')
+            : ('Anda punya ' + projCount + ' proyek toko yang belum pernah di-backup ke file JSON.');
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+      } catch (e) {}
+    }
+
+    function dismissBackupReminder() {
+      try { sessionStorage.setItem('lpd_backup_dismissed', '1'); } catch (e) {}
+      const banner = document.getElementById('backup-reminder-banner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    // --- Smart Global Drag & Drop Auto-Detect File ---
+    let dragDepth = 0;
+    window.addEventListener('dragenter', function (ev) {
+      if (ev.dataTransfer && Array.from(ev.dataTransfer.types || []).includes('Files')) {
+        ev.preventDefault();
+        dragDepth++;
+        const ov = document.getElementById('global-drop-overlay');
+        if (ov) ov.classList.remove('hidden');
+      }
+    });
+    window.addEventListener('dragover', function (ev) {
+      if (ev.dataTransfer && Array.from(ev.dataTransfer.types || []).includes('Files')) ev.preventDefault();
+    });
+    window.addEventListener('dragleave', function () {
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) {
+        const ov = document.getElementById('global-drop-overlay');
+        if (ov) ov.classList.add('hidden');
+      }
+    });
+    window.addEventListener('drop', function (ev) {
+      dragDepth = 0;
+      const ov = document.getElementById('global-drop-overlay');
+      if (ov) ov.classList.add('hidden');
+      const files = ev.dataTransfer && ev.dataTransfer.files ? ev.dataTransfer.files : null;
+      if (!files || !files.length) return;
+      ev.preventDefault();
+      handleSmartAutoDrop(files);
+    });
+
+    async function handleSmartAutoDrop(fileList) {
+      const f = fileList[0];
+      const name = String(f.name || '').toLowerCase();
+      const fakeEv = { target: { files: fileList, value: '' } };
+      if (name.endsWith('.json')) {
+        const txt = await f.text();
+        if (txt.includes('LPD_REG2_CUSTOM_DICT')) {
+          handleImportCustomDictJson(fakeEv);
+        } else {
+          handleImportBackupJson(fakeEv);
+        }
+        return;
+      }
+      if (name.endsWith('.pdf')) {
+        if (name.includes('lpd') && !name.includes('rab')) {
+          switchStep(5);
+          showToast('Terdeteksi PDF LPD Oracle — memproses di Tab 5...', 'info');
+          if (typeof handleUploadPdfLpd === 'function') handleUploadPdfLpd(fakeEv);
+        } else {
+          switchStep(1);
+          showToast('Terdeteksi PDF RAB — memproses di Tab 1...', 'info');
+          if (typeof handleUploadRabFile === 'function') handleUploadRabFile(fakeEv);
+        }
+        return;
+      }
+      if (name.endsWith('.csv')) {
+        switchStep(2);
+        showToast('Terdeteksi CSV Tarikan Oracle — memproses di Tab 2...', 'info');
+        if (typeof handleUploadOracleDff === 'function') handleUploadOracleDff(fakeEv);
+        return;
+      }
+      if (name.endsWith('.xlsx') || name.endsWith('.xls')) {
+        if (name.includes('lpd') && !name.includes('rab') && !name.includes('dff') && !name.includes('oracle')) {
+          showToast('Terdeteksi file LPD Lengkap — memproses otomatis...', 'info');
+          handleUploadAllInOneLpd(fakeEv);
+        } else if (name.includes('dff') || name.includes('oracle') || name.includes('invoice')) {
+          switchStep(2);
+          showToast('Terdeteksi Excel Tarikan Oracle DFF — memproses di Tab 2...', 'info');
+          if (typeof handleUploadOracleDff === 'function') handleUploadOracleDff(fakeEv);
+        } else {
+          switchStep(1);
+          showToast('Terdeteksi Excel RAB — memproses di Tab 1...', 'info');
+          if (typeof handleUploadRabFile === 'function') handleUploadRabFile(fakeEv);
+        }
+        return;
+      }
+      showToast('Format file belum dikenali: ' + f.name, 'error');
+    }
+
+    // =========================================================================
     // 11B. REPORT REKAP OUTS LPD (PER CABANG TGR / LBK / PRG) + EXPORT EXCEL
     // =========================================================================
     function formatDateShortId(isoStr) {
@@ -7751,6 +9779,23 @@
       return d.toISOString().slice(0, 10);
     }
 
+    function inferUnrealizedItemPic(it) {
+      const grp = norm(it && it.group);
+      const uraian = norm((it && it.uraian) || it || '');
+      const combined = grp + ' ' + uraian;
+      const reProj = /\bPEKERJAAN\b|\bSIPIL\b|\bLISTRIK\b|\bSIGNAGE\b|\bFOLDING\s*GATE\b|\bTRALIS\b|\bTERALIS\b|\bKANOPI\b|\bCANOPY\b|\bALUMUNIUM\b|\bALUMINIUM\b|\bINSTALASI\s*(?:UTK\s*)?AC\b|\bINST\.?\s*UNTUK\s*AC\b|\bINTERIOR\b|\bEKSTERIOR\b|\bPOINT\s*COFF?EE\b|\bTAMBAH\s*DAYA\b|\bPASANG\s*LISTRIK\b|\bURUGAN\b|\bHALAMAN\b|\bDECKER\b|\bRENOVASI\b|\bYUMMY\b|\bYFC\b/;
+      const reEdp = /\bRADIO\b|\bPERALATAN\s*RADIO\b|\bANTENA\s*RADIO\b/;
+      if (reEdp.test(combined)) return 'EDP';
+      if (reProj.test(uraian)) return 'PROJ';
+      return 'GA';
+    }
+
+    function formatPicDeptLabel(pic) {
+      if (pic === 'PROJ') return 'PROJ (Realisasi Pekerjaan)';
+      if (pic === 'EDP') return 'EDP (Realisasi Peralatan Radio)';
+      return 'GA (Realisasi Barang/Item)';
+    }
+
     function inferPicDept(belumItems, ketText, hasMaster, reportStatus) {
       if (reportStatus === 'CLEAR') return 'ACC';
       const ketUp = norm(ketText);
@@ -7767,20 +9812,27 @@
       }
 
       const depts = new Set();
-      const reProj = /\bPEKERJAAN\b|\bSIPIL\b|\bLISTRIK\b|\bSIGNAGE\b|\bFOLDING\s*GATE\b|\bTRALIS\b|\bTERALIS\b|\bKANOPI\b|\bCANOPY\b|\bALUMUNIUM\b|\bALUMINIUM\b|\bINSTALASI\s*(?:UTK\s*)?AC\b|\bINST\.?\s*UNTUK\s*AC\b|\bINTERIOR\b|\bEKSTERIOR\b|\bPOINT\s*COFF?EE\b|\bTAMBAH\s*DAYA\b|\bPASANG\s*LISTRIK\b|\bURUGAN\b|\bHALAMAN\b|\bDECKER\b|\bYUMMY\b|\bYFC\b/;
-      // Khusus EDP: hanya item yang mengandung kata RADIO atau SWITCH (BOX WIRING & FIX WIRELESS masuk GA)
-      const reEdp = /\bRADIO\b|\bSWITCH\b/;
+      const reProj = /\bPEKERJAAN\b|\bSIPIL\b|\bLISTRIK\b|\bSIGNAGE\b|\bFOLDING\s*GATE\b|\bTRALIS\b|\bTERALIS\b|\bKANOPI\b|\bCANOPY\b|\bALUMUNIUM\b|\bALUMINIUM\b|\bINSTALASI\s*(?:UTK\s*)?AC\b|\bINST\.?\s*UNTUK\s*AC\b|\bINTERIOR\b|\bEKSTERIOR\b|\bPOINT\s*COFF?EE\b|\bTAMBAH\s*DAYA\b|\bPASANG\s*LISTRIK\b|\bURUGAN\b|\bHALAMAN\b|\bDECKER\b|\bRENOVASI\b|\bYUMMY\b|\bYFC\b/;
+      // Khusus EDP: hanya Realisasi Peralatan Radio (selain pekerjaan & radio masuk GA = Realisasi Barang/Item)
+      const reEdp = /\bRADIO\b|\bPERALATAN\s*RADIO\b|\bANTENA\s*RADIO\b/;
 
-      parts.forEach(p => {
-        if (!p || p === 'FINAL' || p === 'PROSES LPD') return;
-        if (reProj.test(p)) {
-          depts.add('PROJ');
-        } else if (reEdp.test(p)) {
-          depts.add('EDP');
-        } else {
-          depts.add('GA');
-        }
-      });
+      if (hasMaster && Array.isArray(belumItems)) {
+        belumItems.forEach(it => {
+          const pic = inferUnrealizedItemPic(it);
+          depts.add(pic);
+        });
+      } else {
+        parts.forEach(p => {
+          if (!p || p === 'FINAL' || p === 'PROSES LPD') return;
+          if (reProj.test(p)) {
+            depts.add('PROJ');
+          } else if (reEdp.test(p)) {
+            depts.add('EDP');
+          } else {
+            depts.add('GA');
+          }
+        });
+      }
 
       if (!depts.size) return 'ACC';
       const order = ['PROJ', 'EDP', 'GA'];
@@ -8298,12 +10350,8 @@
     }
 
     function guessItemPicDept(item) {
-      const u = norm((item.group || '') + ' ' + (item.uraian || ''));
-      if (u.includes('FRANCHISE') || u.includes('SEWA') || u.includes('PPH') || u.includes('PROMOSI') || u.includes('REKRUT')) return 'ACC / MKT';
-      if (u.includes('CCTV') || u.includes('ALARM') || u.includes('ELEKTRONIK') || u.includes('RADIO') || u.includes('PDA') || u.includes('POS') || u.includes('KOMPUTER') || u.includes('ROUTER') || u.includes('SWITCH')) return 'IT';
-      if (u.includes('LISTRIK') || u.includes('SIGNAGE') || u.includes('SIPIL') || u.includes('AREA TOKO') || u.includes('RENOVASI') || u.includes('TAMBAH DAYA') || u.includes('KANOPI') || u.includes('FOLDING')) return 'PROYEK';
-      if (u.includes('RAK') || u.includes('FURNITURE') || u.includes('ASESORIS') || u.includes('AKSESORIS') || u.includes('ACRYLIC') || u.includes('SARANA KHUSUS') || u.includes('BUAH') || u.includes('GENERATOR')) return 'MD / GA';
-      return 'PROYEK / GA';
+      // PIC Dept untuk item belum realisasi dikunci hanya 3: PROJ (Pekerjaan), EDP (Peralatan Radio), GA (Barang/Item)
+      return inferUnrealizedItemPic(item);
     }
 
     async function exportBelumRealisasiSingleStore() {
@@ -8424,7 +10472,9 @@
             const nama = state.meta.namaToko || '-';
             const noRab = state.meta.noRab || '-';
             const totEst = belum.reduce((s, r) => s + (Number(r.estimasi) || 0), 0);
-            const picSet = Array.from(new Set(belum.map(r => guessItemPicDept(r)))).join(', ');
+            const picOrder = ['PROJ', 'EDP', 'GA'];
+            const picUnique = new Set(belum.map(r => guessItemPicDept(r)));
+            const picSet = picOrder.filter(p => picUnique.has(p)).join(' / ');
             summaryRows.push({ cabang, kode, nama, noRab, count: belum.length, totEst, pic: picSet, daftar: m.belumText });
             belum.forEach(it => {
               detailRows.push({
@@ -8859,6 +10909,8 @@
     } else {
       initApp();
     }
+  
+    applyUserPreferences();
   </script>
 </body>
 </html>
