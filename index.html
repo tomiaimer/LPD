@@ -312,7 +312,7 @@
             <span>Dashboard Cabang</span>
           </button>
 
-          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100/80 border border-amber-200/80 text-amber-800 font-semibold transition cursor-pointer" title="Upload 1 atau beberapa file NEW LPD (.xlsx) yang sudah berisi sheet RAB & INVOICE sekaligus">
+          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100/80 border border-amber-200/80 text-amber-800 font-semibold transition cursor-pointer" title="Upload 1 atau beberapa file LPD (.xlsx) baik Format V1 maupun Format V2 (Rekon FU / RAB vs Realisasi / DFF / RAB) sekaligus">
             <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
             <span>Upload LPD (.xlsx)</span>
             <input type="file" id="upload-allinone-lpd" accept=".xlsx,.xls" multiple onchange="handleUploadAllInOneLpd(event)" class="hidden" />
@@ -5569,7 +5569,7 @@
         if (up.includes('INVOICE') || up.includes('DFF') || up.includes('ORACLE')) {
           const preview = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '' }).slice(0, 5);
           const joined = preview.map(r => r.join(' ')).join(' ').toUpperCase();
-          if (joined.includes('INVOICE_NUM') || joined.includes('DESKRIPSI') || joined.includes('AMOUNT')) {
+          if (joined.includes('INVOICE_NUM') || joined.includes('DESKRIPSI') || joined.includes('AMOUNT') || joined.includes('DPP')) {
             return n;
           }
         }
@@ -5700,6 +5700,218 @@
       }
     }
 
+    function isV2RabVsRealSheet(rows) {
+      for (let i = 0; i < Math.min(rows.length, 12); i++) {
+        const up = (rows[i] || []).map(c => norm(c));
+        const hasKode = up[1] === 'KODE';
+        const hasRab = up[2] === 'RAB';
+        const hasDppPpn = (up[3] || '').includes('DPP') || (up[3] || '').includes('ESTIMASI');
+        if (hasKode && hasRab && hasDppPpn) return true;
+      }
+      return false;
+    }
+
+    function parseMasterFromV2RabVsRealSheet(rows) {
+      const items = [];
+      let curGroup = 'UTAMA / PEKERJAAN';
+      let kodeToko = '', namaToko = '', cabang = '', noRab = '';
+      let investasi = 0, danaCadangan = 0, transferTermin2 = 0;
+
+      // Pass 1: Header metadata (Rows 0..6)
+      for (let i = 0; i < Math.min(rows.length, 8); i++) {
+        const line = (rows[i] || []).map(c => String(c ?? '').trim()).filter(Boolean).join(' ');
+        const up = norm(line);
+        if (!noRab && (up.includes('NOMOR RAB') || up.includes('NO. RAB') || up.includes('NO RAB'))) {
+          const m = line.match(/([0-9A-Z]{4,}\/[0-9A-Z]+\/[0-9]{1,2}\/[0-9]{2,4})/i);
+          if (m) noRab = m[1].toUpperCase();
+          else {
+            const after = line.split(/:/)[1];
+            if (after && after.trim() && after.trim() !== '-') noRab = after.trim();
+          }
+        }
+        if (!cabang && up.includes('CABANG')) {
+          const after = (line.split(/:/)[1] || line).toUpperCase();
+          if (after.includes('TGR') || after.includes('TANGERANG')) cabang = 'TGR';
+          else if (after.includes('LBK') || after.includes('LEBAK') || after.includes('SERANG')) cabang = 'LBK';
+          else if (after.includes('PRG') || after.includes('PARUNG') || after.includes('BOGOR')) cabang = 'PRG';
+        }
+        if (!kodeToko && up.includes('NAMA TOKO')) {
+          const after = (line.split(/:/)[1] || '').trim();
+          const mEnd = after.match(/^(.+?)\s*[-–]\s*([A-Z0-9]{4})$/i);
+          const mStart = after.match(/^([A-Z0-9]{4})\s*[-–\s]\s*(.+)$/i);
+          if (mEnd) { namaToko = mEnd[1].trim(); kodeToko = mEnd[2].toUpperCase(); }
+          else if (mStart) { kodeToko = mStart[1].toUpperCase(); namaToko = mStart[2].trim(); }
+          else if (after) { namaToko = after; }
+        }
+      }
+
+      // Find data start row (right after header row containing 'NO', 'KODE', 'RAB')
+      let startRow = 0;
+      for (let i = 0; i < Math.min(rows.length, 14); i++) {
+        const up = (rows[i] || []).map(c => norm(c));
+        if (up[1] === 'KODE' && up[2] === 'RAB') {
+          startRow = i + 2; // skip 2-row merged header
+          break;
+        }
+      }
+
+      let inFooter = false;
+      let inDiluar = false;
+      for (let i = startRow; i < rows.length; i++) {
+        const row = rows[i] || [];
+        const c0 = String(row[0] ?? '').trim();
+        const c1 = String(row[1] ?? '').trim();
+        const c2 = String(row[2] ?? '').trim();
+        const u0 = norm(c0), u2 = norm(c2);
+        const rowJoined = norm(row.map(x => String(x ?? '').trim()).filter(Boolean).join(' '));
+
+        if (!rowJoined) continue;
+        if (u0.startsWith('GRAND TOTAL') || u2.startsWith('GRAND TOTAL') || rowJoined.startsWith('GRAND TOTAL')) {
+          inFooter = true;
+          continue;
+        }
+        if (inFooter) {
+          // Extract Kas Masuk / Setoran Investasi from footer
+          const amtG = Math.round(parseIdNumber(row[6]));
+          const amtD = Math.round(parseIdNumber(row[3]));
+          const amt = amtG > 0 ? amtG : amtD;
+          if (rowJoined.includes('TOTAL KAS MASUK') && amt > 0) {
+            investasi = amt;
+          } else if (rowJoined.includes('DANA CADANGAN') && amt > 0) {
+            danaCadangan = amt;
+          } else if ((rowJoined.includes('TRANSFER') || rowJoined.includes('TERMIN 2')) && amt > 0) {
+            transferTermin2 = amt;
+          } else if (rowJoined.includes('SET INVESTASI') && amt > 0 && investasi === 0) {
+            investasi += amt;
+          }
+          continue;
+        }
+
+        if (u0.includes('DI LUAR RAB') || u2.includes('DI LUAR RAB')) {
+          inDiluar = true;
+          continue;
+        }
+        if (inDiluar) continue;
+
+        // Group header row: text in col 0 (non-numeric) or col 2 with empty estimasi & empty invoice
+        const est = Math.round(parseIdNumber(row[3]));
+        const realDpp = Math.round(parseIdNumber(row[4]));
+        const realTot = Math.round(parseIdNumber(row[6]));
+        const invStr = String(row[7] ?? '').trim();
+        const ketRaw = String(row[8] ?? '').trim();
+        const ketUp = norm(ketRaw);
+
+        // Skip continuation invoice rows (no item number, 0 estimasi, starts with arrow or lanjutan)
+        if (!c0 && est === 0 && (c2.startsWith('↳') || ketUp.includes('LANJUTAN') || !c2)) {
+          continue;
+        }
+
+        // Detect group heading row
+        if (c0 && !/^\d+$/.test(c0) && !c2 && est === 0 && realDpp === 0 && realTot === 0) {
+          curGroup = normalizeRabGroupName(c0);
+          continue;
+        }
+        if (!c0 && c2 && est === 0 && realDpp === 0 && realTot === 0 && !c1) {
+          curGroup = normalizeRabGroupName(c2);
+          continue;
+        }
+
+        if (!c2) continue;
+        // Skip subtotal rows inside RAB vs Realisasi
+        if (u2.startsWith('SUB TOTAL') || u2.startsWith('SUBTOTAL') || u2 === 'TOTAL') continue;
+
+        const isFsee = norm(invStr) === 'BY FSEE' || ketUp === 'BY FSEE';
+        const isBa = ketUp.includes('BA TIDAK REALISASI');
+        let baNo = '';
+        if (isBa) {
+          const mBa = ketRaw.match(/\(([^)]+)\)/);
+          if (mBa) baNo = mBa[1].trim();
+        }
+        items.push({
+          id: uid('m'),
+          group: curGroup,
+          plu: cleanCodeStr(c1),
+          uraian: c2,
+          estimasi: est,
+          pihak: isFsee ? 'BY FSEE' : 'IDM',
+          ppnRate: inferPpnRate(c2, curGroup),
+          baTidakRealisasi: isBa,
+          baNo: baNo
+        });
+      }
+
+      if (investasi === 0 && (danaCadangan > 0 || transferTermin2 > 0)) {
+        investasi = danaCadangan + transferTermin2;
+      }
+      return { items, kodeToko, namaToko, cabang, noRab, investasi, danaCadangan, transferTermin2 };
+    }
+
+    function extractV2MetaFromWorkbook(wb, fileName) {
+      const meta = { kodeToko: '', namaToko: '', cabang: '', noRab: '', investasi: 0, danaCadangan: 0, transferTermin2: 0, pdfOracleTotal: 0 };
+      const names = wb.SheetNames || [];
+
+      // 1. Check Rekon FU sheet
+      const fuSheet = names.find(n => norm(n) === 'REKON FU' || norm(n).includes('REKON FU'));
+      if (fuSheet) {
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[fuSheet], { header: 1, raw: true, defval: '' });
+        for (let i = 0; i < Math.min(rows.length, 6); i++) {
+          const line = (rows[i] || []).map(c => String(c ?? '').trim()).filter(Boolean).join(' ');
+          const up = norm(line);
+          if (!meta.kodeToko && up.includes('TOKO')) {
+            const after = (line.split(/:/)[1] || '').replace(/WARALABA/i, '').trim();
+            const m = after.match(/^([A-Z0-9]{4})\s*[-–\s]+(.+)$/i);
+            if (m) { meta.kodeToko = m[1].toUpperCase(); meta.namaToko = m[2].trim(); }
+          }
+          if (!meta.cabang && up.includes('CABANG')) {
+            const after = (line.split(/:/)[1] || line).toUpperCase();
+            if (after.includes('TGR') || after.includes('TANGERANG')) meta.cabang = 'TGR';
+            else if (after.includes('LBK') || after.includes('LEBAK') || after.includes('SERANG')) meta.cabang = 'LBK';
+            else if (after.includes('PRG') || after.includes('PARUNG') || after.includes('BOGOR')) meta.cabang = 'PRG';
+          }
+          if (!meta.noRab) {
+            const mRab = line.match(/([0-9A-Z]{4,}\/[0-9A-Z]+\/[0-9]{1,2}\/[0-9]{2,4})/i);
+            if (mRab) meta.noRab = mRab[1].toUpperCase();
+          }
+        }
+        // Scan for Setoran Investasi value in Rekon FU
+        for (let i = 0; i < rows.length; i++) {
+          const c0 = norm(rows[i] && rows[i][0]);
+          if (c0.includes('SETORAN INVESTASI')) {
+            const val = Math.round(parseIdNumber(rows[i][1]));
+            if (val > 0) meta.investasi = val;
+          }
+        }
+      }
+
+      // 2. Check <KODE_TOKO> LPD sheet (e.g. 'FGPF') for Kas Masuk & LPD Oracle
+      const lpdSheet = names.find(n => {
+        const up = norm(n);
+        if (/^[A-Z0-9]{4}$/.test(up)) return true;
+        if (meta.kodeToko && up === meta.kodeToko) return true;
+        return false;
+      });
+      if (lpdSheet) {
+        if (!meta.kodeToko && /^[A-Z0-9]{4}$/i.test(lpdSheet.trim())) meta.kodeToko = lpdSheet.trim().toUpperCase();
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[lpdSheet], { header: 1, raw: true, defval: '' });
+        for (let i = 0; i < rows.length; i++) {
+          const row = rows[i] || [];
+          const joined = norm(row.map(x => String(x ?? '').trim()).filter(Boolean).join(' '));
+          const valF = Math.round(parseIdNumber(row[5]));
+          if (joined.includes('TOTAL KAS MASUK') && valF > 0 && meta.investasi === 0) meta.investasi = valF;
+          if (joined.includes('DANA CADANGAN') && valF > 0 && meta.danaCadangan === 0) meta.danaCadangan = valF;
+          if ((joined.includes('TRANSFER INVESTASI') || joined.includes('TERMIN 2')) && valF > 0 && meta.transferTermin2 === 0) meta.transferTermin2 = valF;
+          if (joined.includes('LPD ORACLE') && !joined.includes('SELISIH') && valF > 0) meta.pdfOracleTotal = valF;
+        }
+      }
+
+      // 3. Fallback store code from filename (e.g. "FGPF - IDF M KAHFI 2 NO 33.xlsx")
+      if (!meta.kodeToko && fileName) {
+        const mFn = String(fileName).match(/^([A-Z0-9]{4})\s*[-–_]/i);
+        if (mFn) meta.kodeToko = mFn[1].toUpperCase();
+      }
+      return meta;
+    }
+
     async function handleUploadAllInOneLpd(event) {
       const inputEl = event.target;
       const files = inputEl && inputEl.files ? Array.from(inputEl.files) : [];
@@ -5720,6 +5932,17 @@
           const wb = XLSX.read(new Uint8Array(buf), { type: 'array', raw: false });
           if (!wb.SheetNames || !wb.SheetNames.length) continue;
 
+          const rvrSheetPre = wb.SheetNames.find(n => norm(n).includes('RAB') && norm(n).includes('REALISASI'));
+          const rvrRowsPre = rvrSheetPre ? XLSX.utils.sheet_to_json(wb.Sheets[rvrSheetPre], { header: 1, raw: true, defval: '' }) : null;
+          const isFormatV2 = !!(
+            (rvrRowsPre && isV2RabVsRealSheet(rvrRowsPre)) ||
+            wb.SheetNames.some(n => norm(n).includes('REKON FU') || norm(n) === 'BLM REALISASI')
+          );
+          const v2Meta = isFormatV2 ? extractV2MetaFromWorkbook(wb, file.name) : null;
+          const v2RvrParsed = (isFormatV2 && rvrRowsPre && isV2RabVsRealSheet(rvrRowsPre))
+            ? parseMasterFromV2RabVsRealSheet(rvrRowsPre)
+            : null;
+
           const rabSheet = wb.SheetNames.find(n => {
             const up = norm(n);
             return up.includes('RAB') && !up.includes('VS') && !up.includes('REALISASI') && !up.includes('REKAP');
@@ -5729,11 +5952,21 @@
           }) || wb.SheetNames[0];
 
           const rabRows = XLSX.utils.sheet_to_json(wb.Sheets[rabSheet], { header: 1, raw: false, defval: '' });
-          const res = parseRabMatrix2Pass(rabRows, file.name + ' [' + rabSheet + ']', 'All-in-One LPD');
-          if (!res || !res.items || !res.items.length) continue;
+          const res = parseRabMatrix2Pass(rabRows, file.name + ' [' + rabSheet + ']', isFormatV2 ? 'All-in-One LPD V2' : 'All-in-One LPD');
+          const hasRabItems = !!(res && res.items && res.items.length);
+          const hasV2RvrItems = !!(v2RvrParsed && v2RvrParsed.items && v2RvrParsed.items.length >= 3);
+          if (!hasRabItems && !hasV2RvrItems) continue;
 
-          const detKode = norm(res.detectedMeta && res.detectedMeta.kodeToko);
-          const detRab = norm(res.detectedMeta && res.detectedMeta.noRab);
+          const detKode = norm(
+            (v2RvrParsed && v2RvrParsed.kodeToko) ||
+            (v2Meta && v2Meta.kodeToko) ||
+            (res && res.detectedMeta && res.detectedMeta.kodeToko)
+          );
+          const detRab = norm(
+            (v2RvrParsed && v2RvrParsed.noRab) ||
+            (v2Meta && v2Meta.noRab) ||
+            (res && res.detectedMeta && res.detectedMeta.noRab)
+          );
 
           // Cari apakah toko ini sudah ada di projectStore (misalnya dari Import Rekap Outs)
           let targetProj = projectStore.projects.find(p => {
@@ -5756,7 +5989,7 @@
           state = targetProj.data;
           lastTargetPid = targetProj.id;
 
-          if (res.detectedMeta) {
+          if (res && res.detectedMeta) {
             if (res.detectedMeta.noRab) state.meta.noRab = res.detectedMeta.noRab;
             if (res.detectedMeta.kodeToko) state.meta.kodeToko = res.detectedMeta.kodeToko;
             if (res.detectedMeta.namaToko) state.meta.namaToko = res.detectedMeta.namaToko;
@@ -5764,12 +5997,41 @@
             if (res.detectedMeta.tglWaralaba) state.meta.tglWaralaba = res.detectedMeta.tglWaralaba;
             if (res.detectedMeta.jenisToko) state.meta.jenisToko = res.detectedMeta.jenisToko;
           }
-          if (res.rawRabRows && res.rawRabRows.length) { state.rawRabDetailRows = res.rawRabRows; state.rabSectionOverrides = {}; }
-          const rvrSheet = wb.SheetNames.find(n => norm(n).includes('RAB') && norm(n).includes('REALISASI'));
+          if (v2Meta) {
+            if (v2Meta.noRab) state.meta.noRab = v2Meta.noRab;
+            if (v2Meta.kodeToko) state.meta.kodeToko = v2Meta.kodeToko;
+            if (v2Meta.namaToko) state.meta.namaToko = v2Meta.namaToko;
+            if (v2Meta.cabang) state.meta.cabang = normalizeCabangCode(v2Meta.cabang);
+            if (v2Meta.investasi > 0) state.meta.investasi = v2Meta.investasi;
+            if (v2Meta.danaCadangan > 0) state.meta.danaCadangan = v2Meta.danaCadangan;
+            if (v2Meta.transferTermin2 > 0) state.meta.transferTermin2 = v2Meta.transferTermin2;
+            if (v2Meta.pdfOracleTotal > 0 && state.pdfLpd) state.pdfLpd.realTotal = v2Meta.pdfOracleTotal;
+          }
+          if (res && res.rawRabRows && res.rawRabRows.length) { state.rawRabDetailRows = res.rawRabRows; state.rabSectionOverrides = {}; }
+          const rvrSheet = rvrSheetPre;
           let usedRvrMaster = false;
-          if (rvrSheet) {
-            const rvrRows = XLSX.utils.sheet_to_json(wb.Sheets[rvrSheet], { header: 1, raw: true, defval: '' });
-            const rvrParsed = parseMasterFromRabVsRealSheet(rvrRows);
+          if (hasV2RvrItems) {
+            state.masterItems = v2RvrParsed.items;
+            if (v2RvrParsed.kodeToko) state.meta.kodeToko = v2RvrParsed.kodeToko;
+            if (v2RvrParsed.namaToko) state.meta.namaToko = v2RvrParsed.namaToko;
+            if (v2RvrParsed.cabang) state.meta.cabang = normalizeCabangCode(v2RvrParsed.cabang);
+            if (v2RvrParsed.noRab) state.meta.noRab = v2RvrParsed.noRab;
+            if (v2RvrParsed.investasi > 0) state.meta.investasi = v2RvrParsed.investasi;
+            if (v2RvrParsed.danaCadangan > 0) state.meta.danaCadangan = v2RvrParsed.danaCadangan;
+            if (v2RvrParsed.transferTermin2 > 0) state.meta.transferTermin2 = v2RvrParsed.transferTermin2;
+            state.lastRabReport = {
+              fileName: file.name + ' [' + rvrSheet + ']',
+              sourceMode: 'All-in-One LPD Format V2 (RAB vs Realisasi)',
+              totalItems: v2RvrParsed.items.length,
+              pjCollapsed: [],
+              pluCount: v2RvrParsed.items.filter(x => /^\d{5,}$/.test(x.plu)).length,
+              skippedSections: [],
+              parsedTotal: v2RvrParsed.items.reduce((s, x) => s + (Number(x.estimasi) || 0), 0),
+              grandTotalRab: v2RvrParsed.items.reduce((s, x) => s + (Number(x.estimasi) || 0), 0)
+            };
+            usedRvrMaster = true;
+          } else if (rvrSheet && rvrRowsPre) {
+            const rvrParsed = parseMasterFromRabVsRealSheet(rvrRowsPre);
             if (rvrParsed.items.length >= 3) {
               state.masterItems = rvrParsed.items;
               if (rvrParsed.kodeToko && !state.meta.kodeToko) state.meta.kodeToko = rvrParsed.kodeToko;
@@ -5787,14 +6049,14 @@
                 grandTotalRab: rvrParsed.items.reduce((s, x) => s + (Number(x.estimasi) || 0), 0)
               };
               usedRvrMaster = true;
-            } else {
+            } else if (hasRabItems) {
               state.masterItems = res.items;
               state.lastRabReport = res.report;
-              const extras = extractExtrasFromRabVsRealSheet(rvrRows);
+              const extras = extractExtrasFromRabVsRealSheet(rvrRowsPre);
               applyAllInOneExtrasToState(extras);
             }
           }
-          if (!usedRvrMaster) {
+          if (!usedRvrMaster && hasRabItems) {
             state.masterItems = res.items;
             state.lastRabReport = res.report;
           }
@@ -6637,6 +6899,8 @@
       for (let i = startIdx; i < rows.length; i++) {
         let r = rows[i];
         if (!r || !r.length) continue;
+        const firstCellUp = norm(r[0]);
+        if (firstCellUp.startsWith('TOTAL') || firstCellUp.startsWith('SUBTOTAL') || firstCellUp.startsWith('LAMPIRAN:') || firstCellUp.startsWith('GRAND TOTAL')) continue;
         // Jika DESKRIPSI di teks Oracle mengandung koma tanpa tanda kutip, gabungkan kembali kolom berlebih ke DESKRIPSI agar kolom AMOUNT di ujung tetap sejajar
         if (headerLen >= 5 && r.length > headerLen && colDesc >= 0 && colAmt > colDesc) {
           const extra = r.length - headerLen;
